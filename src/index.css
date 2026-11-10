@@ -187,3 +187,5 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .product-meta strong { color: var(--pickaroo-orange); font-size: 1.65rem; line-height: 1; }
 .add-button { flex: 0 0 auto; width: 32px; height: 32px; margin: 0; padding: 0 0 .1rem; border: 0; border-radius: 50%; background: var(--pickaroo-orange); color: var(--pickaroo-onyx); font-size: 1.35rem; font-weight: 500; line-height: 1; }
 .add-button:hover { background: var(--pickaroo-green); color: var(--pickaroo-onyx); transform: scale(1.08); }
+.graphql-note .spinner-border { color: var(--pickaroo-orange); }
+.graphql-error { color: var(--pickaroo-coral); font-weight: 700; }
