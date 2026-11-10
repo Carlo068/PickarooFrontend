@@ -34,8 +34,37 @@ function ProductCard({ product, onAdd, onFavorite }: { product: Product; onAdd: 
 
 function GraphQLSpotlight() {
   const [character, setCharacter] = useState<Character | null>(null)
-  useEffect(() => { queryGraphQL<{ character: Character }>('query { character(id: 1) { name image } }').then((result) => setCharacter(result.character)).catch(() => undefined) }, [])
-  return <div className="graphql-note">{character ? <><img src={character.image} alt="" /><span>Pickaroo también funciona con tus datos en tiempo real · <b>{character.name}</b> nos acompaña hoy</span></> : <span>Preparando una experiencia Pickaroo para ti...</span>}</div>
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    const loadCharacter = async () => {
+      setLoading(true)
+      setError('')
+
+      await new Promise((resolve) => window.setTimeout(resolve, 1500))
+
+      try {
+        const result = await queryGraphQL<{ character: Character }>('query { character(id: 1) { name image } }')
+        if (!cancelled) setCharacter(result.character)
+      } catch {
+        if (!cancelled) setError('No pudimos cargar esta experiencia. Intenta nuevamente.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void loadCharacter()
+    return () => { cancelled = true }
+  }, [])
+
+  return <div className="graphql-note" role="status">
+    {loading && <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> <span>Cargando experiencia Pickaroo...</span></>}
+    {!loading && error && <span className="graphql-error">{error}</span>}
+    {!loading && !error && character && <><img src={character.image} alt="" /><span>Pickaroo también funciona con tus datos en tiempo real · <b>{character.name}</b> nos acompaña hoy</span></>}
+  </div>
 }
 
 type MainContentProps = {
@@ -78,7 +107,7 @@ function MainContent({ search, onSearchChange }: MainContentProps) {
       <section className={`rotating-banner ${banner.theme}`} aria-label="Promociones Pickaroo"><div className="banner-content"><span>{banner.eyebrow}</span><h1>{banner.title.split('\n').map((line) => <span key={line}>{line}<br /></span>)}</h1><p>{banner.description}</p><a className="btn btn-brand" href="#catalogo">{banner.action} <span>→</span></a></div><img src="/pickaroo-kangaroo.png" alt="Canguro Pickaroo" /><button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + banners.length) % banners.length)} aria-label="Banner anterior">‹</button><button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % banners.length)} aria-label="Banner siguiente">›</button><div className="banner-dots">{banners.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.eyebrow} type="button" onClick={() => setBannerIndex(index)} aria-label={`Ir al banner ${index + 1}`} />)}</div></section>
       <section className="portfolio-section" id="portafolios"><div className="section-heading"><div><span className="section-kicker">PORTAFOLIOS PICKAROO</span><h2>Compra por momento</h2></div><a href="#catalogo">Ver todos →</a></div><div className="portfolio-grid"><a className="portfolio-card portfolio-fresh" href="#catalogo"><span>PARA TU SEMANA</span><strong>Frescura<br />esencial</strong><small>Frutas, lácteos y más →</small></a><a className="portfolio-card portfolio-pantry" href="#catalogo"><span>PARA TU DESPENSA</span><strong>Favoritos<br />de siempre</strong><small>Todo listo en casa →</small></a><a className="portfolio-card portfolio-coffee" href="#catalogo"><span>PARA DISFRUTAR</span><strong>Un momento<br />para ti</strong><small>Café y consentidos →</small></a></div></section>
       <section className="category-section" id="categorias"><div className="section-heading"><div><span className="section-kicker">EXPLORA PICKAROO</span><h2>Compra por categoría</h2></div><a href="#catalogo">Ver todo →</a></div><div className="category-pills">{categories.map((item, index) => <button className={category === item ? 'active' : ''} key={item} onClick={() => setCategory(item)} type="button"><span>{['✦', '🍎', '🥖', '🥛', '☕', '🍝'][index % 6]}</span>{item}</button>)}</div></section>
-    <section className="products-section" id="catalogo"><div className="section-heading"><div><span className="section-kicker">SELECCIÓN PICKAROO</span><h2>Nuevos favoritos</h2></div><div className="section-tools"><input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Buscar en catálogo..." aria-label="Buscar en catálogo" /><button type="button" onClick={() => setDarkMode((value) => !value)}>{darkMode ? '☀️' : '◐'}</button></div></div><div className="product-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} onAdd={() => setCartItems((items) => items + 1)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>{filtered.length === 0 && <p className="empty-state">No encontramos productos con esa búsqueda.</p>}</section>
+    <section className="products-section" id="catalogo"><div className="section-heading"><div><span className="section-kicker">SELECCIÓN PICKAROO</span><h2>Nuevos favoritos</h2></div><div className="section-tools"><input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Buscar en catálogo..." aria-label="Buscar en catálogo" /><button type="button" onClick={() => setDarkMode((value) => !value)}>{darkMode ? '☀️' : '◐'}</button></div></div><div className="row g-4">{filtered.map((product) => <div className="col-12 col-md-6 col-lg-4" key={product.id}><ProductCard product={product} onAdd={() => setCartItems((items) => items + 1)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} /></div>)}</div>{filtered.length === 0 && <p className="empty-state">No encontramos productos con esa búsqueda.</p>}</section>
       <DeliveryCard />
       <section className="personal-section" id="perfil"><div><span className="section-kicker">TU PICKAROO</span><h2>Todo en un mismo lugar.</h2><p>Guarda favoritos, crea listas para tu semana y revisa tus pedidos desde tu perfil.</p></div><div className="personal-actions"><a href="#favoritos"><b>♡</b><span>Favoritos</span><small>{favorites.length} guardados</small></a><a href="#listas"><b>☷</b><span>Mis listas</span><small>Organiza tu compra</small></a><a href="#pedidos"><b>⌁</b><span>Mis pedidos</span><small>Consulta tu historial</small></a></div></section>
       <GraphQLSpotlight /><div className="cart-toast" id="carrito">🛒 <b>{cartItems}</b> productos agregados</div>
