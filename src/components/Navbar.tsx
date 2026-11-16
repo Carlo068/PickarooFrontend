@@ -1,43 +1,50 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import LanguageSwitch from './LanguageSwitch'
 
 type NavbarProps = {
   search: string
   onSearchChange: (value: string) => void
 }
 
-const searchExamples = ['frutas frescas', 'café premium', 'productos para la semana']
+const searchExampleKeys = ['navbar.searchExamples.fruits', 'navbar.searchExamples.coffee', 'navbar.searchExamples.week']
 
 function Navbar({ search, onSearchChange }: NavbarProps) {
+  const { t } = useTranslation()
   const [exampleIndex, setExampleIndex] = useState(0)
   const [typedExample, setTypedExample] = useState('')
+  const example = t(searchExampleKeys[exampleIndex])
 
   useEffect(() => {
-    const example = searchExamples[exampleIndex]
     const isComplete = typedExample === example
     const timer = window.setTimeout(() => {
       if (isComplete) {
         setTypedExample('')
-        setExampleIndex((index) => (index + 1) % searchExamples.length)
+        setExampleIndex((index) => (index + 1) % searchExampleKeys.length)
+      } else if (!example.startsWith(typedExample)) {
+        // The language changed mid-typing: restart this example.
+        setTypedExample('')
       } else {
         setTypedExample(example.slice(0, typedExample.length + 1))
       }
     }, isComplete ? 1800 : 90)
 
     return () => window.clearTimeout(timer)
-  }, [exampleIndex, typedExample])
+  }, [example, typedExample])
 
   return (
     <div className="site-header">
-      <div className="promo-bar"><span>✦</span> Envío gratis en pedidos mayores a $499 <a href="#delivery">Conoce más</a><span className="promo-social" aria-label="Redes sociales"><a href="#instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg></a><a href="#facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1Z" /></svg></a><a href="#youtube" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.2a2.8 2.8 0 0 0-2-2C17.2 5.7 12 5.7 12 5.7s-5.2 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12 29 29 0 0 0 3 15.8a2.8 2.8 0 0 0 2 2c1.8.5 7 .5 7 .5s5.2 0 7-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-3.8 29 29 0 0 0-.5-3.8ZM10 15V9l5 3-5 3Z" /></svg></a></span></div>
+      <div className="promo-bar"><span>✦</span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a><span className="promo-social" aria-label={t('navbar.social')}><a href="#instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg></a><a href="#facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1Z" /></svg></a><a href="#youtube" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.2a2.8 2.8 0 0 0-2-2C17.2 5.7 12 5.7 12 5.7s-5.2 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12 29 29 0 0 0 3 15.8a2.8 2.8 0 0 0 2 2c1.8.5 7 .5 7 .5s5.2 0 7-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-3.8 29 29 0 0 0-.5-3.8ZM10 15V9l5 3-5 3Z" /></svg></a></span></div>
       <header className="brand-navbar ecommerce-navbar">
-      <a className="brand-logo" href="#home" aria-label="Pickaroo inicio">
-        <img src="/pickaroo-kangaroo.png" alt="" className="brand-mascot" />
-        <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" />
-      </a>
-      <div className="header-search"><span>⌕</span><div className="search-input-wrap">{!search && <span className="typing-placeholder">{typedExample}<i aria-hidden="true" /> </span>}<input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="" aria-label="Buscar productos" /></div><button type="button" onClick={() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })}>Buscar</button></div>
-      <div className="header-actions"><a href="#favoritos" aria-label="Favoritos">♡</a><a href="#perfil" aria-label="Perfil">♙</a><a href="#carrito" aria-label="Carrito" className="cart-action">🛒<b>0</b></a></div>
+        <a className="brand-logo" href="#home" aria-label={t('navbar.homeLabel')}>
+          <img src="/pickaroo-kangaroo.png" alt="" className="brand-mascot" />
+          <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" />
+        </a>
+        <div className="header-search"><span>⌕</span><div className="search-input-wrap">{!search && <span className="typing-placeholder" aria-hidden="true">{typedExample}<i /> </span>}<input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="" aria-label={t('navbar.searchLabel')} /></div><button type="button" onClick={() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })}>{t('navbar.searchButton')}</button></div>
+        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to="/login" aria-label={t('navbar.login')}>♙</Link><a href="#carrito" aria-label={t('navbar.cart')} className="cart-action">🛒<b>0</b></a></div>
       </header>
-      <nav className="store-nav" aria-label="Navegación de tienda"><a className="categories-link" href="#categorias">☰ &nbsp; CATEGORÍAS <span>⌄</span></a><a className="active" href="#home">INICIO</a><a href="#catalogo">TIENDA</a><a href="#ofertas">OFERTAS</a><a href="#favoritos">FAVORITOS</a><a href="#listas">MIS LISTAS</a><a href="#perfil">YO</a><a href="#delivery">ENTREGA</a></nav>
+      <nav className="store-nav" aria-label={t('navbar.storeNav')}><a className="categories-link" href="#categorias">☰ &nbsp; {t('navbar.categories')} <span>⌄</span></a><a className="active" href="#home">{t('navbar.home')}</a><a href="#catalogo">{t('navbar.shop')}</a><a href="#ofertas">{t('navbar.offers')}</a><a href="#favoritos">{t('navbar.favoritesLink')}</a><a href="#listas">{t('navbar.lists')}</a><a href="#perfil">{t('navbar.me')}</a><a href="#delivery">{t('navbar.delivery')}</a></nav>
     </div>
   )
 }

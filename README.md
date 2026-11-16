@@ -1,76 +1,50 @@
-# React + TypeScript + Vite
+# Pickaroo Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web client for Pickaroo, built with React 19, Vite, TypeScript and Tailwind CSS 4. It has two parts that talk to the same GraphQL gateway:
 
-Currently, two official plugins are available:
+- `/` the public storefront (categories and products from the API).
+- `/app` the admin dashboard (a placeholder shell for now). `/login` is the sign-in page (not wired yet).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Server state goes through Apollo Client, routing through React Router, and text through react-i18next. There is no UI component library and no state library.
 
-## React Compiler
+## Scripts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server on http://localhost:5173 |
+| `npm run build` | Typecheck and production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript without emitting |
+| `npm test` | Vitest, run once (jsdom, Testing Library, MSW mocks the GraphQL endpoint) |
+| `npm run schema:sync` | Copy the API contract into `schema/api.graphql` |
+| `npm run codegen` | Regenerate typed operations in `src/gql` |
+| `npm run codegen:check` | Fail if `src/gql` is stale |
 
-## Expanding the ESLint configuration
+## Environment
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Copy `.env.example` to `.env` to override defaults.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- `VITE_GRAPHQL_URL`: gateway endpoint. Defaults to `http://localhost:4000/`.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Start the backend from `PickarooAPI/` (`docker compose up -d`, then `npm run dev`). Without it the storefront shows an error state with a retry button.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Schema sync and codegen
 
-```
+The GraphQL schema in `PickarooAPI/schema/api.graphql` is the contract. This repo keeps a committed copy in `schema/api.graphql`:
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+1. Run `npm run schema:sync` after the API schema changes (it fails clearly if the source file is missing; set `PICKAROO_SCHEMA_SOURCE` to point elsewhere).
+2. Write queries with the `graphql()` helper from `src/gql` (see `src/graphql/operations.ts`).
+3. Run `npm run codegen` and commit `schema/` together with the regenerated `src/gql/`. The app builds without running codegen, and `npm run codegen:check` fails when the generated files are out of date.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Languages
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The app is bilingual from the start: Spanish (`src/i18n/es.json`) and English (`src/i18n/en.json`).
 
-```
-# PickarooFrontend
+- Every user-visible string goes through `t()`. Never hard-code text in components.
+- Add every key to both files; a test fails if their keys differ.
+- The language is the stored choice (localStorage `pickaroo.language`), then the browser language, then Spanish. The ES / EN switch persists the choice and updates `<html lang>` and the page title.
+- Prices are MXN and formatted with `Intl.NumberFormat` for the active language.
+
+## Auth
+
+`src/auth/tokenStorage.ts` is the only place that reads or writes the token; the Apollo auth link sends `Authorization: Bearer <token>` only when one is stored. Login and the route guard (`src/auth/RequireAuth.tsx`) are still placeholders.

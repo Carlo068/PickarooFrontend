@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "Pickaroo | Your store, at your pace",
+    "loginTitle": "Pickaroo | Sign in",
+    "dashboardTitle": "Pickaroo | Dashboard",
+    "notFoundTitle": "Pickaroo | Page not found"
+  },
+  "language": {
+    "label": "Language",
+    "es": "ES",
+    "en": "EN"
+  },
+  "navbar": {
+    "promo": "Free shipping on orders over $499",
+    "learnMore": "Learn more",
+    "social": "Social media",
+    "homeLabel": "Pickaroo home",
+    "searchLabel": "Search products",
+    "searchButton": "Search",
+    "searchExamples": {
+      "fruits": "fresh fruit",
+      "coffee": "premium coffee",
+      "week": "products for the week"
+    },
+    "favorites": "Favorites",
+    "profile": "Profile",
+    "cart": "Cart",
+    "storeNav": "Store navigation",
+    "categories": "CATEGORIES",
+    "home": "HOME",
+    "shop": "SHOP",
+    "offers": "DEALS",
+    "favoritesLink": "FAVORITES",
+    "lists": "MY LISTS",
+    "me": "ME",
+    "delivery": "DELIVERY",
+    "login": "Sign in"
+  },
+  "footer": {
+    "tagline": "freshness that inspires",
+    "slogan": "Shop easy. Live better."
+  },
+  "banners": {
+    "ariaLabel": "Pickaroo promotions",
+    "previous": "Previous banner",
+    "next": "Next banner",
+    "goTo": "Go to banner {{number}}",
+    "mascotAlt": "Pickaroo kangaroo",
+    "best": {
+      "eyebrow": "THE BEST OF YOUR DAY",
+      "title": "Shop more.\nEnjoy more.",
+      "description": "A curated selection to make your life easier.",
+      "action": "Explore now"
+    },
+    "fresh": {
+      "eyebrow": "FRESH WEEK",
+      "title": "Essential\nfreshness.",
+      "description": "Fruit, dairy and favorites to fill your week.",
+      "action": "See fresh picks"
+    },
+    "pantry": {
+      "eyebrow": "PICKAROO AT HOME",
+      "title": "Your pantry,\nsorted.",
+      "description": "Everything you need, in a single order.",
+      "action": "Build my pantry"
+    },
+    "deals": {
+      "eyebrow": "PICKAROO DEALS",
+      "title": "More value\nin every purchase.",
+      "description": "Take advantage of selected discounts for a limited time.",
+      "action": "See deals"
+    },
+    "delivery": {
+      "eyebrow": "DELIVERY AT YOUR PACE",
+      "title": "Delivery or\npickup.",
+      "description": "Choose how to receive your products and we do the rest.",
+      "action": "Choose delivery"
+    }
+  },
+  "portfolios": {
+    "kicker": "PICKAROO COLLECTIONS",
+    "title": "Shop by moment",
+    "seeAll": "See all →",
+    "weekKicker": "FOR YOUR WEEK",
+    "weekTitle": "Essential\nfreshness",
+    "weekAction": "Fruit, dairy and more →",
+    "pantryKicker": "FOR YOUR PANTRY",
+    "pantryTitle": "Everyday\nfavorites",
+    "pantryAction": "All set at home →",
+    "enjoyKicker": "TO ENJOY",
+    "enjoyTitle": "A moment\nfor you",
+    "enjoyAction": "Coffee and treats →"
+  },
+  "categories": {
+    "kicker": "EXPLORE PICKAROO",
+    "title": "Shop by category",
+    "seeAll": "See all →",
+    "all": "All",
+    "loading": "Loading categories...",
+    "error": "We could not load the categories."
+  },
+  "catalog": {
+    "kicker": "PICKAROO SELECTION",
+    "title": "New favorites",
+    "searchPlaceholder": "Search the catalog...",
+    "searchLabel": "Search the catalog",
+    "themeToggle": "Toggle theme",
+    "loading": "Loading products...",
+    "emptySearch": "We found no products for that search.",
+    "emptyCatalog": "There are no products available yet.",
+    "errorTitle": "We could not load the catalog",
+    "errorHint": "There is no connection to the Pickaroo server. Check that the gateway is running and try again.",
+    "retry": "Retry"
+  },
+  "product": {
+    "addToFavorites": "Add to favorites",
+    "addToCart": "Add {{name}} to cart",
+    "inStock": "{{count}} available",
+    "noImage": "No image"
+  },
+  "deliveryCard": {
+    "kicker": "CHOOSE HOW TO RECEIVE IT",
+    "deliveryTitle": "Your groceries, right to your door.",
+    "deliveryText": "Fast delivery, real-time tracking and zero hassle.",
+    "deliveryAction": "See delivery options",
+    "pickupTitle": "Pick up your order whenever you like.",
+    "pickupText": "We prepare your order and leave it ready at your nearest Pickaroo.",
+    "pickupAction": "Choose pickup point",
+    "deliveryOption": "Delivery",
+    "deliveryPrice": "From $39",
+    "pickupOption": "Pickup",
+    "pickupPrice": "Free"
+  },
+  "personal": {
+    "kicker": "YOUR PICKAROO",
+    "title": "Everything in one place.",
+    "text": "Save favorites, build lists for your week and check your orders from your profile.",
+    "favorites": "Favorites",
+    "favoritesCount": "{{count}} saved",
+    "lists": "My lists",
+    "listsHint": "Organize your shopping",
+    "orders": "My orders",
+    "ordersHint": "Check your history"
+  },
+  "cartToast": {
+    "text": "products added"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign in",
+    "backToStore": "← Back to the store"
+  },
+  "dashboard": {
+    "title": "Pickaroo dashboard",
+    "underConstruction": "The dashboard is under construction.",
+    "backToStore": "Go to the store"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address you are looking for does not exist.",
+    "back": "Back to home"
+  }
+}

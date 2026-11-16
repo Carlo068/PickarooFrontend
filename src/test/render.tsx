@@ -1,0 +1,16 @@
+import { ApolloProvider } from '@apollo/client/react'
+import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import App from '../App'
+import { createApolloClient } from '../graphql/client'
+
+export function renderApp(route = '/') {
+  const client = createApolloClient('http://localhost:4000/')
+  return render(
+    <ApolloProvider client={client}>
+      <MemoryRouter initialEntries={[route]}>
+        <App />
+      </MemoryRouter>
+    </ApolloProvider>,
+  )
+}

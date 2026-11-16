@@ -1,17 +1,21 @@
-import { useState } from 'react'
-import Footer from './components/Footer'
-import MainContent from './components/MainContent'
-import Navbar from './components/Navbar'
+import { Route, Routes } from 'react-router'
+import DashboardHome from './pages/dashboard/DashboardHome'
+import DashboardLayout from './pages/dashboard/DashboardLayout'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
+import StorefrontPage from './pages/StorefrontPage'
 
 function App() {
-  const [search, setSearch] = useState('')
-
   return (
-    <div className="min-vh-100 bg-body-tertiary">
-      <Navbar search={search} onSearchChange={setSearch} />
-      <main id="home"><MainContent search={search} onSearchChange={setSearch} /></main>
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<StorefrontPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/app" element={<DashboardLayout />}>
+        <Route index element={<DashboardHome />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
