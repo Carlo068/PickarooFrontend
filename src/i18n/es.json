@@ -3,7 +3,8 @@
     "title": "Pickaroo | Tu tienda, a tu ritmo",
     "loginTitle": "Pickaroo | Iniciar sesión",
     "dashboardTitle": "Pickaroo | Panel",
-    "notFoundTitle": "Pickaroo | Página no encontrada"
+    "notFoundTitle": "Pickaroo | Página no encontrada",
+    "noAccessTitle": "Pickaroo | Sin acceso al panel"
   },
   "language": {
     "label": "Idioma",
@@ -150,16 +151,65 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Entrar",
-    "backToStore": "← Volver a la tienda"
+    "backToStore": "← Volver a la tienda",
+    "submitting": "Entrando...",
+    "sessionExpired": "Tu sesión expiró, inicia sesión de nuevo."
   },
   "dashboard": {
     "title": "Panel de Pickaroo",
     "underConstruction": "El panel está en construcción.",
-    "backToStore": "Ir a la tienda"
+    "backToStore": "Ir a la tienda",
+    "menuLabel": "Menú del panel"
   },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La dirección que buscas no existe.",
     "back": "Volver al inicio"
+  },
+  "auth": {
+    "loading": "Cargando...",
+    "unreachableTitle": "No pudimos conectar con el servidor",
+    "unreachableText": "Tu sesión sigue guardada. Revisa tu conexión e intenta de nuevo.",
+    "retry": "Reintentar",
+    "signOut": "Cerrar sesión",
+    "noAccessTitle": "Sin acceso al panel",
+    "noAccessText": "Tu cuenta no tiene permisos para usar el panel de administración.",
+    "noPermissionTitle": "No tienes permiso para ver esta página",
+    "noPermissionText": "Pide acceso a un administrador si crees que es un error.",
+    "degradedWarning": "No pudimos cargar tus permisos, así que algunas secciones pueden no estar disponibles. Vuelve a iniciar sesión más tarde."
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
+    "UNAUTHENTICATED": "Tu sesión expiró, inicia sesión de nuevo.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "SERVICE_UNAVAILABLE": "El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.",
+    "VALIDATION_ERROR": "Revisa los datos que escribiste e intenta de nuevo.",
+    "NETWORK": "No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.",
+    "UNKNOWN": "Algo salió mal. Intenta de nuevo."
+  },
+  "roles": {
+    "CUSTOMER": "Cliente",
+    "STAFF": "Personal",
+    "DELIVERY": "Repartidor",
+    "MANAGER": "Gerente",
+    "ADMIN": "Administrador"
+  },
+  "menu": {
+    "tienda": "Tienda",
+    "catalogo": "Catálogo",
+    "carrito": "Carrito",
+    "mis-pedidos": "Mis pedidos",
+    "mis-listas": "Mis listas",
+    "sucursal": "Sucursal",
+    "pedidos-sucursal": "Pedidos de sucursal",
+    "inventario": "Inventario",
+    "reparto": "Reparto",
+    "entregas": "Entregas",
+    "administracion": "Administración",
+    "productos": "Productos",
+    "reportes": "Reportes",
+    "sucursales": "Sucursales",
+    "usuarios": "Usuarios",
+    "auditoria": "Auditoría"
   }
 }

@@ -1,0 +1,27 @@
+import { createContext } from 'react'
+import type { SessionQuery } from '../gql/graphql'
+import type { MenuNode } from './menu'
+
+export type AuthStatus = 'loading' | 'signedOut' | 'signedIn'
+export type AuthUser = NonNullable<SessionQuery['me']>
+export type AuthAccess = SessionQuery['myAccess']
+
+export interface AuthContextValue {
+  status: AuthStatus
+  user: AuthUser | null
+  access: AuthAccess | null
+  menu: MenuNode[]
+  /** True while `status` is `loading` because the restore request could not reach the server (token kept). */
+  unreachable: boolean
+  /** True when the user chose to sign out, so guards send them to plain /login without `next`. */
+  explicitSignOut: boolean
+  /** True when the last sign-out was forced by an expired session; read once by the login page. */
+  sessionExpired: boolean
+  clearSessionExpired: () => void
+  signIn: (email: string, password: string) => Promise<void>
+  signOut: () => Promise<void>
+  /** Repeats the session restore after `unreachable`. */
+  retry: () => void
+}
+
+export const AuthContext = createContext<AuthContextValue | null>(null)

@@ -1,45 +1,88 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { landingPath } from '../auth/access'
+import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
+import { errorKey } from '../graphql/errors'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
 const inputClass =
-  'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 text-(--pickaroo-onyx) outline-none focus:border-(--pickaroo-orange) focus:ring-2 focus:ring-(--pickaroo-orange)/30'
+  'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 text-(--pickaroo-onyx) outline-none focus:border-(--pickaroo-orange) focus:ring-2 focus:ring-(--pickaroo-orange)/30 disabled:opacity-60'
 
 export function LoginPage() {
   const { t } = useTranslation()
   useDocumentTitle('meta.loginTitle')
+  const { status, unreachable, access, signIn, sessionExpired, clearSessionExpired } = useAuth()
+  const [params] = useSearchParams()
+  const next = params.get('next')
+  // The expired notice is one-time: captured on first render, then the flag is cleared.
+  const [expired] = useState(sessionExpired)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (expired) clearSessionExpired()
+  }, [expired, clearSessionExpired])
+
+  if (status === 'signedIn') return <Navigate to={landingPath(access, next)} replace />
+  if (status === 'loading' && !unreachable) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) text-(--pickaroo-muted)" role="status">
+        {t('auth.loading')}
+      </div>
+    )
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Not wired yet: authentication arrives with PIC-86. Never log credentials here.
+    const submittedEmail = email.trim()
+    const submittedPassword = password
+    // The password is not kept in component state after submit, whatever the outcome.
+    setPassword('')
+    setSubmitting(true)
+    setErrorMessageKey(null)
+    try {
+      await signIn(submittedEmail, submittedPassword)
+    } catch (error) {
+      setErrorMessageKey(errorKey(error))
+      setSubmitting(false)
+    }
   }
 
   return (
     <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
-      <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={handleSubmit}>
+      <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={handleSubmit} aria-busy={submitting}>
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
           <LanguageSwitch />
         </div>
 
-        <label className="flex flex-col gap-1">
-          <span>{t('login.email')}</span>
-          <input className={inputClass} type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        </label>
+        {expired && (
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm" role="status">{t('login.sessionExpired')}</p>
+        )}
+        {errorMessageKey && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(errorMessageKey)}</p>
+        )}
 
-        <label className="flex flex-col gap-1">
-          <span>{t('login.password')}</span>
-          <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        </label>
+        <fieldset className="flex flex-col gap-4" disabled={submitting}>
+          <label className="flex flex-col gap-1">
+            <span>{t('login.email')}</span>
+            <input className={inputClass} type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
 
-        <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold text-black hover:bg-(--pickaroo-coral) hover:text-white" type="submit">
-          {t('login.submit')}
-        </button>
+          <label className="flex flex-col gap-1">
+            <span>{t('login.password')}</span>
+            <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          </label>
+
+          <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold text-black hover:bg-(--pickaroo-coral) hover:text-white disabled:opacity-60" type="submit">
+            {submitting ? t('login.submitting') : t('login.submit')}
+          </button>
+        </fieldset>
 
         <Link className="text-center text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('login.backToStore')}</Link>
       </form>
