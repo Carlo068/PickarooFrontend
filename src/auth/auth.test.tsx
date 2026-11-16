@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, delay } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import i18n from '../i18n'
 import { ProductsQuery } from '../graphql/operations'
 import { catalogHandlers, gateway } from '../test/fixtures'
 import {
-  errorResponse, loginHandler, loginPayload, logoutHandler, sessionHandler, storeSession,
+  errorResponse, loginHandler, loginPayload, logoutHandler, sessionHandler, staffAccess, staffUser, storeSession,
 } from '../test/auth'
 import { renderApp } from '../test/render'
 import { server } from '../test/server'
@@ -30,16 +30,15 @@ describe('login', () => {
     const stored = JSON.stringify({ ...window.localStorage })
     expect(stored).not.toContain('secreto123')
     expect(stored).not.toContain('Ana')
-    expect(stored).not.toContain('products:write')
+    expect(stored).not.toContain('orders:prepare')
   })
 
   it('returns to a safe next path', async () => {
     server.use(loginHandler('staff'))
     const user = userEvent.setup()
-    renderApp('/login?next=/app/admin/catalogo')
+    renderApp('/login?next=/app/sucursal/inventario')
     await signInWith(user)
-    // /app/* is not built yet, so the dashboard shell shows its not-found page: proof we landed there.
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Inventario' })).toBeInTheDocument()
     expect(screen.getByText('Panel de Pickaroo')).toBeInTheDocument()
   })
 
@@ -48,7 +47,7 @@ describe('login', () => {
     const user = userEvent.setup()
     renderApp(`/login?next=${encodeURIComponent(next)}`)
     await signInWith(user)
-    expect(await screen.findByText('El panel está en construcción.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Hola, Ana Gómez' })).toBeInTheDocument()
   })
 
   it('sends a customer to the storefront', async () => {
@@ -229,7 +228,7 @@ describe('expired session during use', () => {
     storeSession()
     server.use(sessionHandler('staff'), loginHandler('staff'))
     const user = userEvent.setup()
-    const { client } = renderApp('/app/admin/catalogo')
+    const { client } = renderApp('/app/sucursal/inventario')
     expect(await screen.findByText('Ana Gómez')).toBeInTheDocument()
 
     server.use(gateway.query('StorefrontProducts', () => errorResponse('UNAUTHENTICATED')))
@@ -240,7 +239,7 @@ describe('expired session during use', () => {
     expect(getToken()).toBeNull()
 
     await signInWith(user)
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Inventario' })).toBeInTheDocument()
     expect(screen.queryByText('Tu sesión expiró, inicia sesión de nuevo.')).not.toBeInTheDocument()
   })
 })
@@ -287,7 +286,7 @@ describe('dashboard header', () => {
   beforeEach(() => storeSession())
 
   it('shows the translated role, and the raw value for roles it does not know', async () => {
-    server.use(sessionHandler('staff'))
+    server.use(sessionHandler('staff', { role: 'MANAGER' }))
     renderApp('/app')
     expect(await screen.findByText('Gerente')).toBeInTheDocument()
   })
@@ -300,7 +299,7 @@ describe('dashboard header', () => {
 
   it('translates the role to English', async () => {
     await i18n.changeLanguage('en')
-    server.use(sessionHandler('staff'))
+    server.use(sessionHandler('staff', { role: 'MANAGER' }))
     renderApp('/app')
     expect(await screen.findByText('Manager')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
@@ -321,12 +320,48 @@ describe('dashboard header', () => {
   })
 
   it('lists the menu by id translation, falling back to the API title, with /app routes', async () => {
-    server.use(sessionHandler('staff'))
+    const custom = [
+      { __typename: 'MenuItem', id: 'administracion', title: 'Administración API', order: 1, path: null, children: [
+        { __typename: 'MenuItem', id: 'productos', title: 'Productos API', order: 1, path: '/admin/catalogo', children: [] },
+        { __typename: 'MenuItem', id: 'nuevo-modulo', title: 'Módulo nuevo', order: 2, path: '/admin/nuevo', children: [] },
+      ] },
+    ]
+    server.use(gateway.query('Session', () => HttpResponse.json({ data: { me: staffUser, myAccess: staffAccess, myMenu: custom } })))
     renderApp('/app')
-    const catalog = await screen.findByRole('link', { name: 'Catálogo' })
-    expect(catalog).toHaveAttribute('href', '/app/admin/catalogo')
-    expect(screen.getByText('Administración')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Módulo nuevo' })).toHaveAttribute('href', '/app/admin/nuevo')
-    expect(screen.queryByText('Catálogo API')).not.toBeInTheDocument()
+    const sidebar = await screen.findByRole('navigation', { name: 'Menú del panel' })
+    expect(within(sidebar).getByRole('link', { name: 'Productos' })).toHaveAttribute('href', '/app/admin/catalogo')
+    expect(within(sidebar).getByText('Administración')).toBeInTheDocument()
+    expect(within(sidebar).getByRole('link', { name: 'Módulo nuevo' })).toHaveAttribute('href', '/app/admin/nuevo')
+    expect(screen.queryByText('Productos API')).not.toBeInTheDocument()
+  })
+})
+
+describe('expired-session notice', () => {
+  const notice = 'Tu sesión expiró, inicia sesión de nuevo.'
+
+  it('is shown once when the stored token is rejected during the restore on reload', async () => {
+    storeSession()
+    server.use(gateway.query('Session', () => errorResponse('UNAUTHENTICATED')))
+    renderApp('/app/sucursal/inventario')
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(screen.getByText(notice)).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/login?next=%2Fapp%2Fsucursal%2Finventario')
+    expect(getToken()).toBeNull()
+  })
+
+  it('is not shown when there was no token at all', async () => {
+    renderApp('/app')
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
+  })
+
+  it('is not shown after an explicit sign-out', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'), logoutHandler())
+    const user = userEvent.setup()
+    renderApp('/app')
+    await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
   })
 })

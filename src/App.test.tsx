@@ -153,7 +153,7 @@ describe('routes', () => {
     server.use(sessionHandler('staff'))
     renderApp('/app')
     expect(await screen.findByText('Panel de Pickaroo')).toBeInTheDocument()
-    expect(screen.getByText('El panel está en construcción.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hola, Ana Gómez' })).toBeInTheDocument()
     expect(document.title).toBe('Pickaroo | Panel')
   })
 

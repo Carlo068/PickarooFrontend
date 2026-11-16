@@ -67,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (hasErrorCode(error, 'UNAUTHENTICATED')) {
         clearToken()
         setState(SIGNED_OUT)
+        // A stored token the server rejects is an expired session too: explain it on the login page (unless already there).
+        if (here.current.pathname !== '/login') setSessionExpired(true)
       } else {
         // Network or SERVICE_UNAVAILABLE: the session may still be fine, so keep the token and offer a retry.
         setState({ ...LOADING, unreachable: true })

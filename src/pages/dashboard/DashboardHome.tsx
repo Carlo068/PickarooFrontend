@@ -1,39 +1,37 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { menuRoute, menuTitle } from '../../auth/menu'
-import type { MenuNode } from '../../auth/menu'
 import { useAuth } from '../../auth/useAuth'
+import { allowedScreens, screenRoute } from '../../dashboard/screens'
 import { useDocumentTitle } from '../../i18n/useDocumentTitle'
-
-/** Plain placeholder list of the user's menu until the sidebar (PIC-87) replaces it. */
-function MenuList({ items }: { items: MenuNode[] }) {
-  const { t } = useTranslation()
-  return (
-    <ul className="ml-4 list-disc">
-      {[...items].sort((a, b) => a.order - b.order).map((item) => {
-        const route = menuRoute(item.path)
-        return (
-          <li key={item.id}>
-            {route ? <Link className="hover:text-(--pickaroo-orange)" to={route}>{menuTitle(t, item)}</Link> : menuTitle(t, item)}
-            {item.children && item.children.length > 0 && <MenuList items={item.children} />}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
 
 function DashboardHome() {
   const { t } = useTranslation()
-  const { menu } = useAuth()
+  const { user, access } = useAuth()
   useDocumentTitle('meta.dashboardTitle')
+  const screens = allowedScreens(access?.permissions ?? [])
   return (
-    <div className="flex flex-col gap-4">
-      <p>{t('dashboard.underConstruction')}</p>
-      {menu.length > 0 && (
-        <nav aria-label={t('dashboard.menuLabel')}>
-          <MenuList items={menu} />
-        </nav>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold">{t('dashboard.welcome', { name: user?.name ?? '' })}</h1>
+        <p className="text-(--pickaroo-muted)">{t('dashboard.welcomeText')}</p>
+      </div>
+      {screens.length === 0 ? (
+        <p className="text-(--pickaroo-muted)">{t('dashboard.noScreens')}</p>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {screens.map((screen) => (
+            <li key={screen.id}>
+              <Link
+                className="flex h-full flex-col gap-1 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 shadow-sm hover:border-(--pickaroo-orange)"
+                to={screenRoute(screen)}
+              >
+                <span className="font-bold">{t(`menu.${screen.id}`)}</span>
+                <span className="text-sm text-(--pickaroo-muted)">{t(`dashboard.screens.${screen.id}`)}</span>
+                <span className="mt-auto pt-2 text-sm font-semibold text-(--pickaroo-coral)">{t('dashboard.open')}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

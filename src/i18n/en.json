@@ -157,9 +157,25 @@
   },
   "dashboard": {
     "title": "Pickaroo dashboard",
-    "underConstruction": "The dashboard is under construction.",
     "backToStore": "Go to the store",
-    "menuLabel": "Dashboard menu"
+    "menuLabel": "Dashboard menu",
+    "welcome": "Hello, {{name}}",
+    "welcomeText": "Pick a section to get started.",
+    "noScreens": "You have no sections available yet.",
+    "open": "Open",
+    "comingSoon": "Coming soon.",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "screens": {
+      "pedidos-sucursal": "Prepare and hand over your branch orders.",
+      "inventario": "Check and adjust your branch stock.",
+      "entregas": "Review and complete your home deliveries.",
+      "productos": "Manage categories, products, bundles and discounts.",
+      "reportes": "See sales and demand.",
+      "sucursales": "Create and edit stores.",
+      "usuarios": "Assign roles and stores to users.",
+      "auditoria": "Review the change log."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -211,5 +227,9 @@
     "sucursales": "Branches",
     "usuarios": "Users",
     "auditoria": "Audit"
+  },
+  "stores": {
+    "label": "Store",
+    "all": "All stores"
   }
 }

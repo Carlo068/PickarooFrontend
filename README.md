@@ -3,7 +3,7 @@
 Web client for Pickaroo, built with React 19, Vite, TypeScript and Tailwind CSS 4. It has two parts that talk to the same GraphQL gateway:
 
 - `/` the public storefront (categories and products from the API).
-- `/app` the admin dashboard (a placeholder shell for now). `/login` is the sign-in page.
+- `/app` the admin dashboard (shell with a menu sidebar, store selector and placeholder screens). `/login` is the sign-in page.
 
 Server state goes through Apollo Client, routing through React Router, and text through react-i18next. There is no UI component library and no state library.
 
@@ -54,3 +54,10 @@ The app is bilingual from the start: Spanish (`src/i18n/es.json`) and English (`
 - `RequireAuth` guards `/app/*`; `RequirePermission` guards single screens. Both check `access.permissions`, never role names.
 - `errorMessage(error)` (`src/graphql/errors.ts`) translates an Apollo error by `extensions.code` (`errors.<CODE>` in the i18n files); the API `message` is never shown.
 - `menuRoute` and `menuTitle` (`src/auth/menu.ts`) map API menu paths to `/app` routes and titles to `menu.<id>` keys.
+
+## Dashboard shell
+
+- `src/dashboard/screens.ts` is the single list pairing each screen (menu id, API path) with its permission. `App.tsx` builds the guarded `/app/...` routes from it and the home cards filter it by `access.permissions`.
+- The sidebar (`SidebarNav`) renders the user's API menu sorted by `order`, without the `tienda` group (the header links to the storefront). Below `md` it is a drawer opened from the header button (focus moves in and back, Escape and link clicks close it).
+- `useCurrentStore()` gives the selected store (`storeId`, null for all stores). Options are `access.stores`; with `scope:all_stores` the public `stores` query is used and "All stores" comes first. The choice is stored per user (`pickaroo.currentStore.<userId>`), and an unknown remembered store falls back to the first option.
+- `.gitattributes` keeps `src/gql/**` and `schema/*.graphql` as LF so `npm run codegen:check` leaves a clean tree on Windows.
