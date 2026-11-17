@@ -353,5 +353,77 @@
       "total": "Total",
       "awaitingDelivery": "Un repartidor debe recoger este pedido para llevarlo."
     }
+  },
+  "inventory": {
+    "unit": {
+      "UNIDAD_one": "unidad",
+      "UNIDAD_other": "unidades",
+      "KG_one": "kg",
+      "KG_other": "kg",
+      "LITRO_one": "l",
+      "LITRO_other": "l"
+    },
+    "filters": {
+      "search": "Buscar por nombre",
+      "searchPlaceholder": "Nombre del producto",
+      "category": "Categoría",
+      "categoryAll": "Todas las categorías",
+      "sort": "Ordenar por",
+      "sortName": "Nombre",
+      "sortStock": "Stock (menor primero)",
+      "lowOnly": "Solo stock bajo"
+    },
+    "columns": {
+      "product": "Producto",
+      "category": "Categoría",
+      "unit": "Unidad",
+      "price": "Precio",
+      "active": "Estado",
+      "stock": "Stock",
+      "edit": "Editar stock"
+    },
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "lowStock": "Stock bajo",
+    "outOfStock": "Agotado",
+    "stockOf": "Stock de {{name}}",
+    "decrease": "Disminuir stock de {{name}}",
+    "increase": "Aumentar stock de {{name}}",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "saveFor": "Guardar stock de {{name}}",
+    "saved": "Guardado",
+    "invalid": "Escribe un número entero, 0 o más.",
+    "saveError": "No pudimos guardar el stock",
+    "unsaved_one": "Tienes {{count}} cambio sin guardar.",
+    "unsaved_other": "Tienes {{count}} cambios sin guardar.",
+    "serverChanged": "Cambió en el servidor a {{stock}} mientras editabas.",
+    "useServer": "Usar valor del servidor",
+    "useServerFor": "Usar el stock del servidor para {{name}}",
+    "unsavedHidden_one": "{{count}} está oculto por los filtros actuales.",
+    "unsavedHidden_other": "{{count}} están ocultos por los filtros actuales.",
+    "showHidden": "Mostrar",
+    "table": "Productos",
+    "loading": "Cargando inventario...",
+    "empty": "Ningún producto coincide con estos filtros.",
+    "loadError": "No pudimos cargar el inventario",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "partialHint": "Estos filtros solo aplican a los productos ya cargados. Carga más para seguir buscando.",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando...",
+    "noStoreTitle": "Todavía no tienes una sucursal asignada",
+    "noStoreText": "Pide a un administrador que te asigne una sucursal para gestionar su inventario.",
+    "pickStoreTitle": "Elige una sucursal",
+    "pickStoreText": "El inventario se gestiona por sucursal. Elige una sucursal en el selector de arriba para ver sus productos.",
+    "packages": {
+      "title": "Paquetes",
+      "note": "El stock de un paquete sale de sus productos: es el número de paquetes completos que permite el stock actual, por eso no se edita aquí.",
+      "empty": "Esta sucursal no tiene paquetes.",
+      "available_one": "{{count}} paquete disponible",
+      "available_other": "{{count}} paquetes disponibles",
+      "limitedBy": "Limita {{name}}: {{stock}} {{unit}} en stock, {{needed}} por paquete"
+    }
   }
 }

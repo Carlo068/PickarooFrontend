@@ -230,3 +230,62 @@ export const CancelOrderMutation = graphql(`
     }
   }
 `)
+
+/** The store's categories (for the filter) and packages with what limits them; one request, refreshed together. */
+export const InventoryStoreQuery = graphql(`
+  query InventoryStore($storeId: ID!) {
+    store(id: $storeId) {
+      id
+      categories {
+        id
+        name
+      }
+      packages(activeOnly: false) {
+        id
+        name
+        isActive
+        availableStock
+        items {
+          quantity
+          product {
+            id
+            name
+            stock
+            unit
+            isActive
+          }
+        }
+      }
+    }
+  }
+`)
+
+/** One page of the store's products, inactive ones included (the API honours `activeOnly: false` for staff of the store). */
+export const InventoryProductsQuery = graphql(`
+  query InventoryProducts($storeId: ID!, $categoryId: ID, $search: String, $limit: Int, $offset: Int) {
+    store(id: $storeId) {
+      id
+      products(categoryId: $categoryId, search: $search, activeOnly: false, limit: $limit, offset: $offset) {
+        id
+        name
+        price
+        unit
+        stock
+        isActive
+        category {
+          id
+          name
+        }
+      }
+    }
+  }
+`)
+
+export const SetProductStockMutation = graphql(`
+  mutation SetProductStock($id: ID!, $stock: Int!) {
+    setProductStock(id: $id, stock: $stock) {
+      id
+      stock
+    }
+  }
+`)
