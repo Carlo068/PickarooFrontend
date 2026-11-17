@@ -177,6 +177,12 @@
       "auditoria": "Revisa la bitácora de cambios."
     }
   },
+  "leaveGuard": {
+    "title": "Tienes cambios sin guardar: ¿salir sin guardar?",
+    "text": "Lo que no hayas guardado se perderá.",
+    "stay": "Quedarme",
+    "leave": "Salir sin guardar"
+  },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La dirección que buscas no existe.",

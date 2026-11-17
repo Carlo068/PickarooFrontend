@@ -177,6 +177,12 @@
       "auditoria": "Review the change log."
     }
   },
+  "leaveGuard": {
+    "title": "You have unsaved changes: leave without saving?",
+    "text": "Anything you haven't saved will be lost.",
+    "stay": "Stay",
+    "leave": "Leave without saving"
+  },
   "notFound": {
     "title": "Page not found",
     "text": "The address you are looking for does not exist.",
