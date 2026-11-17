@@ -3,7 +3,7 @@
 Web client for Pickaroo, built with React 19, Vite, TypeScript and Tailwind CSS 4. It has two parts that talk to the same GraphQL gateway:
 
 - `/` the public storefront (categories and products from the API).
-- `/app` the admin dashboard (a placeholder shell for now). `/login` is the sign-in page (not wired yet).
+- `/app` the admin dashboard (a placeholder shell for now). `/login` is the sign-in page.
 
 Server state goes through Apollo Client, routing through React Router, and text through react-i18next. There is no UI component library and no state library.
 
@@ -47,4 +47,10 @@ The app is bilingual from the start: Spanish (`src/i18n/es.json`) and English (`
 
 ## Auth
 
-`src/auth/tokenStorage.ts` is the only place that reads or writes the token; the Apollo auth link sends `Authorization: Bearer <token>` only when one is stored. Login and the route guard (`src/auth/RequireAuth.tsx`) are still placeholders.
+- `src/auth/tokenStorage.ts` is the only place that reads or writes the token and its expiry (now + `expiresIn`); the Apollo auth link sends `Authorization: Bearer <token>` only when one is stored. Nothing else is persisted.
+- `src/auth/AuthProvider.tsx` owns the session: `useAuth()` gives `status` (`loading`, `signedOut`, `signedIn`), `user`, `access`, `menu`, `signIn` and `signOut`. On start with a stored token it restores the session with one `Session` query (`me`, `myAccess`, `myMenu`). `UNAUTHENTICATED` clears the token; a network or `SERVICE_UNAVAILABLE` failure keeps it and shows a retry. A token past its expiry is signed out without a request.
+- The Apollo error link (`src/graphql/client.ts`) treats `UNAUTHENTICATED` from any operation as an expired session: it clears the token and the provider sends the user to `/login?next=<page>` with a one-time notice. `Login`, `Logout` and `Session` handle their own errors.
+- `next` is followed only when it starts with a single `/` (no `//host`, no scheme). Without it, users with permissions go to `/app` and customers to `/`.
+- `RequireAuth` guards `/app/*`; `RequirePermission` guards single screens. Both check `access.permissions`, never role names.
+- `errorMessage(error)` (`src/graphql/errors.ts`) translates an Apollo error by `extensions.code` (`errors.<CODE>` in the i18n files); the API `message` is never shown.
+- `menuRoute` and `menuTitle` (`src/auth/menu.ts`) map API menu paths to `/app` routes and titles to `menu.<id>` keys.

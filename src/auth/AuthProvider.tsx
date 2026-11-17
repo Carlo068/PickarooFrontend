@@ -1,0 +1,143 @@
+import { useApolloClient } from '@apollo/client/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { hasErrorCode } from '../graphql/errors'
+import { LoginMutation, LogoutMutation, SessionQuery } from '../graphql/operations'
+import { AuthContext } from './AuthContext'
+import type { AuthAccess, AuthContextValue, AuthStatus, AuthUser } from './AuthContext'
+import type { MenuNode } from './menu'
+import { onSessionExpired } from './sessionEvents'
+import { clearToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
+
+interface AuthState {
+  status: AuthStatus
+  user: AuthUser | null
+  access: AuthAccess | null
+  menu: MenuNode[]
+  unreachable: boolean
+  explicitSignOut: boolean
+}
+
+const SIGNED_OUT: AuthState = { status: 'signedOut', user: null, access: null, menu: [], unreachable: false, explicitSignOut: false }
+const LOADING: AuthState = { ...SIGNED_OUT, status: 'loading' }
+
+/** Only the token is persisted. A missing or already expired token means signed out, with no request. */
+function initialState(): AuthState {
+  if (!getToken()) return SIGNED_OUT
+  if (isTokenExpired()) {
+    clearToken()
+    return SIGNED_OUT
+  }
+  return LOADING
+}
+
+/** The single owner of session state. Screens use `useAuth()`; only `tokenStorage` touches the token. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const client = useApolloClient()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [state, setState] = useState<AuthState>(initialState)
+  const [sessionExpired, setSessionExpired] = useState(false)
+  // Bumped by every sign-in/out so a slower restore response cannot overwrite a newer state.
+  const generation = useRef(0)
+  const restoreStarted = useRef(false)
+  const here = useRef(location)
+  useEffect(() => {
+    here.current = location
+  })
+
+  const dropCache = useCallback(() => {
+    client.clearStore().catch(() => undefined)
+  }, [client])
+
+  const restore = useCallback(async () => {
+    const run = ++generation.current
+    try {
+      const { data } = await client.query({ query: SessionQuery, fetchPolicy: 'no-cache' })
+      if (run !== generation.current) return
+      if (!data?.me) {
+        clearToken()
+        setState(SIGNED_OUT)
+        return
+      }
+      setState({ status: 'signedIn', user: data.me, access: data.myAccess, menu: data.myMenu, unreachable: false, explicitSignOut: false })
+    } catch (error) {
+      if (run !== generation.current) return
+      if (hasErrorCode(error, 'UNAUTHENTICATED')) {
+        clearToken()
+        setState(SIGNED_OUT)
+      } else {
+        // Network or SERVICE_UNAVAILABLE: the session may still be fine, so keep the token and offer a retry.
+        setState({ ...LOADING, unreachable: true })
+      }
+    }
+  }, [client])
+
+  useEffect(() => {
+    if (state.status !== 'loading' || restoreStarted.current) return
+    restoreStarted.current = true
+    void restore()
+  }, [state.status, restore])
+
+  // The Apollo error link reports a dead session; it has already cleared the token.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        generation.current++
+        dropCache()
+        setState(SIGNED_OUT)
+        const { pathname, search } = here.current
+        if (pathname === '/login') return
+        setSessionExpired(true)
+        navigate(`/login?next=${encodeURIComponent(pathname + search)}`, { replace: true })
+      }),
+    [dropCache, navigate],
+  )
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      // no-cache: the Apollo cache would otherwise keep the password inside the mutation field key.
+      const { data } = await client.mutate({
+        mutation: LoginMutation,
+        variables: { input: { email, password } },
+        fetchPolicy: 'no-cache',
+      })
+      if (!data) throw new Error('Empty login response')
+      const { token, expiresIn, user, access, menu } = data.login
+      generation.current++
+      saveSessionToken(token, expiresIn)
+      setState({ status: 'signedIn', user, access, menu, unreachable: false, explicitSignOut: false })
+    },
+    [client],
+  )
+
+  const signOut = useCallback(async () => {
+    generation.current++
+    try {
+      await client.mutate({ mutation: LogoutMutation, fetchPolicy: 'no-cache' })
+    } catch {
+      // Network failure or an already dead session: the local sign-out must happen anyway.
+    }
+    clearToken()
+    dropCache()
+    // Flagged in the same update as the status: RequireAuth re-renders as soon as the user is signed out
+    // and, without the flag, would send them to /login?next=<current page>.
+    setState({ ...SIGNED_OUT, explicitSignOut: true })
+    navigate('/login', { replace: true })
+  }, [client, dropCache, navigate])
+
+  const clearSessionExpired = useCallback(() => setSessionExpired(false), [])
+
+  const retry = useCallback(() => {
+    setState(LOADING)
+    void restore()
+  }, [restore])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ ...state, sessionExpired, clearSessionExpired, signIn, signOut, retry }),
+    [state, sessionExpired, clearSessionExpired, signIn, signOut, retry],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

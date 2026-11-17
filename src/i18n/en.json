@@ -3,7 +3,8 @@
     "title": "Pickaroo | Your store, at your pace",
     "loginTitle": "Pickaroo | Sign in",
     "dashboardTitle": "Pickaroo | Dashboard",
-    "notFoundTitle": "Pickaroo | Page not found"
+    "notFoundTitle": "Pickaroo | Page not found",
+    "noAccessTitle": "Pickaroo | No dashboard access"
   },
   "language": {
     "label": "Language",
@@ -150,16 +151,65 @@
     "email": "Email address",
     "password": "Password",
     "submit": "Sign in",
-    "backToStore": "← Back to the store"
+    "backToStore": "← Back to the store",
+    "submitting": "Signing in...",
+    "sessionExpired": "Your session expired, sign in again."
   },
   "dashboard": {
     "title": "Pickaroo dashboard",
     "underConstruction": "The dashboard is under construction.",
-    "backToStore": "Go to the store"
+    "backToStore": "Go to the store",
+    "menuLabel": "Dashboard menu"
   },
   "notFound": {
     "title": "Page not found",
     "text": "The address you are looking for does not exist.",
     "back": "Back to home"
+  },
+  "auth": {
+    "loading": "Loading...",
+    "unreachableTitle": "We could not reach the server",
+    "unreachableText": "Your session is still saved. Check your connection and try again.",
+    "retry": "Retry",
+    "signOut": "Sign out",
+    "noAccessTitle": "No access to the dashboard",
+    "noAccessText": "Your account does not have permission to use the admin dashboard.",
+    "noPermissionTitle": "You don't have permission to see this page",
+    "noPermissionText": "Ask an administrator for access if you think this is a mistake.",
+    "degradedWarning": "We could not load your permissions, so some sections may be unavailable. Sign in again later."
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "UNAUTHENTICATED": "Your session expired, sign in again.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "SERVICE_UNAVAILABLE": "The service is unavailable right now. Try again in a few minutes.",
+    "VALIDATION_ERROR": "Check the data you entered and try again.",
+    "NETWORK": "We could not reach the server. Check your connection and try again.",
+    "UNKNOWN": "Something went wrong. Try again."
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "STAFF": "Staff",
+    "DELIVERY": "Delivery",
+    "MANAGER": "Manager",
+    "ADMIN": "Administrator"
+  },
+  "menu": {
+    "tienda": "Store",
+    "catalogo": "Catalog",
+    "carrito": "Cart",
+    "mis-pedidos": "My orders",
+    "mis-listas": "My lists",
+    "sucursal": "Branch",
+    "pedidos-sucursal": "Branch orders",
+    "inventario": "Inventory",
+    "reparto": "Delivery",
+    "entregas": "Deliveries",
+    "administracion": "Administration",
+    "productos": "Products",
+    "reportes": "Reports",
+    "sucursales": "Branches",
+    "usuarios": "Users",
+    "auditoria": "Audit"
   }
 }

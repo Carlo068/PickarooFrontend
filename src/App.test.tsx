@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { HttpResponse, delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from './i18n'
+import { sessionHandler, storeSession } from './test/auth'
 import { catalogHandlers, gateway } from './test/fixtures'
 import { renderApp } from './test/render'
 import { server } from './test/server'
@@ -135,21 +136,23 @@ describe('language switch', () => {
 })
 
 describe('routes', () => {
-  it('renders the login form at /login without logging credentials', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
-    const user = userEvent.setup()
+  it('renders the login form at /login', () => {
     renderApp('/login')
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Correo electrónico'), 'a@b.co')
-    await user.type(screen.getByLabelText('Contraseña'), 'hunter22')
-    await user.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(log).not.toHaveBeenCalled()
-    log.mockRestore()
+    expect(screen.getByLabelText('Correo electrónico')).toBeInTheDocument()
+    expect(screen.getByLabelText('Contraseña')).toBeInTheDocument()
   })
 
-  it('renders the dashboard shell at /app', () => {
+  it('redirects a signed-out visitor from /app to /login', () => {
     renderApp('/app')
-    expect(screen.getByText('Panel de Pickaroo')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+  })
+
+  it('renders the dashboard shell at /app for a signed-in user', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'))
+    renderApp('/app')
+    expect(await screen.findByText('Panel de Pickaroo')).toBeInTheDocument()
     expect(screen.getByText('El panel está en construcción.')).toBeInTheDocument()
     expect(document.title).toBe('Pickaroo | Panel')
   })
@@ -159,9 +162,11 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
   })
 
-  it('renders not-found for unknown dashboard paths too', () => {
+  it('renders not-found for unknown dashboard paths too', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'))
     renderApp('/app/unknown')
-    expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
     expect(document.title).toBe('Pickaroo | Página no encontrada')
   })
 })
