@@ -353,5 +353,77 @@
       "total": "Total",
       "awaitingDelivery": "A delivery person must pick this order up to take it out."
     }
+  },
+  "inventory": {
+    "unit": {
+      "UNIDAD_one": "unit",
+      "UNIDAD_other": "units",
+      "KG_one": "kg",
+      "KG_other": "kg",
+      "LITRO_one": "l",
+      "LITRO_other": "l"
+    },
+    "filters": {
+      "search": "Search by name",
+      "searchPlaceholder": "Product name",
+      "category": "Category",
+      "categoryAll": "All categories",
+      "sort": "Sort by",
+      "sortName": "Name",
+      "sortStock": "Stock (lowest first)",
+      "lowOnly": "Low stock only"
+    },
+    "columns": {
+      "product": "Product",
+      "category": "Category",
+      "unit": "Unit",
+      "price": "Price",
+      "active": "Status",
+      "stock": "Stock",
+      "edit": "Edit stock"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of stock",
+    "stockOf": "Stock of {{name}}",
+    "decrease": "Decrease stock of {{name}}",
+    "increase": "Increase stock of {{name}}",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveFor": "Save stock of {{name}}",
+    "saved": "Saved",
+    "invalid": "Enter a whole number, 0 or more.",
+    "saveError": "We couldn't save the stock",
+    "unsaved_one": "You have {{count}} unsaved change.",
+    "unsaved_other": "You have {{count}} unsaved changes.",
+    "serverChanged": "Changed on the server to {{stock}} while you were editing.",
+    "useServer": "Use server value",
+    "useServerFor": "Use the server stock for {{name}}",
+    "unsavedHidden_one": "{{count}} of them is hidden by the current filters.",
+    "unsavedHidden_other": "{{count}} of them are hidden by the current filters.",
+    "showHidden": "Show",
+    "table": "Products",
+    "loading": "Loading inventory...",
+    "empty": "No products match these filters.",
+    "loadError": "We couldn't load the inventory",
+    "retry": "Retry",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "partialHint": "These filters only apply to the products loaded so far. Load more to keep looking.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "noStoreTitle": "You don't have a store assigned yet",
+    "noStoreText": "Ask an administrator to assign you a store to manage its inventory.",
+    "pickStoreTitle": "Pick a store",
+    "pickStoreText": "Inventory is managed per store. Choose a store in the selector at the top to see its products.",
+    "packages": {
+      "title": "Packages",
+      "note": "Package stock comes from its products: it is the number of complete packages the current stock allows, so it can't be edited here.",
+      "empty": "This store has no packages.",
+      "available_one": "{{count}} package available",
+      "available_other": "{{count}} packages available",
+      "limitedBy": "Limited by {{name}}: {{stock}} {{unit}} in stock, {{needed}} per package"
+    }
   }
 }

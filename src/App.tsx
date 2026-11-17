@@ -7,6 +7,7 @@ import { DASHBOARD_SCREENS } from './dashboard/screens'
 import ComingSoon from './pages/dashboard/ComingSoon'
 import DashboardHome from './pages/dashboard/DashboardHome'
 import DashboardLayout from './pages/dashboard/DashboardLayout'
+import InventoryPage from './pages/dashboard/inventory/InventoryPage'
 import OrdersPage from './pages/dashboard/orders/OrdersPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -15,6 +16,7 @@ import StorefrontPage from './pages/StorefrontPage'
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
 const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   'pedidos-sucursal': { path: 'sucursal/pedidos/:id?', element: <OrdersPage /> },
+  inventario: { path: 'sucursal/inventario', element: <InventoryPage /> },
 }
 
 function App() {
