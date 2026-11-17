@@ -5,7 +5,7 @@ import { useCurrentStore } from './useCurrentStore'
 /** Header control for the working store: nothing, a plain name, or a dropdown depending on the options. */
 function StoreSelector() {
   const { t } = useTranslation()
-  const { stores, allStoresScope, storeId, store, setStoreId, loading } = useCurrentStore()
+  const { stores, allStoresScope, scope, store, setStoreId, loading } = useCurrentStore()
   const optionCount = stores.length + (allStoresScope ? 1 : 0)
 
   if (optionCount === 0) return null
@@ -20,7 +20,7 @@ function StoreSelector() {
     <select
       className="min-w-0 max-w-40 rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1 text-sm text-(--pickaroo-onyx) disabled:opacity-60"
       aria-label={t('stores.label')}
-      value={storeId ?? ALL_STORES_VALUE}
+      value={scope.kind === 'store' ? scope.id : ALL_STORES_VALUE}
       disabled={loading}
       onChange={(event) => setStoreId(event.target.value === ALL_STORES_VALUE ? null : event.target.value)}
     >

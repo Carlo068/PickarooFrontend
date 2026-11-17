@@ -201,7 +201,42 @@
     "SERVICE_UNAVAILABLE": "El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.",
     "VALIDATION_ERROR": "Revisa los datos que escribiste e intenta de nuevo.",
     "NETWORK": "No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.",
-    "UNKNOWN": "Algo salió mal. Intenta de nuevo."
+    "UNKNOWN": "Algo salió mal. Intenta de nuevo.",
+    "NOT_FOUND": "No encontramos lo que buscas. Puede que ya no exista.",
+    "INVALID_STATUS_TRANSITION": "El estado del pedido cambió mientras lo revisabas. Ya lo actualizamos.",
+    "ORDER_ALREADY_IN_STATUS": "El pedido ya estaba en ese estado. Ya lo actualizamos.",
+    "PICKUP_CANNOT_BE_DELIVERED": "Un pedido para recoger no puede salir a reparto.",
+    "INVALID_ORDER_STATUS": "Ese estado de pedido no existe.",
+    "STORE_INACTIVE": "La sucursal {{name}} está desactivada.",
+    "INSUFFICIENT_STOCK": "No alcanza el stock de {{name}}: se piden {{requested}} y hay {{available}}.",
+    "INVALID_STOCK": "El stock debe ser un número entero de cero o más.",
+    "INVALID_QUANTITY": "La cantidad debe ser un número entero positivo.",
+    "INVALID_PRICE": "El precio debe ser un número positivo.",
+    "INVALID_NAME": "El nombre es demasiado corto.",
+    "INVALID_DAY_FORMAT": "El día debe tener el formato AAAA-MM-DD.",
+    "DUPLICATE_VALUE": "Ya existe un registro con ese valor.",
+    "EMAIL_ALREADY_REGISTERED": "Ya hay un usuario con ese correo.",
+    "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos {{minLength}} caracteres.",
+    "ITEM_UNAVAILABLE": "El artículo {{name}} no está disponible.",
+    "ITEM_WITHOUT_STORE": "El artículo {{name}} no pertenece a ninguna sucursal.",
+    "PACKAGE_SIZE_OUT_OF_RANGE": "El paquete debe tener entre {{min}} y {{max}} productos.",
+    "INVALID_PACKAGE_ITEM": "Hay un producto del paquete sin identificar.",
+    "DUPLICATE_PACKAGE_PRODUCT": "El paquete repite un producto.",
+    "PACKAGE_PRODUCT_NOT_FOUND": "Algún producto del paquete ya no existe.",
+    "PACKAGE_STORE_MISMATCH": "Un paquete solo puede incluir productos de su propia sucursal.",
+    "UNKNOWN_ROLE": "Ese rol no existe.",
+    "ROLE_GRAPH_NODE_NOT_FOUND": "El usuario o la sucursal no existen en el sistema de roles.",
+    "USER_NOT_ASSIGNED_TO_STORE": "El usuario no está asignado a esa sucursal.",
+    "BAD_USER_INPUT": "Alguno de los datos enviados no es válido.",
+    "INTERNAL_SERVER_ERROR": "El servidor tuvo un problema. Intenta de nuevo en unos minutos.",
+    "FORBIDDEN_PERMISSION_REQUIRED": "Tu cuenta no tiene el permiso necesario para hacer esto.",
+    "FORBIDDEN_NOT_RESOURCE_OWNER": "Este registro es de otro usuario.",
+    "FORBIDDEN_ORDER_VIEW_DENIED": "No puedes ver este pedido.",
+    "FORBIDDEN_ORDER_STATUS_CHANGE_DENIED": "No puedes pasar este pedido a ese estado.",
+    "FORBIDDEN_ORDER_CANCEL_DENIED": "No puedes cancelar este pedido.",
+    "FORBIDDEN_STORE_NOT_ASSIGNED": "Esa sucursal no está asignada a tu cuenta.",
+    "FORBIDDEN_OWN_ORDERS_ONLY": "Solo puedes consultar tus propios pedidos.",
+    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "No puedes cambiar tu propio rol."
   },
   "roles": {
     "CUSTOMER": "Cliente",
@@ -231,5 +266,92 @@
   "stores": {
     "label": "Sucursal",
     "all": "Todas las sucursales"
+  },
+  "orders": {
+    "status": {
+      "PENDING": "Pendiente",
+      "CONFIRMED": "Confirmado",
+      "PREPARING": "En preparación",
+      "READY": "Listo",
+      "IN_DELIVERY": "En reparto",
+      "DELIVERED": "Entregado",
+      "CANCELLED": "Cancelado"
+    },
+    "mode": {
+      "PICKUP": "Recoger",
+      "DELIVERY": "A domicilio"
+    },
+    "unit": {
+      "UNIDAD": "pza",
+      "KG": "kg",
+      "LITRO": "L"
+    },
+    "filters": {
+      "status": "Pedidos a mostrar",
+      "active": "Activos",
+      "all": "Todos",
+      "mode": "Modalidad",
+      "modeAll": "Todas"
+    },
+    "columns": {
+      "number": "Pedido",
+      "placed": "Hecho",
+      "customer": "Cliente",
+      "store": "Sucursal",
+      "mode": "Modalidad",
+      "status": "Estado",
+      "items": "Artículos",
+      "total": "Total"
+    },
+    "itemCount_one": "{{count}} artículo",
+    "itemCount_other": "{{count}} artículos",
+    "loading": "Cargando pedidos...",
+    "empty": "No hay pedidos con estos filtros.",
+    "loadError": "No pudimos cargar los pedidos",
+    "retry": "Reintentar",
+    "table": "Pedidos",
+    "separator": "·",
+    "modeHint": "Ningún pedido cargado coincide con esta modalidad. Carga más para seguir buscando.",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando...",
+    "updated": "Actualizado {{time}}",
+    "noStoreTitle": "Todavía no tienes una sucursal asignada",
+    "noStoreText": "Pide a un administrador que te asigne una sucursal para ver sus pedidos.",
+    "actions": {
+      "CONFIRMED": "Confirmar pedido",
+      "PREPARING": "Empezar a preparar",
+      "READY": "Marcar como listo",
+      "IN_DELIVERY": "Enviar a reparto",
+      "DELIVERED": "Marcar como entregado",
+      "cancel": "Cancelar pedido"
+    },
+    "cancel": {
+      "title": "¿Cancelar el pedido {{number}}?",
+      "text": "El pedido se cancela y sus existencias se devuelven a la sucursal. No se puede deshacer.",
+      "confirm": "Sí, cancelar pedido",
+      "keep": "No, conservarlo"
+    },
+    "detail": {
+      "panel": "Detalle del pedido",
+      "title": "Pedido {{number}}",
+      "loading": "Cargando pedido...",
+      "back": "← Volver a los pedidos",
+      "close": "Cerrar detalle",
+      "store": "Sucursal",
+      "customer": "Cliente",
+      "address": "Entrega en",
+      "notes": "Notas",
+      "items": "Artículos",
+      "contents": "Contenido del paquete",
+      "lineDiscount": "Descuento {{percent}}% (−{{amount}})",
+      "negative": "−{{amount}}",
+      "subtotal": "Subtotal",
+      "discount": "Descuento",
+      "deliveryFee": "Envío",
+      "total": "Total",
+      "awaitingDelivery": "Un repartidor debe recoger este pedido para llevarlo."
+    }
   }
 }
