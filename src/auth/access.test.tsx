@@ -84,17 +84,17 @@ describe('RequirePermission', () => {
   it('renders the children when the permission is held, or one of anyOf', async () => {
     storeSession()
     server.use(sessionHandler('staff'))
-    const { unmount } = renderGuard('products:write')
+    const { unmount } = renderGuard('orders:prepare')
     expect(await screen.findByText('Pantalla secreta')).toBeInTheDocument()
     unmount()
-    renderGuard('users:manage', ['orders:read'])
+    renderGuard('users:manage', ['stock:manage'])
     expect(await screen.findByText('Pantalla secreta')).toBeInTheDocument()
   })
 
   it('shows the translated panel when the permission is missing', async () => {
     storeSession()
     server.use(sessionHandler('staff', { role: 'ADMIN' }))
-    renderGuard('users:manage', ['audit:read'])
+    renderGuard('users:manage', ['audit:view'])
     // Having the ADMIN role name does not matter: only permissions decide.
     expect(await screen.findByText('No tienes permiso para ver esta página')).toBeInTheDocument()
     expect(screen.queryByText('Pantalla secreta')).not.toBeInTheDocument()

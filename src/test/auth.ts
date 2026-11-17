@@ -2,34 +2,75 @@ import { HttpResponse } from 'msw'
 import { setToken } from '../auth/tokenStorage'
 import { gateway } from './fixtures'
 
-const stores = [{ __typename: 'Store', id: 's1', name: 'Centro' }]
+const centro = { __typename: 'Store', id: 's1', name: 'Centro' }
+const norte = { __typename: 'Store', id: 's2', name: 'Norte' }
 
-export const staffUser = { __typename: 'User', id: 'u1', name: 'Ana Gómez', email: 'ana@pickaroo.test', role: 'MANAGER' }
-export const staffAccess = {
-  __typename: 'Access', userId: 'u1', role: 'MANAGER', permissions: ['products:write', 'orders:read'], stores, degraded: false,
+function user(id: string, name: string, role: string) {
+  return { __typename: 'User', id, name, email: `${id}@pickaroo.test`, role }
 }
-export const customerUser = { __typename: 'User', id: 'u2', name: 'Luis Pérez', email: 'luis@pickaroo.test', role: 'CUSTOMER' }
-export const customerAccess = { __typename: 'Access', userId: 'u2', role: 'CUSTOMER', permissions: [] as string[], stores: [], degraded: false }
+function access(userId: string, role: string, permissions: string[], stores: unknown[] = [centro]) {
+  return { __typename: 'Access', userId, role, permissions, stores, degraded: false }
+}
+type Item = { id: string; title: string; order: number; path: string }
+const leaf = (id: string, title: string, order: number, path: string): Item & { __typename: string; children: never[] } =>
+  ({ __typename: 'MenuItem', id, title, order, path, children: [] })
+const group = (id: string, title: string, order: number, children: ReturnType<typeof leaf>[]) =>
+  ({ __typename: 'MenuItem', id, title, order, path: null, children })
 
-export const menu = [
-  { __typename: 'MenuItem', id: 'tienda', title: 'Tienda API', order: 1, path: '/tienda', children: [] },
-  {
-    __typename: 'MenuItem', id: 'administracion', title: 'Administración API', order: 2, path: null,
-    children: [
-      { __typename: 'MenuItem', id: 'catalogo', title: 'Catálogo API', order: 1, path: '/admin/catalogo', children: [] },
-      { __typename: 'MenuItem', id: 'nuevo-modulo', title: 'Módulo nuevo', order: 2, path: '/admin/nuevo', children: [] },
-    ],
-  },
+// The API menu as each role receives it (every non-customer also gets the storefront group).
+const tienda = group('tienda', 'Tienda', 1, [
+  leaf('catalogo', 'Catálogo', 1, '/catalogo'),
+  leaf('carrito', 'Mi carrito', 2, '/carrito'),
+  leaf('mis-pedidos', 'Mis pedidos', 3, '/mis-pedidos'),
+  leaf('mis-listas', 'Mis listas', 4, '/mis-listas'),
+])
+const sucursal = group('sucursal', 'Sucursal', 2, [
+  leaf('pedidos-sucursal', 'Pedidos de la sucursal', 1, '/sucursal/pedidos'),
+  leaf('inventario', 'Inventario', 2, '/sucursal/inventario'),
+])
+const reparto = group('reparto', 'Reparto', 3, [leaf('entregas', 'Entregas', 1, '/reparto/entregas')])
+const adminItems = [
+  leaf('productos', 'Productos y paquetes', 1, '/admin/catalogo'),
+  leaf('reportes', 'Reportes', 2, '/admin/reportes'),
+  leaf('sucursales', 'Sucursales', 3, '/admin/sucursales'),
+  leaf('usuarios', 'Usuarios y roles', 4, '/admin/usuarios'),
+  leaf('auditoria', 'Auditoría', 5, '/admin/auditoria'),
 ]
 
-export type Kind = 'staff' | 'customer'
+export const staffUser = user('u1', 'Ana Gómez', 'STAFF')
+export const staffAccess = access('u1', 'STAFF', ['orders:prepare', 'stock:manage'])
+export const customerUser = user('u2', 'Luis Pérez', 'CUSTOMER')
+export const customerAccess = access('u2', 'CUSTOMER', [], [])
+export const deliveryUser = user('u3', 'Dani Ruiz', 'DELIVERY')
+export const deliveryAccess = access('u3', 'DELIVERY', ['orders:deliver'])
+export const adminUser = user('u4', 'Rosa Admin', 'ADMIN')
+export const adminAccess = access(
+  'u4', 'ADMIN',
+  ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'users:manage', 'audit:view', 'scope:all_stores'],
+  [],
+)
+export const allStores = [centro, norte, { __typename: 'Store', id: 's3', name: 'Sur' }]
+
+export const menus = {
+  staff: [tienda, sucursal],
+  customer: [tienda],
+  delivery: [tienda, reparto],
+  admin: [tienda, sucursal, reparto, group('administracion', 'Administración', 4, adminItems)],
+}
+
+export type Kind = 'staff' | 'customer' | 'delivery' | 'admin'
 
 function identity(kind: Kind) {
-  return kind === 'staff' ? { user: staffUser, access: staffAccess } : { user: customerUser, access: customerAccess }
+  switch (kind) {
+    case 'staff': return { user: staffUser, access: staffAccess }
+    case 'customer': return { user: customerUser, access: customerAccess }
+    case 'delivery': return { user: deliveryUser, access: deliveryAccess }
+    case 'admin': return { user: adminUser, access: adminAccess }
+  }
 }
 
 export function loginPayload(kind: Kind = 'staff') {
-  return { __typename: 'AuthPayload', token: `token-${kind}`, expiresIn: 3600, ...identity(kind), menu }
+  return { __typename: 'AuthPayload', token: `token-${kind}`, expiresIn: 3600, ...identity(kind), menu: menus[kind] }
 }
 
 /** A GraphQL error response in the shape the gateway sends: the `message` is Spanish and must never be shown. */
@@ -45,7 +86,7 @@ export const loginHandler = (kind: Kind = 'staff') =>
 export const sessionHandler = (kind: Kind = 'staff', accessOverrides: Record<string, unknown> = {}) =>
   gateway.query('Session', () => {
     const { user, access } = identity(kind)
-    return HttpResponse.json({ data: { me: user, myAccess: { ...access, ...accessOverrides }, myMenu: menu } })
+    return HttpResponse.json({ data: { me: user, myAccess: { ...access, ...accessOverrides }, myMenu: menus[kind] } })
   })
 
 export const logoutHandler = () => gateway.mutation('Logout', () => HttpResponse.json({ data: { logout: true } }))

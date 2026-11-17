@@ -157,9 +157,25 @@
   },
   "dashboard": {
     "title": "Panel de Pickaroo",
-    "underConstruction": "El panel está en construcción.",
     "backToStore": "Ir a la tienda",
-    "menuLabel": "Menú del panel"
+    "menuLabel": "Menú del panel",
+    "welcome": "Hola, {{name}}",
+    "welcomeText": "Elige una sección para empezar.",
+    "noScreens": "Todavía no tienes secciones disponibles.",
+    "open": "Abrir",
+    "comingSoon": "Próximamente.",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "screens": {
+      "pedidos-sucursal": "Prepara y entrega los pedidos de tu sucursal.",
+      "inventario": "Consulta y ajusta las existencias de tu sucursal.",
+      "entregas": "Revisa y completa tus entregas a domicilio.",
+      "productos": "Administra categorías, productos, paquetes y descuentos.",
+      "reportes": "Consulta las ventas y la demanda.",
+      "sucursales": "Crea y edita las sucursales.",
+      "usuarios": "Asigna roles y sucursales a los usuarios.",
+      "auditoria": "Revisa la bitácora de cambios."
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -211,5 +227,9 @@
     "sucursales": "Sucursales",
     "usuarios": "Usuarios",
     "auditoria": "Auditoría"
+  },
+  "stores": {
+    "label": "Sucursal",
+    "all": "Todas las sucursales"
   }
 }

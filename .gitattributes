@@ -1,0 +1,2 @@
+src/gql/** text eol=lf
+schema/*.graphql text eol=lf

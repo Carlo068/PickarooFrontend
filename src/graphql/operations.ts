@@ -120,5 +120,15 @@ export const SessionQuery = graphql(`
   }
 `)
 
+/** Public list of active stores; the store selector offers it to users with the all-stores scope. */
+export const StoresQuery = graphql(`
+  query Stores {
+    stores {
+      id
+      name
+    }
+  }
+`)
+
 /** Operations whose own UNAUTHENTICATED/credential errors are handled by their caller, not the global link. */
 export const LOCALLY_HANDLED_OPERATIONS = ['Login', 'Logout', 'Session']
