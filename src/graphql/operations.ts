@@ -132,3 +132,101 @@ export const StoresQuery = graphql(`
 
 /** Operations whose own UNAUTHENTICATED/credential errors are handled by their caller, not the global link. */
 export const LOCALLY_HANDLED_OPERATIONS = ['Login', 'Logout', 'Session']
+
+/** One page of the branch orders list. `status` filters on the API; the mode filter has no argument and is applied by the screen. */
+export const OrdersQuery = graphql(`
+  query BranchOrders($storeId: ID, $status: OrderStatus, $limit: Int, $offset: Int) {
+    orders(storeId: $storeId, status: $status, limit: $limit, offset: $offset) {
+      id
+      number
+      status
+      mode
+      createdAt
+      total
+      user {
+        id
+        name
+      }
+      store {
+        id
+        name
+      }
+      items {
+        quantity
+      }
+    }
+  }
+`)
+
+/** Everything the order detail shows. */
+export const OrderQuery = graphql(`
+  query BranchOrder($id: ID!) {
+    order(id: $id) {
+      id
+      number
+      status
+      mode
+      createdAt
+      updatedAt
+      subtotal
+      discountTotal
+      deliveryFee
+      total
+      notes
+      user {
+        id
+        name
+        email
+      }
+      store {
+        id
+        name
+      }
+      deliveryAddress {
+        street
+        city
+        state
+        zipCode
+      }
+      items {
+        type
+        name
+        unit
+        quantity
+        unitPrice
+        discountPercent
+        lineDiscount
+        lineTotal
+        contents {
+          quantity
+          product {
+            id
+            name
+            unit
+          }
+        }
+      }
+    }
+  }
+`)
+
+// The mutations return just what changes; Apollo merges it into the cached order the detail shows.
+export const UpdateOrderStatusMutation = graphql(`
+  mutation UpdateOrderStatus($id: ID!, $status: OrderStatus!) {
+    updateOrderStatus(id: $id, status: $status) {
+      id
+      status
+      updatedAt
+    }
+  }
+`)
+
+export const CancelOrderMutation = graphql(`
+  mutation CancelOrder($id: ID!) {
+    cancelOrder(id: $id) {
+      id
+      status
+      updatedAt
+    }
+  }
+`)

@@ -33,7 +33,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
         if (!route) return null
         return (
           <li key={item.id}>
-            <NavLink className={itemClass} to={route} end>{menuTitle(t, item)}</NavLink>
+            <NavLink className={itemClass} to={route}>{menuTitle(t, item)}</NavLink>
           </li>
         )
       })}

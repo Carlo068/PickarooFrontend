@@ -140,3 +140,13 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .lang-switch button[aria-pressed='true'] { background: var(--pickaroo-orange); color: var(--pickaroo-onyx); }
 :root[data-theme='dark'] .brand-logo, :root[data-theme='dark'] .brand-footer b { color: var(--pickaroo-white); }
 .state-note { margin-top: 1rem; color: var(--pickaroo-muted); text-align: center; }
+
+/* Dashboard buttons */
+.btn-primary, .btn-secondary, .btn-danger { border-radius: .6rem; padding: .5rem .9rem; font-size: .875rem; font-weight: 700; border: 1px solid transparent; }
+.btn-primary { background: var(--pickaroo-orange); color: var(--pickaroo-onyx); }
+.btn-primary:hover:not(:disabled) { background: var(--pickaroo-coral); }
+.btn-secondary { background: var(--pickaroo-panel); border-color: var(--pickaroo-border); color: var(--pickaroo-onyx); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--pickaroo-orange); }
+.btn-danger { background: #b91c1c; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #991b1b; }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled { opacity: .55; cursor: not-allowed; }

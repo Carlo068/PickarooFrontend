@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
@@ -6,9 +7,15 @@ import { DASHBOARD_SCREENS } from './dashboard/screens'
 import ComingSoon from './pages/dashboard/ComingSoon'
 import DashboardHome from './pages/dashboard/DashboardHome'
 import DashboardLayout from './pages/dashboard/DashboardLayout'
+import OrdersPage from './pages/dashboard/orders/OrdersPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import StorefrontPage from './pages/StorefrontPage'
+
+/** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
+const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
+  'pedidos-sucursal': { path: 'sucursal/pedidos/:id?', element: <OrdersPage /> },
+}
 
 function App() {
   return (
@@ -18,13 +25,16 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
           <Route index element={<DashboardHome />} />
-          {DASHBOARD_SCREENS.map((screen) => (
-            <Route
-              key={screen.id}
-              path={screen.path.slice(1)}
-              element={<RequirePermission permission={screen.permission}><ComingSoon screenId={screen.id} /></RequirePermission>}
-            />
-          ))}
+          {DASHBOARD_SCREENS.map((screen) => {
+            const built = BUILT_SCREENS[screen.id]
+            return (
+              <Route
+                key={screen.id}
+                path={built?.path ?? screen.path.slice(1)}
+                element={<RequirePermission permission={screen.permission}>{built?.element ?? <ComingSoon screenId={screen.id} />}</RequirePermission>}
+              />
+            )
+          })}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

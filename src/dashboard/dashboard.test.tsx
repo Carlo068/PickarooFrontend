@@ -6,6 +6,7 @@ import es from '../i18n/es.json'
 import { allStores, sessionHandler, storeSession } from '../test/auth'
 import type { Kind } from '../test/auth'
 import { gateway } from '../test/fixtures'
+import { ordersGateway } from '../test/orders'
 import { renderApp } from '../test/render'
 import { server } from '../test/server'
 import { DASHBOARD_SCREENS, screenRoute } from './screens'
@@ -17,7 +18,7 @@ const sidebar = () => screen.getByRole('navigation', { name: 'Menú del panel' }
 const storesHandler = () => gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } }))
 
 async function open(path: string, kind: Kind, overrides: Record<string, unknown> = {}) {
-  server.use(sessionHandler(kind, overrides))
+  server.use(sessionHandler(kind, overrides), ...ordersGateway([]).handlers)
   const result = renderApp(path)
   await screen.findByRole('navigation', { name: 'Menú del panel' })
   return result
@@ -158,7 +159,9 @@ describe('guarded routes', () => {
 
     const first = await open(screenRoute(target), allowed)
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
-    expect(screen.getByText('Próximamente.')).toBeInTheDocument()
+    // The orders screen is built; the others still show the placeholder.
+    if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
+    else expect(screen.getByText('Próximamente.')).toBeInTheDocument()
     first.unmount()
 
     await open(screenRoute(target), denied)

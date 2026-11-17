@@ -201,7 +201,42 @@
     "SERVICE_UNAVAILABLE": "The service is unavailable right now. Try again in a few minutes.",
     "VALIDATION_ERROR": "Check the data you entered and try again.",
     "NETWORK": "We could not reach the server. Check your connection and try again.",
-    "UNKNOWN": "Something went wrong. Try again."
+    "UNKNOWN": "Something went wrong. Try again.",
+    "NOT_FOUND": "We couldn't find what you're looking for. It may no longer exist.",
+    "INVALID_STATUS_TRANSITION": "The order status changed while you were viewing it. We refreshed it.",
+    "ORDER_ALREADY_IN_STATUS": "The order was already in that status. We refreshed it.",
+    "PICKUP_CANNOT_BE_DELIVERED": "A pickup order cannot go out for delivery.",
+    "INVALID_ORDER_STATUS": "That order status does not exist.",
+    "STORE_INACTIVE": "The store {{name}} is deactivated.",
+    "INSUFFICIENT_STOCK": "Not enough stock of {{name}}: {{requested}} requested and {{available}} available.",
+    "INVALID_STOCK": "Stock must be a whole number, zero or more.",
+    "INVALID_QUANTITY": "The quantity must be a positive whole number.",
+    "INVALID_PRICE": "The price must be a positive number.",
+    "INVALID_NAME": "The name is too short.",
+    "INVALID_DAY_FORMAT": "The day must use the format YYYY-MM-DD.",
+    "DUPLICATE_VALUE": "A record with that value already exists.",
+    "EMAIL_ALREADY_REGISTERED": "There is already a user with that email.",
+    "PASSWORD_TOO_SHORT": "The password must be at least {{minLength}} characters long.",
+    "ITEM_UNAVAILABLE": "The item {{name}} is not available.",
+    "ITEM_WITHOUT_STORE": "The item {{name}} does not belong to any store.",
+    "PACKAGE_SIZE_OUT_OF_RANGE": "A package must have between {{min}} and {{max}} products.",
+    "INVALID_PACKAGE_ITEM": "A product of the package is missing its identifier.",
+    "DUPLICATE_PACKAGE_PRODUCT": "The package repeats a product.",
+    "PACKAGE_PRODUCT_NOT_FOUND": "A product of the package no longer exists.",
+    "PACKAGE_STORE_MISMATCH": "A package can only include products from its own store.",
+    "UNKNOWN_ROLE": "That role does not exist.",
+    "ROLE_GRAPH_NODE_NOT_FOUND": "The user or the store does not exist in the roles system.",
+    "USER_NOT_ASSIGNED_TO_STORE": "The user is not assigned to that store.",
+    "BAD_USER_INPUT": "Some of the data sent is not valid.",
+    "INTERNAL_SERVER_ERROR": "The server had a problem. Try again in a few minutes.",
+    "FORBIDDEN_PERMISSION_REQUIRED": "Your account does not have the permission needed to do this.",
+    "FORBIDDEN_NOT_RESOURCE_OWNER": "This record belongs to another user.",
+    "FORBIDDEN_ORDER_VIEW_DENIED": "You can't view this order.",
+    "FORBIDDEN_ORDER_STATUS_CHANGE_DENIED": "You can't move this order to that status.",
+    "FORBIDDEN_ORDER_CANCEL_DENIED": "You can't cancel this order.",
+    "FORBIDDEN_STORE_NOT_ASSIGNED": "That store is not assigned to your account.",
+    "FORBIDDEN_OWN_ORDERS_ONLY": "You can only view your own orders.",
+    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "You can't change your own role."
   },
   "roles": {
     "CUSTOMER": "Customer",
@@ -231,5 +266,92 @@
   "stores": {
     "label": "Store",
     "all": "All stores"
+  },
+  "orders": {
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "IN_DELIVERY": "Out for delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "mode": {
+      "PICKUP": "Pickup",
+      "DELIVERY": "Delivery"
+    },
+    "unit": {
+      "UNIDAD": "pc",
+      "KG": "kg",
+      "LITRO": "L"
+    },
+    "filters": {
+      "status": "Orders to show",
+      "active": "Active",
+      "all": "All",
+      "mode": "Mode",
+      "modeAll": "All"
+    },
+    "columns": {
+      "number": "Order",
+      "placed": "Placed",
+      "customer": "Customer",
+      "store": "Store",
+      "mode": "Mode",
+      "status": "Status",
+      "items": "Items",
+      "total": "Total"
+    },
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "loading": "Loading orders...",
+    "empty": "No orders match these filters.",
+    "loadError": "We couldn't load the orders",
+    "retry": "Retry",
+    "table": "Orders",
+    "separator": "·",
+    "modeHint": "None of the loaded orders match this mode. Load more to keep looking.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "updated": "Updated {{time}}",
+    "noStoreTitle": "You don't have a store assigned yet",
+    "noStoreText": "Ask an administrator to assign you a store to see its orders.",
+    "actions": {
+      "CONFIRMED": "Confirm order",
+      "PREPARING": "Start preparing",
+      "READY": "Mark as ready",
+      "IN_DELIVERY": "Send out for delivery",
+      "DELIVERED": "Mark as delivered",
+      "cancel": "Cancel order"
+    },
+    "cancel": {
+      "title": "Cancel order {{number}}?",
+      "text": "The order is cancelled and its stock goes back to the store. This cannot be undone.",
+      "confirm": "Yes, cancel order",
+      "keep": "No, keep it"
+    },
+    "detail": {
+      "panel": "Order detail",
+      "title": "Order {{number}}",
+      "loading": "Loading order...",
+      "back": "← Back to orders",
+      "close": "Close detail",
+      "store": "Store",
+      "customer": "Customer",
+      "address": "Deliver to",
+      "notes": "Notes",
+      "items": "Items",
+      "contents": "Package contents",
+      "lineDiscount": "{{percent}}% off (−{{amount}})",
+      "negative": "−{{amount}}",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "deliveryFee": "Delivery",
+      "total": "Total",
+      "awaitingDelivery": "A delivery person must pick this order up to take it out."
+    }
   }
 }
