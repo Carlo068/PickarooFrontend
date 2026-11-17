@@ -51,7 +51,8 @@ function OrdersPage() {
   const autoLoads = useRef({ key: scopeKey, count: 0 })
   const [gaveUpOn, setGaveUpOn] = useState<string | null>(null)
   const emptyForMode = ready && filters.mode !== 'all' && !list.loading && !list.error && rows.length === 0 && list.hasMore
-  const { loadMore, loadingMore } = list
+  const { loadMore, loadingMore, moreLoads } = list
+  // `moreLoads` is a dependency because `loadingMore` may go true and false inside one render, and the chain must go on then.
   useEffect(() => {
     if (autoLoads.current.key !== scopeKey) autoLoads.current = { key: scopeKey, count: 0 }
     const auto = autoLoads.current
@@ -60,7 +61,7 @@ function OrdersPage() {
     void loadMore().then(() => {
       if (auto.count >= MODE_AUTO_LOAD_PAGES) setGaveUpOn(auto.key)
     })
-  }, [emptyForMode, loadingMore, scopeKey, loadMore])
+  }, [emptyForMode, loadingMore, moreLoads, scopeKey, loadMore])
   const onLoadMore = () => {
     autoLoads.current = { key: scopeKey, count: 0 }
     setGaveUpOn(null)

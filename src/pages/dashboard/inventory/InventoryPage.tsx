@@ -1,6 +1,7 @@
 import { useQuery } from '@apollo/client/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import UnsavedChangesGuard from '../../../components/UnsavedChangesGuard'
 import { useCurrentStore } from '../../../dashboard/useCurrentStore'
 import { useInventoryFilters } from '../../../dashboard/inventory/inventoryFilters'
 import type { InventorySort } from '../../../dashboard/inventory/inventoryFilters'
@@ -61,23 +62,15 @@ function InventoryScreen({ storeId }: { storeId: string }) {
   }, [products.rows, filters.lowOnly, filters.sort, i18n.language])
 
   // Edits not saved yet: a draft that differs from the row's stock (or whose row is no longer loaded), and how many of
-  // them sit on rows the current filters do not list.
+  // them sit on rows the current filters do not list. Nothing is hidden until the list has settled: while a new filter is
+  // loading no row is listed yet, and every draft would look hidden for a moment.
+  const loading = products.loading
   const { unsaved, hidden } = useMemo(() => {
     const byId = new Map(products.rows.map((row) => [row.id, row]))
     const listed = new Set(rows.map((row) => row.id))
     const open = Object.entries(editor.drafts).filter(([id, text]) => text !== String(byId.get(id)?.stock))
-    return { unsaved: open.length, hidden: open.filter(([id]) => !listed.has(id)).length }
-  }, [editor.drafts, products.rows, rows])
-
-  useEffect(() => {
-    if (unsaved === 0) return
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [unsaved])
+    return { unsaved: open.length, hidden: loading ? 0 : open.filter(([id]) => !listed.has(id)).length }
+  }, [editor.drafts, products.rows, rows, loading])
 
   // Clears the filters that can hide a row, so the edits on hidden rows can be seen and saved or discarded.
   const { clear: clearFilters } = filters
@@ -145,17 +138,21 @@ function InventoryScreen({ storeId }: { storeId: string }) {
         </label>
       </div>
 
-      {unsaved > 0 && (
-        <div role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <span>{t('inventory.unsaved', { count: unsaved })}</span>
-          {hidden > 0 && (
-            <>
-              <span>{t('inventory.unsavedHidden', { count: hidden })}</span>
-              <button className="font-semibold underline" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
-            </>
-          )}
-        </div>
-      )}
+      {/* Always in the page, with the height of a one-line banner: the banner appearing while the user goes for "Save" must not
+          move the rows, and a live region that already exists is announced reliably when its text appears. */}
+      <div role="status" className="min-h-9">
+        {unsaved > 0 && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <span>{t('inventory.unsaved', { count: unsaved })}</span>
+            {hidden > 0 && (
+              <>
+                <span>{t('inventory.unsavedHidden', { count: hidden })}</span>
+                <button className="font-semibold underline" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       {loadError != null && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -184,6 +181,8 @@ function InventoryScreen({ storeId }: { storeId: string }) {
       )}
 
       {packages && <PackagesPanel packages={packages} />}
+
+      <UnsavedChangesGuard when={unsaved > 0} />
     </div>
   )
 }

@@ -884,9 +884,10 @@ describe('mode filter with an empty page', () => {
     const user = userEvent.setup()
     const orders = Array.from({ length: 100 }, (_, index) => makeOrder(index + 1, { mode: index < 5 ? 'DELIVERY' : 'PICKUP' }))
     const { api } = await open('staff', orders, `${LIST}?status=PENDING&mode=DELIVERY`)
+    // The first load and the three automatic pages, in order; the hint comes once the last one has landed.
+    await waitFor(() => expect(offsets(api)).toEqual([0, 20, 40, 60]))
     expect(await screen.findByText(/Ningún pedido cargado coincide con esta modalidad/)).toBeInTheDocument()
     expect(screen.getByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
-    expect(offsets(api)).toEqual([0, 20, 40, 60])
     await new Promise((resolve) => setTimeout(resolve, 150))
     expect(offsets(api)).toHaveLength(4)
 

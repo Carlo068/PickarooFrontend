@@ -122,7 +122,7 @@ describe('language switch', () => {
     await screen.findByText('Manzanas Rojas')
     expect(screen.getByText('Compra por categoría')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('es')
-    expect(document.title).toBe('Pickaroo | Tu tienda, a tu ritmo')
+    await waitFor(() => expect(document.title).toBe('Pickaroo | Tu tienda, a tu ritmo'))
 
     await user.click(screen.getAllByRole('button', { name: 'EN' })[0])
 
@@ -154,7 +154,7 @@ describe('routes', () => {
     renderApp('/app')
     expect(await screen.findByText('Panel de Pickaroo')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Hola, Ana Gómez' })).toBeInTheDocument()
-    expect(document.title).toBe('Pickaroo | Panel')
+    await waitFor(() => expect(document.title).toBe('Pickaroo | Panel'))
   })
 
   it('renders the not-found page for unknown routes', () => {
@@ -167,6 +167,6 @@ describe('routes', () => {
     server.use(sessionHandler('staff'))
     renderApp('/app/unknown')
     expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
-    expect(document.title).toBe('Pickaroo | Página no encontrada')
+    await waitFor(() => expect(document.title).toBe('Pickaroo | Página no encontrada'))
   })
 })

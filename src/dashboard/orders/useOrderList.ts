@@ -69,6 +69,8 @@ interface State {
   error: unknown
   updatedAt: number | null
   loadingMore: boolean
+  /** How many "load more" requests have finished (also the failed ones). */
+  moreLoads: number
   refreshing: boolean
 }
 
@@ -101,7 +103,7 @@ type Kind = 'full' | 'poll' | 'more'
 export function useOrderList({ storeId, statuses, enabled }: Params) {
   const client = useApolloClient()
   const key = `${storeId ?? ''}|${statuses.map((s) => s ?? '').join(',')}`
-  const [state, setState] = useState<State>({ key, streams: null, error: null, updatedAt: null, loadingMore: false, refreshing: false })
+  const [state, setState] = useState<State>({ key, streams: null, error: null, updatedAt: null, loadingMore: false, moreLoads: 0, refreshing: false })
   // The rows as the last finished load left them; `state` is the same value, one render behind.
   const current = useRef(state)
   const generation = useRef(0)
@@ -176,7 +178,7 @@ export function useOrderList({ storeId, statuses, enabled }: Params) {
           key,
           streams,
           error: null,
-          ...(kind === 'more' ? { loadingMore: false } : { updatedAt: Date.now() }),
+          ...(kind === 'more' ? { loadingMore: false, moreLoads: current.current.moreLoads + 1 } : { updatedAt: Date.now() }),
           ...(kind === 'full' ? { refreshing: false } : {}),
         })
       } catch (error) {
@@ -185,7 +187,7 @@ export function useOrderList({ storeId, statuses, enabled }: Params) {
           key,
           streams: loaded,
           error,
-          ...(kind === 'more' ? { loadingMore: false } : {}),
+          ...(kind === 'more' ? { loadingMore: false, moreLoads: current.current.moreLoads + 1 } : {}),
           ...(kind === 'full' ? { refreshing: false } : {}),
         })
       } finally {
@@ -257,6 +259,12 @@ export function useOrderList({ storeId, statuses, enabled }: Params) {
     error: state.error,
     refreshing: state.refreshing,
     loadingMore: state.loadingMore,
+    /**
+     * Counts the finished "load more" requests. `loadingMore` going true and back to false can land in one render (the
+     * response arrives before React renders the true), so an effect that chains loads on `loadingMore` alone would
+     * never see the end of one; this changes with every end.
+     */
+    moreLoads: state.moreLoads,
     updatedAt: streams ? state.updatedAt : null,
     refresh,
     poll,

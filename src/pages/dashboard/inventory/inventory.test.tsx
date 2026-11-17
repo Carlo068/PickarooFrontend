@@ -6,11 +6,12 @@ import { PAGE_SIZE } from '../../../dashboard/inventory/useStoreProducts'
 import { storeChoiceKey } from '../../../dashboard/storeChoice'
 import { formatMoney } from '../../../format'
 import i18n from '../../../i18n'
-import { allStores, sessionHandler, storeSession } from '../../../test/auth'
+import { allStores, logoutHandler, sessionHandler, storeSession } from '../../../test/auth'
 import type { Kind } from '../../../test/auth'
-import { gateway } from '../../../test/fixtures'
+import { catalogHandlers, gateway } from '../../../test/fixtures'
 import { categories, inventoryGateway, makeProduct } from '../../../test/inventory'
 import type { FakePackage, FakeProduct } from '../../../test/inventory'
+import { ordersGateway } from '../../../test/orders'
 import { renderApp } from '../../../test/render'
 import { server } from '../../../test/server'
 
@@ -426,6 +427,200 @@ describe('unsaved changes', () => {
   })
 })
 
+describe('leaving with unsaved edits', () => {
+  const dialog = () => screen.findByRole('alertdialog', { name: 'Tienes cambios sin guardar: ¿salir sin guardar?' })
+  const noDialog = () => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  const sidebarLink = (name: string) => within(screen.getByRole('navigation', { name: 'Menú del panel' })).getByRole('link', { name })
+  const ORDERS = '/app/sucursal/pedidos'
+
+  beforeEach(() => {
+    server.use(...ordersGateway([]).handlers, ...catalogHandlers)
+  })
+
+  it('asks before a sidebar link leaves, and "Quedarme" keeps the page, the edit and the focus on the link', async () => {
+    const { api } = await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    const box = await dialog()
+    expect(box).toHaveAttribute('aria-modal', 'true')
+    expect(within(box).getByText('Lo que no hayas guardado se perderá.')).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Quedarme' })).toHaveFocus()
+    expect(location()).toBe(PAGE)
+
+    await user.click(within(box).getByRole('button', { name: 'Quedarme' }))
+    await waitFor(noDialog)
+    expect(location()).toBe(PAGE)
+    expect(stockInput('Arrachera')).toHaveValue(10)
+    expect(screen.getByText('Tienes 1 cambio sin guardar.')).toBeInTheDocument()
+    expect(sidebarLink('Pedidos de sucursal')).toHaveFocus()
+    expect(api.calls.saves).toEqual([])
+  })
+
+  it('"Salir sin guardar" goes where the link pointed and saves nothing', async () => {
+    const { api } = await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    await user.click(within(await dialog()).getByRole('button', { name: 'Salir sin guardar' }))
+    await waitFor(() => expect(location()).toBe(ORDERS))
+    noDialog()
+    expect(api.calls.saves).toEqual([])
+    // Back on the inventory the edit is gone, and so is the guard.
+    await user.click(sidebarLink('Inventario'))
+    await screen.findByRole('row', { name: /Arrachera/ })
+    expect(stockInput('Arrachera')).toHaveValue(44)
+    expect(screen.queryByText(/sin guardar\./)).not.toBeInTheDocument()
+  })
+
+  it('guards the header link to the store too', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(screen.getByRole('link', { name: 'Ir a la tienda' }))
+    const box = await dialog()
+    expect(location()).toBe(PAGE)
+    await user.click(within(box).getByRole('button', { name: 'Salir sin guardar' }))
+    await waitFor(() => expect(location()).toBe('/'))
+  })
+
+  it('Escape means stay, and gives focus back to the link', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(screen.getByRole('link', { name: 'Ir a la tienda' }))
+    await dialog()
+    await user.keyboard('{Escape}')
+    await waitFor(noDialog)
+    expect(location()).toBe(PAGE)
+    expect(stockInput('Arrachera')).toHaveValue(10)
+    expect(screen.getByRole('link', { name: 'Ir a la tienda' })).toHaveFocus()
+  })
+
+  it('keeps Tab inside the dialog', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    const box = await dialog()
+    const stay = within(box).getByRole('button', { name: 'Quedarme' })
+    const leave = within(box).getByRole('button', { name: 'Salir sin guardar' })
+    expect(stay).toHaveFocus()
+    await user.tab()
+    expect(leave).toHaveFocus()
+    await user.tab()
+    expect(stay).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(leave).toHaveFocus()
+  })
+
+  it('stays when the backdrop is clicked', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    const box = await dialog()
+    await user.click(box.previousElementSibling as HTMLElement)
+    await waitFor(noDialog)
+    expect(location()).toBe(PAGE)
+  })
+
+  it('is translated to English', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await act(() => i18n.changeLanguage('en'))
+    await user.click(screen.getByRole('link', { name: 'Go to the store' }))
+    const box = await screen.findByRole('alertdialog', { name: 'You have unsaved changes: leave without saving?' })
+    expect(within(box).getByText("Anything you haven't saved will be lost.")).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Stay' })).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Leave without saving' })).toBeInTheDocument()
+  })
+
+  it('asks on the browser back button too, and a second back after "Quedarme" can leave', async () => {
+    const { router } = await open('staff', demo(), '/app')
+    const user = userEvent.setup()
+    await user.click(sidebarLink('Inventario'))
+    await screen.findByRole('row', { name: /Arrachera/ })
+    await type('Arrachera', '10')
+    await act(() => router.navigate(-1))
+    const box = await dialog()
+    await user.click(within(box).getByRole('button', { name: 'Quedarme' }))
+    await waitFor(noDialog)
+    expect(location()).toBe(PAGE)
+    expect(stockInput('Arrachera')).toHaveValue(10)
+
+    await act(() => router.navigate(-1))
+    await user.click(within(await dialog()).getByRole('button', { name: 'Salir sin guardar' }))
+    await waitFor(() => expect(location()).toBe('/app'))
+  })
+
+  it('never asks without an unsaved edit: none made, typed back, reverted or saved', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = userEvent.setup()
+    await type('Arrachera', '44')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    await waitFor(() => expect(location()).toBe(ORDERS))
+    noDialog()
+
+    await user.click(sidebarLink('Inventario'))
+    await screen.findByRole('row', { name: /Arrachera/ })
+    await type('Bistec', '9')
+    await user.type(stockInput('Bistec'), '{Escape}')
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    await waitFor(() => expect(location()).toBe(ORDERS))
+    noDialog()
+
+    await user.click(sidebarLink('Inventario'))
+    await screen.findByRole('row', { name: /Arrachera/ })
+    await type('Arrachera', '10')
+    await user.click(saveButton('Arrachera'))
+    await waitFor(() => expect(within(rowOf(/Arrachera/)).getByText('10 kg')).toBeInTheDocument())
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    await waitFor(() => expect(location()).toBe(ORDERS))
+    noDialog()
+  })
+
+  it('does not ask for a move inside the page: a filter, or the sidebar link to the page itself', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Categoría' }), 'Frutas')
+    await waitFor(() => expect(location()).toBe(`${PAGE}?category=k2`))
+    noDialog()
+    await user.click(sidebarLink('Inventario'))
+    await waitFor(() => expect(location()).toBe(PAGE))
+    noDialog()
+    expect(screen.getByText('Tienes 1 cambio sin guardar.')).toBeInTheDocument()
+  })
+
+  it('goes on by itself when the last edit is saved while the dialog is open', async () => {
+    const { api } = await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const release = gate()
+    api.hold.until = release.until
+    const user = await type('Arrachera', '10')
+    await user.click(saveButton('Arrachera'))
+    await waitFor(() => expect(api.calls.saves).toEqual([{ id: 'p1', stock: 10 }]))
+    await user.click(sidebarLink('Pedidos de sucursal'))
+    await dialog()
+    release.open()
+    await waitFor(() => expect(location()).toBe(ORDERS))
+    noDialog()
+  })
+
+  it('does not strand the dialog when the user signs out with an edit open', async () => {
+    server.use(logoutHandler())
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    const user = await type('Arrachera', '10')
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    await waitFor(() => expect(location()).toBe('/login'))
+    noDialog()
+  })
+})
+
 describe('packages panel', () => {
   const packages = (): FakePackage[] => [
     {
@@ -727,5 +922,54 @@ describe('drafts hidden by filters', () => {
     await waitFor(() => expect(names()).toHaveLength(4))
     expect(screen.getByRole('searchbox', { name: 'Search by name' })).toHaveValue('')
     expect(location()).toBe(PAGE)
+  })
+
+  it('does not call a draft hidden while the list is still loading after a filter change', async () => {
+    const { api } = await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    await type('Arrachera', '10')
+    const release = gate()
+    api.holdList.until = release.until
+    const user = userEvent.setup()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Categoría' }), 'Frutas')
+    await screen.findByText('Cargando inventario...')
+    expect(screen.getByText('Tienes 1 cambio sin guardar.')).toBeInTheDocument()
+    expect(screen.queryByText(/oculto/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mostrar' })).not.toBeInTheDocument()
+    release.open()
+    expect(await screen.findByText('1 está oculto por los filtros actuales.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mostrar' })).toBeInTheDocument()
+  })
+
+  it('does not call a draft hidden while a search is loading either', async () => {
+    const { api } = await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    await type('Arrachera', '10')
+    const release = gate()
+    api.holdList.until = release.until
+    await userEvent.setup().type(screen.getByRole('searchbox', { name: 'Buscar por nombre' }), 'Manz')
+    await screen.findByText('Cargando inventario...')
+    expect(screen.getByText('Tienes 1 cambio sin guardar.')).toBeInTheDocument()
+    expect(screen.queryByText(/oculto/)).not.toBeInTheDocument()
+    release.open()
+    expect(await screen.findByText('1 está oculto por los filtros actuales.')).toBeInTheDocument()
+  })
+})
+
+describe('banner space', () => {
+  it('keeps the live region in the page before and after the banner appears, so the rows do not move', async () => {
+    await open('staff', demo())
+    await screen.findByRole('row', { name: /Arrachera/ })
+    // The first live region on the page; each row has its own for "Guardado" after it.
+    const banner = () => screen.getAllByRole('status')[0]
+    const region = banner()
+    expect(region).toBeEmptyDOMElement()
+    expect(region).toHaveClass('min-h-9')
+    const user = await type('Arrachera', '10')
+    expect(banner()).toBe(region)
+    expect(region).toHaveTextContent('Tienes 1 cambio sin guardar.')
+    await user.type(stockInput('Arrachera'), '{Escape}')
+    expect(banner()).toBe(region)
+    expect(region).toBeEmptyDOMElement()
   })
 })
