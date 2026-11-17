@@ -1,5 +1,7 @@
 # Pickaroo Frontend
 
+> **Taking over the project?** Start with the [handover](https://github.com/Carlo068/PickarooAPI/blob/main/docs/handover/HANDOVER.md) (kept in the PickarooAPI repository): how to run the backend, this dashboard and the Android app, the working rules, what is merged, what is in flight and what to do next.
+
 Web client for Pickaroo, built with React 19, Vite, TypeScript and Tailwind CSS 4. It has two parts that talk to the same GraphQL gateway:
 
 - `/` the public storefront (categories and products from the API).
