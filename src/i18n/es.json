@@ -151,6 +151,24 @@
     "ordersHint": "Consulta tu historial"
   },
   "cart": {
+    "reasons": {
+      "DELETED": "Producto eliminado.",
+      "INACTIVE": "Artículo inactivo.",
+      "OUT_OF_STOCK": "Agotado.",
+      "INSUFFICIENT_STOCK": "Stock insuficiente.",
+      "OTHER_STORE": "Pertenece a otra sucursal."
+    },
+    "unavailable": "Cantidad admisible: {{count}}.",
+    "adjust": "Ajustar a {{count}}",
+    "quoteFailed": "Revisa las cantidades para obtener un total actualizado.",
+    "review": "Revalidar precio y disponibilidad",
+    "reviewed": "Cotización actualizada. Revisa el total antes de confirmar.",
+    "needsReview": "Revisa las partidas y vuelve a cotizar.",
+    "switchStore": "¿Iniciar un carrito en {{name}}?",
+    "switchWarning": "Tu carrito es de {{name}}. Al confirmar se vaciará para comprar en la nueva sucursal.",
+    "return": "Volver a mi sucursal",
+    "confirmNew": "Vaciar e iniciar otro carrito",
+    "switchFailed": "No pudimos confirmar el cambio de carrito. Revisa tu carrito antes de reintentar.",
     "empty": "Tu carrito está vacío.",
     "less": "Reducir cantidad de {{name}}",
     "more": "Aumentar cantidad de {{name}}",

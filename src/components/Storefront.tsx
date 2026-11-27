@@ -66,7 +66,7 @@ function ProductCard({ product, onAdd, busy, onFavorite }: { product: CatalogPro
 
 type StorefrontProps = {
   busy: boolean
-  onAdd: (id: string) => void
+  onAdd: (id: string, store: CatalogProduct['store']) => void
   category: string
   storeId: string
   page: number
@@ -137,7 +137,7 @@ function Storefront({ category, storeId, page, onFilter, onSubmitSearch, onAdd, 
       <section className="products-section" id="catalogo"><div className="section-heading"><div><span className="section-kicker">{t('catalog.kicker')}</span><h2>{t('catalog.title')}</h2></div><div className="section-tools"><label>{t('catalog.store')} <select value={storeId} onChange={e => onFilter({ store: e.target.value })}><option value="">{t('catalog.allStores')}</option>{storesQuery.data?.stores.map(store => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><input onKeyDown={e => { if (e.key === 'Enter') onSubmitSearch() }} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} /><button type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}>{darkMode ? '☀️' : '◐'}</button></div></div>
         {productsQuery.loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
         {productsQuery.error && !products && !productsQuery.loading && <div className="state-box" role="alert"><strong>{t('catalog.errorTitle')}</strong><span>{t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
-        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} onAdd={() => onAdd(product.id)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>}
+        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>}
         {products && products.length === 0 && <p className="empty-state state-note">{category || search.trim() ? t('catalog.emptySearch') : t('catalog.emptyCatalog')}</p>}
         {storesQuery.error && <p role="alert">{t('catalog.storeError')} <button onClick={() => void storesQuery.refetch().catch(() => undefined)}>{t('catalog.retry')}</button></p>}
         {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="flex gap-4 py-4" aria-label={t('catalog.pages')}>
