@@ -151,6 +151,24 @@
     "ordersHint": "Check your history"
   },
   "cart": {
+    "reasons": {
+      "DELETED": "Item removed.",
+      "INACTIVE": "Item inactive.",
+      "OUT_OF_STOCK": "Out of stock.",
+      "INSUFFICIENT_STOCK": "Insufficient stock.",
+      "OTHER_STORE": "Item belongs to another store."
+    },
+    "unavailable": "Allowed quantity: {{count}}.",
+    "adjust": "Adjust to {{count}}",
+    "quoteFailed": "Check quantities to obtain an updated total.",
+    "review": "Recheck price and availability",
+    "reviewed": "Quote updated. Review the total before confirming.",
+    "needsReview": "Review your items and request another quote.",
+    "switchStore": "Start a cart at {{name}}?",
+    "switchWarning": "Your cart belongs to {{name}}. Confirm to empty it and shop at the new store.",
+    "return": "Return to my store",
+    "confirmNew": "Empty and start a new cart",
+    "switchFailed": "The cart change could not be confirmed. Check your cart before trying again.",
     "empty": "Your cart is empty.",
     "less": "Decrease quantity of {{name}}",
     "more": "Increase quantity of {{name}}",

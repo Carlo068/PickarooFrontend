@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { CartPanel } from '../cart/CartPanel'
@@ -12,6 +14,15 @@ function StorefrontPage() {
 }
 
 function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }) {
+  const { t } = useTranslation()
+  const [otherStore, setOtherStore] = useState<{ id: string; name: string }>()
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (otherStore && dialog.current) {
+      if (dialog.current.showModal) dialog.current.showModal()
+      else dialog.current.setAttribute('open', '')
+    }
+  }, [otherStore])
   const navigate = useNavigate()
   const state = useShopperCart(signedIn)
   const location = useLocation()
@@ -36,12 +47,38 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
     document.getElementById('catalogo')?.scrollIntoView?.()
   }
   const loginPath = '/login?next=' + encodeURIComponent('/' + location.search + '#catalogo')
+  async function addProduct(id: string, store: { id: string; name: string }) {
+    if (!signedIn) return void navigate(loginPath)
+    if (state.cart?.store && state.cart.store.id !== store.id) {
+      setOtherStore(store)
+      return
+    }
+    if (await state.add(id)) setOtherStore(store)
+  }
+
   const setSearch = (q: string) => setFilters({ q })
 
   return (
     <div className="min-h-screen bg-(--pickaroo-page)">
       <Navbar onSubmitSearch={openResults} loginPath={loginPath} signedIn={signedIn} cartCount={signedIn ? state.cart?.itemCount : 0} search={search} onSearchChange={setSearch} />
-      <main id="home"><Storefront busy={restoring || state.busy} onAdd={id => signedIn ? void state.add(id) : void navigate(loginPath)} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <CartPanel state={state} />}</main>
+      <main id="home"><Storefront busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <CartPanel state={state} />}</main>
+      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-50 m-auto max-w-md rounded-lg border bg-white p-6 shadow-lg">
+        <h2 id="switch-store-heading" className="font-bold">{t('cart.switchStore', { name: otherStore.name })}</h2>
+        <p>{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
+        {state.error && <p role="alert">{t('cart.switchFailed')}</p>}
+        <div className="mt-4 flex gap-4">
+          <button disabled={state.busy} onClick={() => {
+            setFilters({ store: state.cart?.store?.id ?? '', category: '', q: '' }, '#catalogo')
+            setOtherStore(undefined)
+          }}>{t('cart.return')}</button>
+          <button disabled={state.busy} onClick={async () => {
+            if (await state.startNew()) {
+              setFilters({ store: otherStore.id, category: '', q: '' }, '#catalogo')
+              setOtherStore(undefined)
+            }
+          }}>{t('cart.confirmNew')}</button>
+        </div>
+      </dialog>}
       <Footer />
     </div>
   )

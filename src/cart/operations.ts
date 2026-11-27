@@ -2,10 +2,12 @@ import { graphql } from '../gql'
 
 export const CartDetails = graphql(`
   fragment ShopperCartDetails on Cart {
+    store { id name }
     itemCount
     items { available quantity product { id name } package { id name } }
-    unavailable { productId packageId name quantity }
-    quote { total }
+    unavailable { productId packageId name quantity reason availableQuantity }
+    quoteError
+    quote { total quoteId }
   }
 `)
 
@@ -30,5 +32,11 @@ export const ChangeQuantity = graphql(`
 export const RemoveLine = graphql(`
   mutation RemoveCartLine($productId: ID, $packageId: ID) {
     removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }
+  }
+`)
+
+export const ClearCart = graphql(`
+  mutation StartNewStoreCart {
+    clearCart
   }
 `)
