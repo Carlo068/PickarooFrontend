@@ -12,8 +12,9 @@ export const CategoriesQuery = graphql(`
 `)
 
 export const ProductsQuery = graphql(`
-  query StorefrontProducts {
-    products(limit: 100) {
+  query StorefrontProducts($storeId: ID, $categoryId: ID, $search: String, $offset: Int!, $limit: Int!) {
+    products(storeId: $storeId, categoryId: $categoryId, search: $search, offset: $offset, limit: $limit) {
+      store { id name }
       id
       name
       price

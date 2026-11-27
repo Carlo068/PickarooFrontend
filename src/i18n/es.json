@@ -101,6 +101,13 @@
     "error": "No pudimos cargar las categorías."
   },
   "catalog": {
+    "store": "Sucursal",
+    "allStores": "Todas las sucursales",
+    "storeError": "No pudimos cargar las sucursales.",
+    "pages": "Páginas del catálogo",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{page}}",
     "kicker": "SELECCIÓN PICKAROO",
     "title": "Nuevos favoritos",
     "searchPlaceholder": "Buscar en catálogo...",

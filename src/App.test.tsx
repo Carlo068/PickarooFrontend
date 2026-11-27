@@ -1,10 +1,10 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from './i18n'
 import { sessionHandler, storeSession } from './test/auth'
-import { catalogHandlers, gateway } from './test/fixtures'
+import { catalogHandlers, gateway, products } from './test/fixtures'
 import { renderApp } from './test/render'
 import { server } from './test/server'
 
@@ -72,6 +72,35 @@ describe('storefront', () => {
     expect(screen.getByText('No encontramos productos con esa búsqueda.')).toBeInTheDocument()
   })
 
+  it('pages beyond 100 products and searches the entire selected store', async () => {
+    const inventory = Array.from({ length: 107 }, (_, index) => ({
+      ...products[0], id: String(index), name: 'Producto ' + index,
+      store: index === 106 ? products[1].store : products[0].store,
+    }))
+    server.use(gateway.query('StorefrontProducts', ({ variables: v }) => {
+      const matches = inventory.filter(p =>
+        (!v.storeId || p.store.id === v.storeId) && (!v.search || p.name.includes(v.search)),
+      )
+      return HttpResponse.json({ data: { products: matches.slice(v.offset, v.offset + v.limit) } })
+    }), ...catalogHandlers)
+    const user = userEvent.setup()
+    const { router } = renderApp('/?page=4')
+    await user.click(await screen.findByRole('button', { name: 'Siguiente' }))
+    expect(await screen.findByText('Producto 106')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 's2')
+    expect(await screen.findByText('Producto 106')).toBeVisible()
+    expect(screen.queryByText('Producto 105')).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 's1')
+    await user.type(screen.getByRole('textbox', { name: 'Buscar en catálogo' }), 'Producto 105{Enter}')
+    expect(await screen.findByText('Producto 105')).toBeVisible()
+    expect(router.state.location.hash).toBe('#catalogo')
+    expect(router.state.location.search).toContain('store=s1')
+    await user.click(screen.getByRole('link', { name: 'Ver todo →' }))
+    expect(await screen.findByText('Producto 0')).toBeVisible()
+    expect(router.state.location.search).toBe('?store=s1')
+  })
+
   it('shows a loading state while the products load', async () => {
     server.use(
       gateway.query('StorefrontProducts', async () => {
@@ -96,7 +125,7 @@ describe('storefront', () => {
     expect(await screen.findByText('No pudimos cargar el catálogo')).toBeInTheDocument()
 
     server.use(...catalogHandlers)
-    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    await user.click(within(screen.getByText('No pudimos cargar el catálogo').closest('[role=alert]') as HTMLElement).getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
     expect(screen.queryByText('No pudimos cargar el catálogo')).not.toBeInTheDocument()
     consoleError.mockRestore()

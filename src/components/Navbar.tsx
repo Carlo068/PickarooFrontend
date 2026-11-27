@@ -6,13 +6,15 @@ import LanguageSwitch from './LanguageSwitch'
 type NavbarProps = {
   cartCount: number | undefined
   signedIn: boolean
+  loginPath: string
+  onSubmitSearch: () => void
   search: string
   onSearchChange: (value: string) => void
 }
 
 const searchExampleKeys = ['navbar.searchExamples.fruits', 'navbar.searchExamples.coffee', 'navbar.searchExamples.week']
 
-function Navbar({ cartCount, signedIn, search, onSearchChange }: NavbarProps) {
+function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSearchChange }: NavbarProps) {
   const { t } = useTranslation()
   const [exampleIndex, setExampleIndex] = useState(0)
   const [typedExample, setTypedExample] = useState('')
@@ -43,8 +45,8 @@ function Navbar({ cartCount, signedIn, search, onSearchChange }: NavbarProps) {
           <img src="/pickaroo-kangaroo.png" alt="" className="brand-mascot" />
           <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" />
         </a>
-        <div className="header-search"><span>⌕</span><div className="search-input-wrap">{!search && <span className="typing-placeholder" aria-hidden="true">{typedExample}<i /> </span>}<input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="" aria-label={t('navbar.searchLabel')} /></div><button type="button" onClick={() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })}>{t('navbar.searchButton')}</button></div>
-        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to="/login" aria-label={t('navbar.login')}>♙</Link><a href={signedIn ? '/#carrito' : '/login?next=%2F%23catalogo'} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
+        <form className="header-search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}><span>⌕</span><div className="search-input-wrap">{!search && <span className="typing-placeholder" aria-hidden="true">{typedExample}<i /> </span>}<input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="" aria-label={t('navbar.searchLabel')} /></div><button type="submit">{t('navbar.searchButton')}</button></form>
+        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to="/login" aria-label={t('navbar.login')}>♙</Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
       </header>
       <nav className="store-nav" aria-label={t('navbar.storeNav')}><a className="categories-link" href="#categorias">☰ &nbsp; {t('navbar.categories')} <span>⌄</span></a><a className="active" href="#home">{t('navbar.home')}</a><a href="#catalogo">{t('navbar.shop')}</a><a href="#ofertas">{t('navbar.offers')}</a><a href="#favoritos">{t('navbar.favoritesLink')}</a><a href="#listas">{t('navbar.lists')}</a><a href="#perfil">{t('navbar.me')}</a><a href="#delivery">{t('navbar.delivery')}</a></nav>
     </div>
