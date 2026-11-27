@@ -7,6 +7,10 @@ import { useShopperCart } from '../cart/useShopperCart'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import Storefront from '../components/Storefront'
+import { useFavorites } from '../catalog/useFavorites'
+import { ShopperLists } from '../catalog/ShopperLists'
+import { useQuery } from '@apollo/client/react'
+import { ProductsQuery } from '../graphql/operations'
 
 function StorefrontPage() {
   const auth = useAuth()
@@ -15,6 +19,10 @@ function StorefrontPage() {
 
 function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }) {
   const { t } = useTranslation()
+  const auth = useAuth()
+  const { favorites, toggle } = useFavorites(auth.user?.id)
+  const productsQuery = useQuery(ProductsQuery, { skip: !signedIn, variables: { storeId: null, categoryId: null, search: null, offset: 0, limit: 100 } })
+  const allProducts = productsQuery.data?.products ?? []
   const [otherStore, setOtherStore] = useState<{ id: string; name: string }>()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -61,7 +69,7 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
   return (
     <div className="min-h-screen bg-(--pickaroo-page)">
       <Navbar onSubmitSearch={openResults} loginPath={loginPath} signedIn={signedIn} cartCount={signedIn ? state.cart?.itemCount : 0} search={search} onSearchChange={setSearch} />
-      <main id="home"><Storefront busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <CartPanel state={state} />}</main>
+      <main id="home"><Storefront favoriteIds={favorites} onFavorite={id => signedIn ? toggle(id) : void navigate(loginPath)} productsForLists={allProducts} busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <><CartPanel state={state} />{auth.user && <ShopperLists user={auth.user} products={allProducts} />}</>}</main>
       {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-50 m-auto max-w-md rounded-lg border bg-white p-6 shadow-lg">
         <h2 id="switch-store-heading" className="font-bold">{t('cart.switchStore', { name: otherStore.name })}</h2>
         <p>{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>

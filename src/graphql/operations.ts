@@ -290,3 +290,41 @@ export const SetProductStockMutation = graphql(`
     }
   }
 `)
+
+export const ShopperListsQuery = graphql(`
+  query ShopperLists($userId: ID!) {
+    shoppingLists(userId: $userId) {
+      id name items { quantity product { id name } package { id name } }
+    }
+  }
+`)
+
+export const CreateShopperList = graphql(`
+  mutation CreateShopperList($input: ShoppingListInput!) {
+    createShoppingList(input: $input) {
+      id name items { quantity product { id name } package { id name } }
+    }
+  }
+`)
+
+export const AddListProduct = graphql(`
+  mutation AddShopperListProduct($listId: ID!, $productId: ID!, $quantity: Int!) {
+    addItemToShoppingList(listId: $listId, productId: $productId, quantity: $quantity) {
+      id name items { quantity product { id name } package { id name } }
+    }
+  }
+`)
+
+export const RemoveListProduct = graphql(`
+  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {
+    removeItemFromShoppingList(listId: $listId, productId: $productId) {
+      id name items { quantity product { id name } package { id name } }
+    }
+  }
+`)
+
+export const DeleteShopperList = graphql(`
+  mutation DeleteShopperList($id: ID!) {
+    deleteShoppingList(id: $id)
+  }
+`)

@@ -27,7 +27,7 @@ type CatalogProduct = {
   effectivePrice: number
   activeDiscountPercent: number
   stock: number
-  imageUrl?: string | null
+  imageUrl: string | null
   store: { id: string; name: string }
   category: { id: string; name: string }
 }
@@ -42,7 +42,7 @@ function DeliveryCard() {
   return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p><button className="btn-brand" type="button">{mode === 'delivery' ? t('deliveryCard.deliveryAction') : t('deliveryCard.pickupAction')} <span>→</span></button></div><div className="delivery-switch"><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
 }
 
-function ProductCard({ product, onAdd, busy, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; onFavorite: () => void }) {
+function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
   const { t, i18n } = useTranslation()
   const discount = Math.round(product.activeDiscountPercent)
   const hasDiscount = discount > 0
@@ -50,7 +50,7 @@ function ProductCard({ product, onAdd, busy, onFavorite }: { product: CatalogPro
     <article className="shop-card">
       <div className="shop-image-wrap">
         {hasDiscount && <span className="sale-badge">-{discount}%</span>}
-        <button className="product-favorite" type="button" onClick={onFavorite} aria-label={t('product.addToFavorites')}>♡</button>
+        <button className="product-favorite" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeFromFavorites' : 'product.addToFavorites')} aria-pressed={favorite}>♡</button>
         {product.imageUrl
           ? <img src={product.imageUrl} alt={product.name} loading="lazy" />
           : <div className="product-placeholder" role="img" aria-label={t('product.noImage')}>🛒</div>}
@@ -69,6 +69,10 @@ function ProductCard({ product, onAdd, busy, onFavorite }: { product: CatalogPro
 
 type StorefrontProps = {
   busy: boolean
+  user?: import('../auth/AuthContext').AuthUser
+  favoriteIds: string[]
+  onFavorite: (id: string) => void
+  productsForLists: CatalogProduct[]
   onAdd: (id: string, store: CatalogProduct['store']) => void
   category: string
   storeId: string
@@ -79,11 +83,11 @@ type StorefrontProps = {
   onSearchChange: (value: string) => void
 }
 
-function Storefront({ category, storeId, page, onFilter, onSubmitSearch, onAdd, busy, search, onSearchChange }: StorefrontProps) {
+function Storefront({ favoriteIds, onFavorite, productsForLists, category, storeId, page, onFilter, onSubmitSearch, onAdd, busy, search, onSearchChange }: StorefrontProps) {
   const { t } = useTranslation()
   useDocumentTitle('meta.title')
   const [darkMode, setDarkMode] = useState(false)
-  const [favorites, setFavorites] = useState<string[]>([])
+
   const [bannerIndex, setBannerIndex] = useState(0)
 
   const location = useLocation()
@@ -161,7 +165,7 @@ function Storefront({ category, storeId, page, onFilter, onSubmitSearch, onAdd, 
         </div>}
         {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
         {error && !products && !loading && <div className="state-box" role="alert"><strong>{t('catalog.errorTitle')}</strong><span>{t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
-        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>}
+        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)}  />)}</div>}
         {products && products.length === 0 && <p className="empty-state state-note">{collection || category || search.trim() ? t('catalog.emptySearch') : t('catalog.emptyCatalog')}</p>}
         {storesQuery.error && <p role="alert">{t('catalog.storeError')} <button onClick={() => void storesQuery.refetch().catch(() => undefined)}>{t('catalog.retry')}</button></p>}
         {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="flex gap-4 py-4" aria-label={t('catalog.pages')}>
@@ -170,8 +174,13 @@ function Storefront({ category, storeId, page, onFilter, onSubmitSearch, onAdd, 
           <button disabled={(products?.length ?? 0) <= PAGE_SIZE} onClick={() => onFilter({ page: String(page + 1) })}>{t('catalog.next')}</button>
         </nav>}
       </section>
+      <section id="favoritos" className="my-8" aria-label={t('personal.favorites')}>
+        <h2 className="text-xl font-bold">{t('personal.favorites')}</h2>
+        {favoriteIds.length === 0 && <p>{t('personal.favoritesEmpty')}</p>}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>
+      </section>
       <DeliveryCard />
-      <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b>♡</b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favorites.length })}</small></a><a href="#listas"><b>☷</b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a><a href="#pedidos"><b>⌁</b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></a></div></section>
+      <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b>♡</b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favoriteIds.length })}</small></a><a href="#listas"><b>☷</b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a><a href="#pedidos"><b>⌁</b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></a></div></section>
     </div>
   </div>
 }
