@@ -103,7 +103,12 @@
   "catalog": {
     "filters": "Filtros activos",
     "clear": "Limpiar filtros",
-    "collections": {"fresh": "Frescura esencial", "pantry": "Despensa", "coffee": "Café y consentidos", "offers": "Ofertas vigentes"},
+    "collections": {
+      "fresh": "Frescura esencial",
+      "pantry": "Despensa",
+      "coffee": "Café y consentidos",
+      "offers": "Ofertas vigentes"
+    },
     "store": "Sucursal",
     "allStores": "Todas las sucursales",
     "storeError": "No pudimos cargar las sucursales.",
@@ -151,7 +156,8 @@
     "lists": "Mis listas",
     "listsHint": "Organiza tu compra",
     "orders": "Mis pedidos",
-    "ordersHint": "Consulta tu historial"
+    "ordersHint": "Consulta tu historial",
+    "favoritesEmpty": "Todavía no guardas favoritos."
   },
   "cart": {
     "reasons": {
@@ -467,5 +473,16 @@
       "available_other": "{{count}} paquetes disponibles",
       "limitedBy": "Limita {{name}}: {{stock}} {{unit}} en stock, {{needed}} por paquete"
     }
+  },
+  "lists": {
+    "title": "Mis listas de compras",
+    "empty": "Crea tu primera lista.",
+    "emptyItems": "Sin artículos en esta lista.",
+    "name": "Nombre de la lista",
+    "create": "Crear lista",
+    "remove": "Quitar",
+    "delete": "Eliminar lista",
+    "addProduct": "Agregar producto a {{list}}",
+    "error": "No pudimos cargar o guardar tus listas."
   }
 }

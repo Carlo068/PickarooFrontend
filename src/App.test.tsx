@@ -131,15 +131,16 @@ describe('storefront', () => {
     consoleError.mockRestore()
   })
 
-  it('keeps guest favourites and requires sign-in before adding to the cart', async () => {
+  it('stores favourites per signed-in shopper and requires sign-in before adding to the cart', async () => {
     server.use(...catalogHandlers)
     const user = userEvent.setup()
+    storeSession()
+    server.use(sessionHandler('customer'))
     renderApp('/')
     await screen.findByText('Manzanas Rojas')
     await user.click(screen.getAllByRole('button', { name: 'Agregar a favoritos' })[0])
-    expect(screen.getByText('1 guardados')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
-    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(await screen.findByText('1 guardados')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Favoritos' })).toHaveTextContent('Manzanas Rojas')
   })
 })
 

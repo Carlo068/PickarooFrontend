@@ -103,7 +103,12 @@
   "catalog": {
     "filters": "Active filters",
     "clear": "Clear filters",
-    "collections": {"fresh": "Fresh essentials", "pantry": "Pantry", "coffee": "Coffee and treats", "offers": "Current offers"},
+    "collections": {
+      "fresh": "Fresh essentials",
+      "pantry": "Pantry",
+      "coffee": "Coffee and treats",
+      "offers": "Current offers"
+    },
     "store": "Store",
     "allStores": "All stores",
     "storeError": "Unable to load stores.",
@@ -151,7 +156,8 @@
     "lists": "My lists",
     "listsHint": "Organize your shopping",
     "orders": "My orders",
-    "ordersHint": "Check your history"
+    "ordersHint": "Check your history",
+    "favoritesEmpty": "You have no saved favorites yet."
   },
   "cart": {
     "reasons": {
@@ -467,5 +473,16 @@
       "available_other": "{{count}} packages available",
       "limitedBy": "Limited by {{name}}: {{stock}} {{unit}} in stock, {{needed}} per package"
     }
+  },
+  "lists": {
+    "title": "Shopping lists",
+    "empty": "Create your first list.",
+    "emptyItems": "No items in this list yet.",
+    "name": "List name",
+    "create": "Create list",
+    "remove": "Remove",
+    "delete": "Delete list",
+    "addProduct": "Add a product to {{list}}",
+    "error": "Unable to load or save your lists."
   }
 }
