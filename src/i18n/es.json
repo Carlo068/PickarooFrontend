@@ -143,6 +143,14 @@
     "orders": "Mis pedidos",
     "ordersHint": "Consulta tu historial"
   },
+  "cart": {
+    "empty": "Tu carrito está vacío.",
+    "less": "Reducir cantidad de {{name}}",
+    "more": "Aumentar cantidad de {{name}}",
+    "removeNamed": "Quitar {{name}}",
+    "remove": "Quitar",
+    "count": "Carrito ({{count}})"
+  },
   "cartToast": {
     "text": "productos agregados"
   },

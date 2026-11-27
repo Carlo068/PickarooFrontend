@@ -37,7 +37,7 @@ function DeliveryCard() {
   return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p><button className="btn-brand" type="button">{mode === 'delivery' ? t('deliveryCard.deliveryAction') : t('deliveryCard.pickupAction')} <span>→</span></button></div><div className="delivery-switch"><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
 }
 
-function ProductCard({ product, onAdd, onFavorite }: { product: CatalogProduct; onAdd: () => void; onFavorite: () => void }) {
+function ProductCard({ product, onAdd, busy, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; onFavorite: () => void }) {
   const { t, i18n } = useTranslation()
   const discount = Math.round(product.activeDiscountPercent)
   const hasDiscount = discount > 0
@@ -51,7 +51,7 @@ function ProductCard({ product, onAdd, onFavorite }: { product: CatalogProduct; 
           : <div className="product-placeholder" role="img" aria-label={t('product.noImage')}>🛒</div>}
       </div>
       <div className="shop-card-body">
-        <div className="product-heading"><h3>{product.name}</h3><button className="add-button" type="button" onClick={onAdd} aria-label={t('product.addToCart', { name: product.name })}>+</button></div>
+        <div className="product-heading"><h3>{product.name}</h3><button className="add-button" type="button" disabled={busy} onClick={onAdd} aria-label={t('product.addToCart', { name: product.name })}>+</button></div>
         <div className="product-meta">
           <div><strong>{formatMoney(product.effectivePrice, i18n.language)}</strong>{hasDiscount && <del>{formatMoney(product.price, i18n.language)}</del>}</div>
           <small className={product.stock < 10 ? 'low-stock' : ''}>{t('product.inStock', { count: product.stock })}</small>
@@ -62,16 +62,17 @@ function ProductCard({ product, onAdd, onFavorite }: { product: CatalogProduct; 
 }
 
 type StorefrontProps = {
+  busy: boolean
+  onAdd: (id: string) => void
   search: string
   onSearchChange: (value: string) => void
 }
 
-function Storefront({ search, onSearchChange }: StorefrontProps) {
+function Storefront({ onAdd, busy, search, onSearchChange }: StorefrontProps) {
   const { t } = useTranslation()
   useDocumentTitle('meta.title')
   const [category, setCategory] = useState(ALL)
   const [darkMode, setDarkMode] = useState(false)
-  const [cartItems, setCartItems] = useState(0)
   const [favorites, setFavorites] = useState<string[]>([])
   const [bannerIndex, setBannerIndex] = useState(0)
 
@@ -127,12 +128,11 @@ function Storefront({ search, onSearchChange }: StorefrontProps) {
       <section className="products-section" id="catalogo"><div className="section-heading"><div><span className="section-kicker">{t('catalog.kicker')}</span><h2>{t('catalog.title')}</h2></div><div className="section-tools"><input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} /><button type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}>{darkMode ? '☀️' : '◐'}</button></div></div>
         {productsQuery.loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
         {productsQuery.error && !products && !productsQuery.loading && <div className="state-box" role="alert"><strong>{t('catalog.errorTitle')}</strong><span>{t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
-        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{filtered.map((product) => <ProductCard key={product.id} product={product} onAdd={() => setCartItems((items) => items + 1)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>}
+        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{filtered.map((product) => <ProductCard key={product.id} product={product} busy={busy} onAdd={() => onAdd(product.id)} onFavorite={() => setFavorites((items) => items.includes(product.id) ? items.filter((id) => id !== product.id) : [...items, product.id])} />)}</div>}
         {products && filtered.length === 0 && <p className="empty-state state-note">{products.length === 0 ? t('catalog.emptyCatalog') : t('catalog.emptySearch')}</p>}
       </section>
       <DeliveryCard />
       <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b>♡</b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favorites.length })}</small></a><a href="#listas"><b>☷</b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a><a href="#pedidos"><b>⌁</b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></a></div></section>
-      <div className="cart-toast" id="carrito">🛒 <b>{cartItems}</b> {t('cartToast.text')}</div>
     </div>
   </div>
 }

@@ -143,6 +143,14 @@
     "orders": "My orders",
     "ordersHint": "Check your history"
   },
+  "cart": {
+    "empty": "Your cart is empty.",
+    "less": "Decrease quantity of {{name}}",
+    "more": "Increase quantity of {{name}}",
+    "removeNamed": "Remove {{name}}",
+    "remove": "Remove",
+    "count": "Cart ({{count}})"
+  },
   "cartToast": {
     "text": "products added"
   },
