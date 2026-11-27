@@ -232,7 +232,7 @@ describe('expired session during use', () => {
     expect(await screen.findByText('Ana Gómez')).toBeInTheDocument()
 
     server.use(gateway.query('StorefrontProducts', () => errorResponse('UNAUTHENTICATED')))
-    await client.query({ query: ProductsQuery }).catch(() => undefined)
+    await client.query({ query: ProductsQuery, variables: { offset: 0, limit: 25 } }).catch(() => undefined)
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(screen.getByText('Tu sesión expiró, inicia sesión de nuevo.')).toBeInTheDocument()

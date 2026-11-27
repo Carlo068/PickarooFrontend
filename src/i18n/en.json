@@ -101,6 +101,13 @@
     "error": "We could not load the categories."
   },
   "catalog": {
+    "store": "Store",
+    "allStores": "All stores",
+    "storeError": "Unable to load stores.",
+    "pages": "Catalog pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}",
     "kicker": "PICKAROO SELECTION",
     "title": "New favorites",
     "searchPlaceholder": "Search the catalog...",
