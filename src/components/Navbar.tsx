@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { collectionUrl } from '../catalog/collections'
 import LanguageSwitch from './LanguageSwitch'
 
 type NavbarProps = {
@@ -15,6 +16,7 @@ type NavbarProps = {
 const searchExampleKeys = ['navbar.searchExamples.fruits', 'navbar.searchExamples.coffee', 'navbar.searchExamples.week']
 
 function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSearchChange }: NavbarProps) {
+  const location = useLocation()
   const { t } = useTranslation()
   const [exampleIndex, setExampleIndex] = useState(0)
   const [typedExample, setTypedExample] = useState('')
@@ -48,7 +50,7 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
         <form className="header-search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}><span>⌕</span><div className="search-input-wrap">{!search && <span className="typing-placeholder" aria-hidden="true">{typedExample}<i /> </span>}<input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="" aria-label={t('navbar.searchLabel')} /></div><button type="submit">{t('navbar.searchButton')}</button></form>
         <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to="/login" aria-label={t('navbar.login')}>♙</Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
       </header>
-      <nav className="store-nav" aria-label={t('navbar.storeNav')}><a className="categories-link" href="#categorias">☰ &nbsp; {t('navbar.categories')} <span>⌄</span></a><a className="active" href="#home">{t('navbar.home')}</a><a href="#catalogo">{t('navbar.shop')}</a><a href="#ofertas">{t('navbar.offers')}</a><a href="#favoritos">{t('navbar.favoritesLink')}</a><a href="#listas">{t('navbar.lists')}</a><a href="#perfil">{t('navbar.me')}</a><a href="#delivery">{t('navbar.delivery')}</a></nav>
+      <nav className="store-nav" aria-label={t('navbar.storeNav')}><a className="categories-link" href="#categorias">☰ &nbsp; {t('navbar.categories')} <span>⌄</span></a><a className="active" href="#home">{t('navbar.home')}</a><a href="#catalogo">{t('navbar.shop')}</a><Link to={collectionUrl(location.search, 'offers')}>{t('navbar.offers')}</Link><a href="#favoritos">{t('navbar.favoritesLink')}</a><a href="#listas">{t('navbar.lists')}</a><a href="#perfil">{t('navbar.me')}</a><a href="#delivery">{t('navbar.delivery')}</a></nav>
     </div>
   )
 }

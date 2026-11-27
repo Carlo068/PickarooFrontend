@@ -101,6 +101,9 @@
     "error": "No pudimos cargar las categorías."
   },
   "catalog": {
+    "filters": "Filtros activos",
+    "clear": "Limpiar filtros",
+    "collections": {"fresh": "Frescura esencial", "pantry": "Despensa", "coffee": "Café y consentidos", "offers": "Ofertas vigentes"},
     "store": "Sucursal",
     "allStores": "Todas las sucursales",
     "storeError": "No pudimos cargar las sucursales.",
