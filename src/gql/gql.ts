@@ -14,6 +14,11 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  fragment ShopperCartDetails on Cart {\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity }\n    quote { total }\n  }\n": typeof types.ShopperCartDetailsFragmentDoc,
+    "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n": typeof types.ShopperCartDocument,
+    "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": typeof types.AddCartProductDocument,
+    "\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n": typeof types.ChangeCartQuantityDocument,
+    "\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n": typeof types.RemoveCartLineDocument,
     "\n  query StorefrontCategories {\n    categories {\n      id\n      name\n      icon\n      sortOrder\n    }\n  }\n": typeof types.StorefrontCategoriesDocument,
     "\n  query StorefrontProducts {\n    products(limit: 100) {\n      id\n      name\n      price\n      effectivePrice\n      activeDiscountPercent\n      stock\n      imageUrl\n      category {\n        id\n        name\n      }\n    }\n  }\n": typeof types.StorefrontProductsDocument,
     "\n  mutation Login($input: LoginInput!) {\n    login(input: $input) {\n      token\n      expiresIn\n      user {\n        id\n        name\n        email\n        role\n      }\n      access {\n        userId\n        role\n        permissions\n        stores {\n          id\n          name\n        }\n        degraded\n      }\n      menu {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n          children {\n            id\n            title\n            order\n            path\n          }\n        }\n      }\n    }\n  }\n": typeof types.LoginDocument,
@@ -29,6 +34,11 @@ type Documents = {
     "\n  mutation SetProductStock($id: ID!, $stock: Int!) {\n    setProductStock(id: $id, stock: $stock) {\n      id\n      stock\n    }\n  }\n": typeof types.SetProductStockDocument,
 };
 const documents: Documents = {
+    "\n  fragment ShopperCartDetails on Cart {\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity }\n    quote { total }\n  }\n": types.ShopperCartDetailsFragmentDoc,
+    "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n": types.ShopperCartDocument,
+    "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": types.AddCartProductDocument,
+    "\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n": types.ChangeCartQuantityDocument,
+    "\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n": types.RemoveCartLineDocument,
     "\n  query StorefrontCategories {\n    categories {\n      id\n      name\n      icon\n      sortOrder\n    }\n  }\n": types.StorefrontCategoriesDocument,
     "\n  query StorefrontProducts {\n    products(limit: 100) {\n      id\n      name\n      price\n      effectivePrice\n      activeDiscountPercent\n      stock\n      imageUrl\n      category {\n        id\n        name\n      }\n    }\n  }\n": types.StorefrontProductsDocument,
     "\n  mutation Login($input: LoginInput!) {\n    login(input: $input) {\n      token\n      expiresIn\n      user {\n        id\n        name\n        email\n        role\n      }\n      access {\n        userId\n        role\n        permissions\n        stores {\n          id\n          name\n        }\n        degraded\n      }\n      menu {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n          children {\n            id\n            title\n            order\n            path\n          }\n        }\n      }\n    }\n  }\n": types.LoginDocument,
@@ -58,6 +68,26 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ShopperCartDetails on Cart {\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity }\n    quote { total }\n  }\n"): (typeof documents)["\n  fragment ShopperCartDetails on Cart {\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity }\n    quote { total }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

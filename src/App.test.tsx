@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
@@ -102,15 +102,15 @@ describe('storefront', () => {
     consoleError.mockRestore()
   })
 
-  it('keeps the cart counter and favourites as local state', async () => {
+  it('keeps guest favourites and requires sign-in before adding to the cart', async () => {
     server.use(...catalogHandlers)
     const user = userEvent.setup()
     renderApp('/')
     await screen.findByText('Manzanas Rojas')
-    await user.click(screen.getByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
-    expect(within(document.getElementById('carrito') as HTMLElement).getByText('1', { selector: 'b' })).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Agregar a favoritos' })[0])
     expect(screen.getByText('1 guardados')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
   })
 })
 
