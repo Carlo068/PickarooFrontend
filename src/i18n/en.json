@@ -101,6 +101,9 @@
     "error": "We could not load the categories."
   },
   "catalog": {
+    "filters": "Active filters",
+    "clear": "Clear filters",
+    "collections": {"fresh": "Fresh essentials", "pantry": "Pantry", "coffee": "Coffee and treats", "offers": "Current offers"},
     "store": "Store",
     "allStores": "All stores",
     "storeError": "Unable to load stores.",

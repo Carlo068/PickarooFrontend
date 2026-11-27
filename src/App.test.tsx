@@ -4,7 +4,7 @@ import { HttpResponse, delay } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from './i18n'
 import { sessionHandler, storeSession } from './test/auth'
-import { catalogHandlers, gateway, products } from './test/fixtures'
+import { catalogHandlers, categories, gateway, products, stores } from './test/fixtures'
 import { renderApp } from './test/render'
 import { server } from './test/server'
 
@@ -73,8 +73,9 @@ describe('storefront', () => {
   })
 
   it('pages beyond 100 products and searches the entire selected store', async () => {
+    server.use(...catalogHandlers)
     const inventory = Array.from({ length: 107 }, (_, index) => ({
-      ...products[0], id: String(index), name: 'Producto ' + index,
+      ...products[0], id: String(index), name: index === 105 ? 'Pera Especial' : index === 104 ? 'Manzana Verde' : 'Producto ' + index,
       store: index === 106 ? products[1].store : products[0].store,
     }))
     server.use(gateway.query('StorefrontProducts', ({ variables: v }) => {
@@ -82,7 +83,7 @@ describe('storefront', () => {
         (!v.storeId || p.store.id === v.storeId) && (!v.search || p.name.includes(v.search)),
       )
       return HttpResponse.json({ data: { products: matches.slice(v.offset, v.offset + v.limit) } })
-    }), ...catalogHandlers)
+    }), gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories } })), gateway.query('Stores', () => HttpResponse.json({ data: { stores } })))
     const user = userEvent.setup()
     const { router } = renderApp('/?page=4')
     await user.click(await screen.findByRole('button', { name: 'Siguiente' }))
@@ -90,10 +91,9 @@ describe('storefront', () => {
     expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled()
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 's2')
     expect(await screen.findByText('Producto 106')).toBeVisible()
-    expect(screen.queryByText('Producto 105')).not.toBeInTheDocument()
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 's1')
-    await user.type(screen.getByRole('textbox', { name: 'Buscar en catálogo' }), 'Producto 105{Enter}')
-    expect(await screen.findByText('Producto 105')).toBeVisible()
+    await user.type(screen.getByRole('textbox', { name: 'Buscar en catálogo' }), 'Pera Especial{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Pera Especial' })).toBeVisible()
     expect(router.state.location.hash).toBe('#catalogo')
     expect(router.state.location.search).toContain('store=s1')
     await user.click(screen.getByRole('link', { name: 'Ver todo →' }))

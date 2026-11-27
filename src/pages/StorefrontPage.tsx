@@ -40,7 +40,7 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
       if (value) next.set(key, value)
       else next.delete(key)
     }
-    void navigate({ pathname: '/', search: next.toString(), hash }, { replace: true, preventScrollReset: true })
+    void navigate({ pathname: '/', search: next.toString(), hash }, { replace: Object.keys(changes).length === 1 && 'q' in changes, preventScrollReset: true })
   }
   function openResults() {
     setFilters({ page: String(page) }, '#catalogo')
