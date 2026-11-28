@@ -12,6 +12,9 @@ import OrdersPage from './pages/dashboard/orders/OrdersPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import StorefrontPage from './pages/StorefrontPage'
+import RequireShopperAuth from './auth/RequireShopperAuth'
+import ShopperAccountPage from './pages/shopper/ShopperAccountPage'
+import ShopperOrdersPage from './pages/shopper/ShopperOrdersPage'
 
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
 const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
@@ -25,6 +28,8 @@ function App() {
       <Routes>
         <Route path="/" element={<StorefrontPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
+        <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
           <Route index element={<DashboardHome />} />
           {DASHBOARD_SCREENS.map((screen) => {

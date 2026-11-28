@@ -41,6 +41,23 @@
     "tagline": "frescura que inspira",
     "slogan": "Compra fácil. Vive mejor."
   },
+  "shopper": {
+    "accountTitle": "Mi cuenta",
+    "accountKicker": "TU PERFIL",
+    "orderTitle": "Detalle de pedido | Pickaroo",
+    "ordersTitle": "Mis pedidos",
+    "backToStore": "← Volver a la tienda",
+    "backToOrders": "← Volver a mis pedidos",
+    "backToAccount": "← Mi cuenta",
+    "viewOrders": "Ver mis pedidos",
+    "signOut": "Cerrar sesión",
+    "emptyTitle": "Aún no tienes pedidos",
+    "emptyText": "Cuando hagas tu primera compra, podrás seguirla desde aquí.",
+    "shopNow": "Explorar la tienda",
+    "orderNumber": "Pedido {{number}}",
+    "orderUnavailable": "No encontramos este pedido",
+    "orderUnavailableText": "Puede que ya no esté disponible o que no pertenezca a tu cuenta."
+  },
   "banners": {
     "ariaLabel": "Promociones Pickaroo",
     "previous": "Banner anterior",

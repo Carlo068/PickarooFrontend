@@ -41,6 +41,23 @@
     "tagline": "freshness that inspires",
     "slogan": "Shop easy. Live better."
   },
+  "shopper": {
+    "accountTitle": "My account",
+    "accountKicker": "YOUR PROFILE",
+    "orderTitle": "Order details | Pickaroo",
+    "ordersTitle": "My orders",
+    "backToStore": "← Back to store",
+    "backToOrders": "← Back to my orders",
+    "backToAccount": "← My account",
+    "viewOrders": "View my orders",
+    "signOut": "Sign out",
+    "emptyTitle": "You don't have any orders yet",
+    "emptyText": "After your first purchase, you can track it here.",
+    "shopNow": "Explore the store",
+    "orderNumber": "Order {{number}}",
+    "orderUnavailable": "We couldn't find this order",
+    "orderUnavailableText": "It may no longer be available or may not belong to your account."
+  },
   "banners": {
     "ariaLabel": "Pickaroo promotions",
     "previous": "Previous banner",
