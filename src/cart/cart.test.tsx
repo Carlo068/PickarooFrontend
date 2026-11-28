@@ -18,7 +18,7 @@ it('restores the server cart, isolates shoppers, and recovers from a failed writ
     return {
       __typename: 'Cart', itemCount: quantity, store: quantity ? products[0].store : null, quoteError: null, unavailable: [],
       items: quantity ? [{ __typename: 'CartLine', quantity, available: true, product: products[0], package: null }] : [],
-      quote: quantity ? { __typename: 'OrderQuote', quoteId: 'quote-one', total: 90 * quantity } : null,
+      quote: quantity ? { __typename: 'OrderQuote', quoteId: 'quote-one', mode: 'PICKUP', subtotal: 90 * quantity, deliveryFee: 0, total: 90 * quantity } : null,
     }
   }
   server.use(...catalogHandlers, sessionHandler('customer'),
@@ -34,7 +34,7 @@ it('restores the server cart, isolates shoppers, and recovers from a failed writ
   await user.click(await screen.findByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
   await user.click(await screen.findByRole('button', { name: 'Aumentar cantidad de Manzanas Rojas' }))
   expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toBeVisible()
-  expect(within(screen.getByRole('region', { name: 'Carrito' })).getByText(/180\.00/)).toBeVisible()
+  expect(within(screen.getByRole('region', { name: 'Carrito' })).getByText(/Total vigente.*180\.00/)).toBeVisible()
   view.unmount()
   view = renderApp('/')
   expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toBeVisible()
@@ -59,17 +59,23 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
   let quantity = 4
   let total = 90
   let clears = 0
+  let checkoutKey = ''
   function cart() {
     return {
       __typename: 'Cart', itemCount: quantity, store: quantity ? products[0].store : null, quoteError: null,
       items: quantity ? [{ __typename: 'CartLine', quantity, available: quantity <= 2, product: products[0], package: null }] : [],
       unavailable: quantity > 2 ? [{ __typename: 'UnavailableCartLine', productId: 'p1', packageId: null,
         quantity, name: products[0].name, availableQuantity: 2, reason: 'INSUFFICIENT_STOCK' }] : [],
-      quote: quantity > 0 && quantity <= 2 ? { __typename: 'OrderQuote', quoteId: 'valid', total } : null,
+      quote: quantity > 0 && quantity <= 2 ? { __typename: 'OrderQuote', quoteId: 'valid', mode: 'PICKUP', subtotal: total, deliveryFee: 0, total } : null,
     }
   }
   server.use(...catalogHandlers, sessionHandler('customer'),
     gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: cart() } })),
+    gateway.query('ReviewShopperCart', () => HttpResponse.json({ data: { cart: cart() } })),
+    gateway.mutation('SubmitShopperCheckout', ({ variables }) => {
+      checkoutKey = variables.input.idempotencyKey
+      return HttpResponse.json({ data: { checkoutCart: { id: 'order-1', number: 'PK-1001', mode: 'PICKUP', status: 'PENDING', total, deliveryFee: 0 } } })
+    }),
     gateway.mutation('ChangeCartQuantity', ({ variables }) => {
       quantity = variables.quantity
       return HttpResponse.json({ data: { setCartItemQuantity: cart() } })
@@ -92,6 +98,9 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
   await user.click(review)
   expect(await screen.findByText(/Cotización actualizada/)).toBeVisible()
   expect(screen.getByText(/Total.*88\.00/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+  expect(await screen.findByText(/Pedido PK-1001 confirmado por.*88\.00/)).toBeVisible()
+  expect(checkoutKey).toBeTruthy()
   const addMilk = () => screen.findByRole('button', { name: 'Agregar Leche Entera al carrito' })
   await user.click(await addMilk())
   await user.click(await screen.findByRole('button', { name: 'Volver a mi sucursal' }))

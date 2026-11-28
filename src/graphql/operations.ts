@@ -328,3 +328,13 @@ export const DeleteShopperList = graphql(`
     deleteShoppingList(id: $id)
   }
 `)
+
+export const ShopperAddressesQuery = graphql(`
+  query ShopperAddresses {
+    me {
+      id
+      addresses { id label street city state zipCode isDefault }
+      defaultAddress { id label street city state zipCode isDefault }
+    }
+  }
+`)

@@ -2,18 +2,28 @@ import { graphql } from '../gql'
 
 export const CartDetails = graphql(`
   fragment ShopperCartDetails on Cart {
-    store { id name }
+    store { id name deliveryFee freeDeliveryThreshold }
     itemCount
     items { available quantity product { id name } package { id name } }
     unavailable { productId packageId name quantity reason availableQuantity }
     quoteError
-    quote { total quoteId }
+    quote { total subtotal deliveryFee mode quoteId }
   }
 `)
 
 export const ReadCart = graphql(`
-  query ShopperCart {
-    cart { ...ShopperCartDetails }
+  query ShopperCart($mode: OrderMode) {
+    cart(mode: $mode) { ...ShopperCartDetails }
+  }
+`)
+
+export const ReviewCart = graphql(`
+  query ReviewShopperCart($mode: OrderMode) {
+    cart(mode: $mode) {
+      quoteError
+      unavailable { productId packageId name quantity reason availableQuantity }
+      quote { quoteId }
+    }
   }
 `)
 
@@ -38,5 +48,13 @@ export const RemoveLine = graphql(`
 export const ClearCart = graphql(`
   mutation StartNewStoreCart {
     clearCart
+  }
+`)
+
+export const CheckoutCart = graphql(`
+  mutation SubmitShopperCheckout($input: CheckoutCartInput!) {
+    checkoutCart(input: $input) {
+      id number mode status total deliveryFee
+    }
   }
 `)
