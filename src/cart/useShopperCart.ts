@@ -3,10 +3,13 @@ import { useRef, useState } from 'react'
 import { hasErrorCode } from '../graphql/errors'
 import { useFragment } from '../gql'
 import type { ShopperCartQuery } from '../gql/graphql'
-import { AddProduct, CartDetails, ChangeQuantity, ClearCart, ReadCart, RemoveLine } from './operations'
+import { AddProduct, CartDetails, ChangeQuantity, ClearCart, ReadCart, RemoveLine, CheckoutCart, ReviewCart } from './operations'
 
 export type CartItemId = { productId?: string | null; packageId?: string | null }
 type Snapshot = ShopperCartQuery['cart']
+function cartIsReady(data: { quoteError: string | null; unavailable: unknown[]; quote: { quoteId: string | null } | null }): boolean {
+  return !!data?.quote?.quoteId && !data.unavailable.length && !data.quoteError
+}
 
 export function useShopperCart(signedIn: boolean) {
   const client = useApolloClient()
@@ -19,6 +22,10 @@ export function useShopperCart(signedIn: boolean) {
   const [failure, setFailure] = useState<Error>()
   const [pending, setPending] = useState(false)
   const [reviewed, setReviewed] = useState(false)
+  const [mode, setMode] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
+  const [checkoutError, setCheckoutError] = useState<Error>()
+  const [completedOrder, setCompletedOrder] = useState<{ id: string; number: string; total: number }>()
+  const idempotencyKey = useRef(crypto.randomUUID())
   const lock = useRef(false)
   const cart = useFragment(CartDetails, snapshot ?? query.data?.cart)
 
@@ -27,6 +34,7 @@ export function useShopperCart(signedIn: boolean) {
     lock.current = true
     setPending(true)
     setReviewed(false)
+    setCompletedOrder(undefined)
     setFailure(undefined)
     try {
       const result = await operation()
@@ -43,15 +51,43 @@ export function useShopperCart(signedIn: boolean) {
 
   async function readCurrent() {
     return (await client.query({
-      query: ReadCart, fetchPolicy: 'no-cache', context: { queryDeduplication: false },
+      query: ReadCart, variables: { mode }, fetchPolicy: 'no-cache', context: { queryDeduplication: false },
     })).data?.cart
   }
 
   return {
-    cart, reviewed, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
+    cart, reviewed, mode, checkoutError, completedOrder, setMode(value: 'PICKUP' | 'DELIVERY') { setMode(value); setReviewed(false); setCheckoutError(undefined); setCompletedOrder(undefined) }, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
     retry: () => update(readCurrent),
     async review() {
-      if (await update(readCurrent)) setReviewed(true)
+      let ready = false
+      const result = await update(async () => {
+        const current = await client.query({ query: ReviewCart, variables: { mode }, fetchPolicy: 'no-cache', context: { queryDeduplication: false } })
+        ready = !!current.data?.cart && cartIsReady(current.data.cart)
+        return readCurrent()
+      })
+      if (result) setReviewed(ready)
+    },
+    async checkout(addressId?: string) {
+      if (!cart?.quote?.quoteId || !reviewed || lock.current) return
+      lock.current = true
+      setPending(true)
+      setCheckoutError(undefined)
+      try {
+        const { data } = await client.mutate({
+          mutation: CheckoutCart,
+          variables: { input: { mode, storeId: cart.store?.id, addressId: mode === 'DELIVERY' ? addressId : undefined, quoteId: cart.quote.quoteId, idempotencyKey: idempotencyKey.current } },
+          fetchPolicy: 'no-cache',
+        })
+        if (!data?.checkoutCart) throw new Error('Checkout returned no order')
+        setCompletedOrder({ id: data.checkoutCart.id, number: data.checkoutCart.number, total: data.checkoutCart.total })
+        idempotencyKey.current = crypto.randomUUID()
+        setSnapshot(await readCurrent())
+      } catch (error) {
+        setCheckoutError(error instanceof Error ? error : new Error('Checkout failed'))
+      } finally {
+        lock.current = false
+        setPending(false)
+      }
     },
     startNew: () => update(async () => {
       const cleared = await client.mutate({ mutation: ClearCart })

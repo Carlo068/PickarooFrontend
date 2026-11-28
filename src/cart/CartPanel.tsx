@@ -1,11 +1,18 @@
+import { useState } from 'react'
+import { useQuery } from '@apollo/client/react'
 import { useTranslation } from 'react-i18next'
 import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
+import { ShopperAddressesQuery } from '../graphql/operations'
 import type { useShopperCart } from './useShopperCart'
 
 export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> }) {
   const { t, i18n } = useTranslation()
   const { cart, busy, error } = state
+  const [selectedAddressId, setSelectedAddressId] = useState('')
+  const addressesQuery = useQuery(ShopperAddressesQuery, { skip: state.mode !== 'DELIVERY' })
+  const addresses = addressesQuery.data?.me?.addresses ?? []
+  const addressId = selectedAddressId || addressesQuery.data?.me?.defaultAddress?.id || ''
   const lines = cart?.items.filter(line => line.available).map(line => ({
     productId: line.product?.id, packageId: line.package?.id,
     name: line.product?.name ?? line.package?.name, quantity: line.quantity,
@@ -30,11 +37,33 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
           <button type="button" disabled={busy} aria-label={t('cart.removeNamed', { name: line.name })} onClick={() => state.remove(id)}>{t('cart.remove')}</button>
         </li>
       })}</ul>
-      {cart?.store && <p>{cart.store.name}</p>}
+      {cart?.store && <p>{cart.store.name} · {state.mode === 'DELIVERY' ? t('cart.deliveryRequirements', { fee: formatMoney(cart.store.deliveryFee, i18n.language), threshold: cart.store.freeDeliveryThreshold == null ? t('cart.noFreeDelivery') : formatMoney(cart.store.freeDeliveryThreshold, i18n.language) }) : t('cart.pickupRequirements')}</p>}
       {cart?.quoteError && <p role="alert">{t('cart.quoteFailed')}</p>}
-      {cart?.quote && <p className="font-bold">Total {formatMoney(cart.quote.total, i18n.language)}</p>}
+      {!!cart?.itemCount && <fieldset className="my-4 flex gap-4"><legend>{t('cart.fulfillment')}</legend>
+        <label><input type="radio" name="order-mode" checked={state.mode === 'PICKUP'} onChange={() => state.setMode('PICKUP')} /> {t('cart.pickup')}</label>
+        <label><input type="radio" name="order-mode" checked={state.mode === 'DELIVERY'} onChange={() => state.setMode('DELIVERY')} /> {t('cart.delivery')}</label>
+      </fieldset>}
+      {state.mode === 'DELIVERY' && !!cart?.itemCount && <div className="my-3">
+        {addressesQuery.loading && <p role="status">{t('auth.loading')}</p>}
+        {addressesQuery.error && <p role="alert">{errorMessage(addressesQuery.error)}</p>}
+        {!addressesQuery.loading && !addresses.length && <p>{t('cart.noAddresses')}</p>}
+        {!!addresses.length && <label className="grid max-w-lg gap-1">{t('cart.address')}
+          <select value={addressId} onChange={event => setSelectedAddressId(event.target.value)}>
+            {addresses.map(address => <option key={address.id} value={address.id}>{address.label}: {address.street}, {address.city}</option>)}
+          </select>
+        </label>}
+      </div>}
+      {cart?.quote && cart.quote.mode !== state.mode && <p role="status">{t('cart.requoteForMode')}</p>}
+      {cart?.quote && cart.quote.mode === state.mode && <div className="my-3">
+        <p>{t('cart.subtotal')}: {formatMoney(cart.quote.subtotal, i18n.language)}</p>
+        {state.mode === 'DELIVERY' && <p>{t('cart.deliveryFeeLabel')}: {formatMoney(cart.quote.deliveryFee, i18n.language)}</p>}
+        <p className="font-bold">{t('cart.total')}: {formatMoney(cart.quote.total, i18n.language)}</p>
+      </div>}
       {!!cart?.itemCount && <button type="button" className="btn-brand" disabled={busy} onClick={state.review}>{t('cart.review')}</button>}
       {state.reviewed && <p role="status">{t(ready ? 'cart.reviewed' : 'cart.needsReview')}</p>}
+      {!!cart?.itemCount && state.reviewed && <button type="button" className="btn-brand mt-3" disabled={busy || !ready || (state.mode === 'DELIVERY' && (!addressId || addressesQuery.loading || !!addressesQuery.error))} onClick={() => state.checkout(addressId)}>{t('cart.checkout')}</button>}
+      {state.checkoutError && <p role="alert">{t('cart.checkoutFailed')} {errorMessage(state.checkoutError)}</p>}
+      {state.completedOrder && <p role="status">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>}
     </section>
   )
 }

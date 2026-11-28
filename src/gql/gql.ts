@@ -14,12 +14,14 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  fragment ShopperCartDetails on Cart {\n    store { id name }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total quoteId }\n  }\n": typeof types.ShopperCartDetailsFragmentDoc,
-    "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n": typeof types.ShopperCartDocument,
+    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": typeof types.ShopperCartDetailsFragmentDoc,
+    "\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n": typeof types.ShopperCartDocument,
+    "\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n": typeof types.ReviewShopperCartDocument,
     "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": typeof types.AddCartProductDocument,
     "\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n": typeof types.ChangeCartQuantityDocument,
     "\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n": typeof types.RemoveCartLineDocument,
     "\n  mutation StartNewStoreCart {\n    clearCart\n  }\n": typeof types.StartNewStoreCartDocument,
+    "\n  mutation SubmitShopperCheckout($input: CheckoutCartInput!) {\n    checkoutCart(input: $input) {\n      id number mode status total deliveryFee\n    }\n  }\n": typeof types.SubmitShopperCheckoutDocument,
     "\n  query StorefrontCategories {\n    categories {\n      id\n      name\n      icon\n      sortOrder\n    }\n  }\n": typeof types.StorefrontCategoriesDocument,
     "\n  query StorefrontProducts($storeId: ID, $categoryId: ID, $search: String, $offset: Int!, $limit: Int!) {\n    products(storeId: $storeId, categoryId: $categoryId, search: $search, offset: $offset, limit: $limit) {\n      store { id name }\n      id\n      name\n      price\n      effectivePrice\n      activeDiscountPercent\n      stock\n      imageUrl\n      category {\n        id\n        name\n      }\n    }\n  }\n": typeof types.StorefrontProductsDocument,
     "\n  mutation Login($input: LoginInput!) {\n    login(input: $input) {\n      token\n      expiresIn\n      user {\n        id\n        name\n        email\n        role\n      }\n      access {\n        userId\n        role\n        permissions\n        stores {\n          id\n          name\n        }\n        degraded\n      }\n      menu {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n          children {\n            id\n            title\n            order\n            path\n          }\n        }\n      }\n    }\n  }\n": typeof types.LoginDocument,
@@ -38,14 +40,17 @@ type Documents = {
     "\n  mutation AddShopperListProduct($listId: ID!, $productId: ID!, $quantity: Int!) {\n    addItemToShoppingList(listId: $listId, productId: $productId, quantity: $quantity) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": typeof types.AddShopperListProductDocument,
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": typeof types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": typeof types.DeleteShopperListDocument,
+    "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.ShopperAddressesDocument,
 };
 const documents: Documents = {
-    "\n  fragment ShopperCartDetails on Cart {\n    store { id name }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
-    "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n": types.ShopperCartDocument,
+    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
+    "\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n": types.ShopperCartDocument,
+    "\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n": types.ReviewShopperCartDocument,
     "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": types.AddCartProductDocument,
     "\n  mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {\n    setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }\n  }\n": types.ChangeCartQuantityDocument,
     "\n  mutation RemoveCartLine($productId: ID, $packageId: ID) {\n    removeFromCart(productId: $productId, packageId: $packageId) { ...ShopperCartDetails }\n  }\n": types.RemoveCartLineDocument,
     "\n  mutation StartNewStoreCart {\n    clearCart\n  }\n": types.StartNewStoreCartDocument,
+    "\n  mutation SubmitShopperCheckout($input: CheckoutCartInput!) {\n    checkoutCart(input: $input) {\n      id number mode status total deliveryFee\n    }\n  }\n": types.SubmitShopperCheckoutDocument,
     "\n  query StorefrontCategories {\n    categories {\n      id\n      name\n      icon\n      sortOrder\n    }\n  }\n": types.StorefrontCategoriesDocument,
     "\n  query StorefrontProducts($storeId: ID, $categoryId: ID, $search: String, $offset: Int!, $limit: Int!) {\n    products(storeId: $storeId, categoryId: $categoryId, search: $search, offset: $offset, limit: $limit) {\n      store { id name }\n      id\n      name\n      price\n      effectivePrice\n      activeDiscountPercent\n      stock\n      imageUrl\n      category {\n        id\n        name\n      }\n    }\n  }\n": types.StorefrontProductsDocument,
     "\n  mutation Login($input: LoginInput!) {\n    login(input: $input) {\n      token\n      expiresIn\n      user {\n        id\n        name\n        email\n        role\n      }\n      access {\n        userId\n        role\n        permissions\n        stores {\n          id\n          name\n        }\n        degraded\n      }\n      menu {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n          children {\n            id\n            title\n            order\n            path\n          }\n        }\n      }\n    }\n  }\n": types.LoginDocument,
@@ -64,6 +69,7 @@ const documents: Documents = {
     "\n  mutation AddShopperListProduct($listId: ID!, $productId: ID!, $quantity: Int!) {\n    addItemToShoppingList(listId: $listId, productId: $productId, quantity: $quantity) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": types.AddShopperListProductDocument,
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": types.DeleteShopperListDocument,
+    "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": types.ShopperAddressesDocument,
 };
 
 /**
@@ -83,11 +89,15 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment ShopperCartDetails on Cart {\n    store { id name }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total quoteId }\n  }\n"): (typeof documents)["\n  fragment ShopperCartDetails on Cart {\n    store { id name }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total quoteId }\n  }\n"];
+export function graphql(source: "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"): (typeof documents)["\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  query ShopperCart {\n    cart { ...ShopperCartDetails }\n  }\n"];
+export function graphql(source: "\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n"): (typeof documents)["\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n"): (typeof documents)["\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -104,6 +114,10 @@ export function graphql(source: "\n  mutation RemoveCartLine($productId: ID, $pa
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation StartNewStoreCart {\n    clearCart\n  }\n"): (typeof documents)["\n  mutation StartNewStoreCart {\n    clearCart\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SubmitShopperCheckout($input: CheckoutCartInput!) {\n    checkoutCart(input: $input) {\n      id number mode status total deliveryFee\n    }\n  }\n"): (typeof documents)["\n  mutation SubmitShopperCheckout($input: CheckoutCartInput!) {\n    checkoutCart(input: $input) {\n      id number mode status total deliveryFee\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -176,6 +190,10 @@ export function graphql(source: "\n  mutation RemoveShopperListProduct($listId: 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
