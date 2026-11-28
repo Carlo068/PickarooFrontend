@@ -211,6 +211,39 @@ export const OrderQuery = graphql(`
   }
 `)
 
+/** Customer scoped order history and detail; the API enforces ownership for both queries. */
+export const ShopperOrdersQuery = graphql(`
+  query ShopperOrders($userId: ID!, $limit: Int, $offset: Int) {
+    orders(userId: $userId, limit: $limit, offset: $offset) {
+      id
+      number
+      status
+      mode
+      createdAt
+      total
+      store { id name }
+      items { quantity }
+    }
+  }
+`)
+
+export const ShopperOrderQuery = graphql(`
+  query ShopperOrder($id: ID!) {
+    order(id: $id) {
+      id
+      number
+      status
+      mode
+      createdAt
+      subtotal
+      deliveryFee
+      total
+      store { id name }
+      items { name quantity unit unitPrice lineTotal }
+    }
+  }
+`)
+
 // The mutations return just what changes; Apollo merges it into the cached order the detail shows.
 export const UpdateOrderStatusMutation = graphql(`
   mutation UpdateOrderStatus($id: ID!, $status: OrderStatus!) {
