@@ -8,7 +8,7 @@ import { AuthContext } from './AuthContext'
 import type { AuthAccess, AuthContextValue, AuthStatus, AuthUser } from './AuthContext'
 import type { MenuNode } from './menu'
 import { onSessionExpired } from './sessionEvents'
-import { clearToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
+import { clearToken, getRefreshToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
 
 interface AuthState {
   status: AuthStatus
@@ -25,7 +25,7 @@ const LOADING: AuthState = { ...SIGNED_OUT, status: 'loading' }
 /** Only the token is persisted. A missing or already expired token means signed out, with no request. */
 function initialState(): AuthState {
   if (!getToken()) return SIGNED_OUT
-  if (isTokenExpired()) {
+  if (isTokenExpired() && !getRefreshToken()) {
     clearToken()
     return SIGNED_OUT
   }
@@ -98,17 +98,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
+    async (identifier: string, password: string) => {
       // no-cache: the Apollo cache would otherwise keep the password inside the mutation field key.
       const { data } = await client.mutate({
         mutation: LoginMutation,
-        variables: { input: { email, password } },
+        variables: { input: { identifier, password } },
         fetchPolicy: 'no-cache',
       })
       if (!data) throw new Error('Empty login response')
-      const { token, expiresIn, user, access, menu } = data.login
+      const { token, expiresIn, refreshToken, user, access, menu } = data.login
       generation.current++
-      saveSessionToken(token, expiresIn)
+      saveSessionToken(token, expiresIn, refreshToken)
       setState({ status: 'signedIn', user, access, menu, unreachable: false, explicitSignOut: false })
     },
     [client],

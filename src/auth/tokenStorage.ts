@@ -1,7 +1,9 @@
 // The only place that touches the auth token and its expiry. Login, restore and logout build on it,
-// and PIC-79 (refresh token) will extend it here without touching any screen.
+// Refresh credentials are kept only for the current browser tab, never localStorage.
 const TOKEN_KEY = 'pickaroo.token'
 const EXPIRY_KEY = 'pickaroo.tokenExpiresAt'
+const REFRESH_KEY = 'pickaroo.refreshToken'
+let memoryRefreshToken: string | null = null
 
 export function getToken(): string | null {
   try {
@@ -20,6 +22,10 @@ export function setTokenExpiry(expiresAtMs: number): void {
   window.localStorage.setItem(EXPIRY_KEY, String(expiresAtMs))
 }
 
+export function getRefreshToken(): string | null {
+  try { return window.sessionStorage.getItem(REFRESH_KEY) ?? memoryRefreshToken } catch { return memoryRefreshToken }
+}
+
 /** True only when an expiry is stored and already in the past. A token without expiry is left to the server. */
 export function isTokenExpired(now: number = Date.now()): boolean {
   try {
@@ -33,9 +39,11 @@ export function isTokenExpired(now: number = Date.now()): boolean {
 }
 
 /** Saves a fresh session token with its lifetime in seconds (the API's `expiresIn`). */
-export function saveSessionToken(token: string, expiresInSeconds: number, now: number = Date.now()): void {
+export function saveSessionToken(token: string, expiresInSeconds: number, refreshToken: string, now: number = Date.now()): void {
   setToken(token)
   setTokenExpiry(now + expiresInSeconds * 1000)
+  memoryRefreshToken = refreshToken
+  try { window.sessionStorage.setItem(REFRESH_KEY, refreshToken) } catch { /* Keep the credential in memory for this tab. */ }
 }
 
 export function clearToken(): void {
@@ -45,4 +53,6 @@ export function clearToken(): void {
   } catch {
     // Storage unavailable: nothing to clear.
   }
+  try { window.sessionStorage.removeItem(REFRESH_KEY) } catch { /* Storage unavailable. */ }
+  memoryRefreshToken = null
 }

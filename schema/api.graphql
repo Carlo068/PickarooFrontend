@@ -110,6 +110,14 @@ type AuthPayload {
 
   """Segundos de vida del token (y de su sesión en Redis)."""
   expiresIn: Int!
+
+  """
+  Token opaco de un solo uso para pedir otra sesión con la mutación `refreshToken`, sin la contraseña. Guardarlo cifrado; cada canje devuelve uno nuevo.
+  """
+  refreshToken: String!
+
+  """Segundos de vida del refresh token (cada canje los renueva)."""
+  refreshExpiresIn: Int!
   user: User!
 
   """
@@ -243,6 +251,7 @@ input CreateOrderInput {
 input CreateUserInput {
   name: String!
   email: String!
+  username: String
 
   """Mínimo 8 caracteres."""
   password: String!
@@ -254,6 +263,13 @@ input CreateUserInput {
   role: UserRole = CUSTOMER
 }
 
+type CustomerRegistrationResult {
+  """
+  Siempre true para no revelar si el correo o usuario ya estaban registrados.
+  """
+  accepted: Boolean!
+}
+
 scalar DateTime
 
 input DiscountInput {
@@ -261,6 +277,22 @@ input DiscountInput {
   label: String
   startsAt: DateTime
   endsAt: DateTime
+}
+
+"""
+Última posición conocida del repartidor de una orden en camino: solo coordenadas y tiempos, nunca quién es ni su recorrido.
+"""
+type DriverLocation {
+  lat: Float!
+  lng: Float!
+
+  """Cuándo la recibió el servidor."""
+  updatedAt: DateTime!
+
+  """
+  Segundos que han pasado desde updatedAt (0 o más): la app puede marcar la posición como vieja.
+  """
+  ageSeconds: Int!
 }
 
 """Qué referencia una partida de orden, lista o reporte."""
@@ -291,7 +323,11 @@ input LocationInput {
 }
 
 input LoginInput {
-  email: String!
+  """
+  Usuario o correo electrónico. `email` se conserva por compatibilidad con clientes existentes.
+  """
+  identifier: String
+  email: String
   password: String!
 }
 
@@ -307,20 +343,38 @@ type MenuItem {
 }
 
 type Mutation {
+  """Carga una imagen de catálogo (máximo 5 MB); requiere catalog:manage."""
+  uploadCatalogImage(storeId: ID!, dataUrl: String!): UploadedImage!
   login(input: LoginInput!): AuthPayload!
+  registerCustomer(input: CreateUserInput!): CustomerRegistrationResult!
+  resendCustomerVerification(email: String!): Boolean!
+  verifyCustomerEmail(token: String!): Boolean!
+  updateCustomerProfile(name: String!, username: String!): User!
+  requestCustomerEmailChange(email: String!): Boolean!
+  changeCustomerPassword(currentPassword: String!, newPassword: String!): Boolean!
 
   """
-  Revoca la sesión del token actual: deja de servir aunque no haya expirado.
+  Canjea un refresh token por una sesión nueva (permisos releídos de Neo4j) y otro refresh token. Público: no lleva Authorization. Un reintento con el mismo token dentro de la ventana de gracia devuelve el mismo resultado. Errores: INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSED (borrar el token e ir al login), SERVICE_UNAVAILABLE (conservar el token y reintentar).
   """
-  logout: Boolean!
+  refreshToken(token: String!): AuthPayload!
 
   """
-  Cambia el rol en Neo4j (y su espejo en Mongo) y revoca las sesiones del usuario (users:manage).
+  Revoca la sesión del token actual: deja de servir aunque no haya expirado. Con `refreshToken` (del mismo usuario) revoca también ese dispositivo: su refresh token y todas sus sesiones.
+  """
+  logout(refreshToken: String): Boolean!
+
+  """
+  Cierra la sesión en todos los dispositivos: revoca todas las sesiones y todos los refresh tokens del usuario.
+  """
+  logoutAllDevices: Boolean!
+
+  """
+  Cambia el rol en Neo4j (y su espejo en Mongo) y revoca las sesiones y los refresh tokens del usuario (users:manage).
   """
   assignRole(userId: ID!, role: UserRole!): Access!
 
   """
-  Asigna una sucursal al personal (WORKS_AT) y revoca sus sesiones (users:manage).
+  Asigna una sucursal al personal (WORKS_AT) y revoca sus sesiones y refresh tokens (users:manage).
   """
   assignUserToStore(userId: ID!, storeId: ID!): Access!
   removeUserFromStore(userId: ID!, storeId: ID!): Access!
@@ -352,8 +406,27 @@ type Mutation {
   removeFromCart(productId: ID, packageId: ID): Cart!
   clearCart: Boolean!
   checkoutCart(input: CheckoutCartInput!): Order!
+
+  """
+  Pasos de reparto de una orden DELIVERY (READY → IN_DELIVERY → DELIVERED, sin saltarse IN_DELIVERY): su repartidor asignado o ADMIN; sin repartidor nadie la saca a reparto (FORBIDDEN NOT_ASSIGNED_DRIVER / NO_DRIVER_ASSIGNED).
+  """
   updateOrderStatus(id: ID!, status: OrderStatus!): Order!
   cancelOrder(id: ID!): Order!
+
+  """
+  El repartidor toma una orden DELIVERY en READY sin repartidor de su sucursal (orders:deliver), que no sea suya (OWN_ORDER). Atómico: si otro la tomó, ORDER_NOT_AVAILABLE; si ya lleva otra, ALREADY_DELIVERING.
+  """
+  acceptDelivery(orderId: ID!): Order!
+
+  """
+  Devuelve a la lista de disponibles una orden aceptada que sigue en READY: su repartidor, el personal de mostrador de la sucursal (orders:prepare) o ADMIN.
+  """
+  releaseDelivery(orderId: ID!): Order!
+
+  """
+  El repartidor asignado reporta su posición mientras lleva la orden (orders:deliver; DELIVERY en IN_DELIVERY). Devuelve true también cuando el punto se ignora por llegar a menos de 1 s del anterior de esa orden. La hora del punto es la de recepción en el servidor: tras una reconexión no se encolan ni se reenvían puntos viejos, se manda la posición actual. Errores: FORBIDDEN (NOT_ASSIGNED_DRIVER, NO_DRIVER_ASSIGNED, STORE_NOT_ASSIGNED, PERMISSION_REQUIRED), NOT_FOUND, INVALID_ORDER_STATE (status, mode), INVALID_LOCATION (field) y SERVICE_UNAVAILABLE (service LOCATION), este último solo si Redis falla a mitad de la operación. Con Redis caído por completo la sesión no se puede verificar y llega UNAUTHENTICATED (que tampoco se registra en la bitácora para esta operación): no cerrar la sesión, renovarla con el refresh token y reintentar con espera creciente. La app deja de reportar solo ante FORBIDDEN, NOT_FOUND o INVALID_ORDER_STATE.
+  """
+  reportDriverLocation(orderId: ID!, lat: Float!, lng: Float!): Boolean!
   createShoppingList(input: ShoppingListInput!): ShoppingList!
 
   """Agrega (o suma cantidad a) un producto O un paquete."""
@@ -370,6 +443,24 @@ type Order {
   store: Store!
   deliveryAddress: Location
   status: OrderStatus!
+
+  """
+  Repartidor que aceptó la orden (acceptDelivery). Null si nadie la ha aceptado o se liberó; se conserva al entregarla o cancelarla.
+  """
+  driver: OrderDriver
+
+  """Cuándo la aceptó su repartidor actual."""
+  assignedAt: DateTime
+
+  """
+  Última posición del repartidor (mismas reglas que la consulta driverLocation): null si la orden no está IN_DELIVERY o no hay punto vigente. Si Redis falla a mitad de la consulta, SERVICE_UNAVAILABLE (service LOCATION).
+  """
+  driverLocation: DriverLocation
+
+  """
+  Cambios de estado, del más antiguo al más reciente. Lo lee quien puede ver la orden.
+  """
+  statusHistory: [OrderStatusChange!]!
   items: [OrderItem!]!
 
   """Derivado de las partidas."""
@@ -382,6 +473,22 @@ type Order {
   notes: String
   createdAt: DateTime!
   updatedAt: DateTime!
+}
+
+"""
+Quién hizo un cambio de estado: solo id y nombre (ni correo ni direcciones).
+"""
+type OrderActor {
+  id: ID!
+  name: String!
+}
+
+"""
+Repartidor de una orden: solo id y nombre (el cliente no ve su correo ni su rol).
+"""
+type OrderDriver {
+  id: ID!
+  name: String!
 }
 
 """
@@ -436,6 +543,26 @@ enum OrderStatus {
   IN_DELIVERY
   DELIVERED
   CANCELLED
+}
+
+"""Un cambio de estado de la orden."""
+type OrderStatusChange {
+  """Estado al que pasó la orden."""
+  status: OrderStatus!
+  at: DateTime!
+
+  """Rol de quien lo hizo. Null en entradas inferidas."""
+  byRole: UserRole
+
+  """
+  Quien lo hizo (id y nombre). Solo lo ven quienes no son el cliente de la orden (personal de la sucursal, su repartidor, ADMIN); para el cliente es null.
+  """
+  by: OrderActor
+
+  """
+  true: la entrada se reconstruyó de las fechas de la orden (anterior al historial); no tiene autor.
+  """
+  inferred: Boolean!
 }
 
 """
@@ -599,6 +726,11 @@ type Query {
   """Menú de navegación del usuario autenticado."""
   myMenu: [MenuItem!]!
 
+  """
+  Requiere sesión. True si el rol del usuario autenticado (o uno que hereda) tiene acceso a la ruta web `path` ([:CAN_ACCESS] en Neo4j; coincidencia exacta, p. ej. /sucursal/pedidos). Una ruta sin registrar da false. Se consulta el grafo en cada llamada: sin Neo4j, SERVICE_UNAVAILABLE (service RBAC).
+  """
+  canAccessRoute(path: String!): Boolean!
+
   """Catálogo de roles con su herencia y permisos (users:manage)."""
   roles: [RoleInfo!]!
 
@@ -622,11 +754,29 @@ type Query {
   user(id: ID!): User
 
   """
-  Cliente: las suyas. Personal: las de sus sucursales (repartidor: solo DELIVERY). ADMIN: todas.
+  Cliente: las suyas. Personal: las de sus sucursales (repartidor: las disponibles para aceptar más las asignadas a él). ADMIN: todas.
   """
   orders(userId: ID, storeId: ID, status: OrderStatus, limit: Int = 20, offset: Int = 0): [Order!]!
   order(id: ID!): Order
   orderByNumber(number: String!): Order
+
+  """
+  Órdenes DELIVERY en READY sin repartidor de las sucursales del alcance (orders:deliver; ADMIN: todas), la más antigua primero.
+  """
+  availableDeliveries(storeId: ID, limit: Int = 20, offset: Int = 0): [Order!]!
+
+  """
+  Entregas del repartidor autenticado (orders:deliver). active: true, la activa (READY o IN_DELIVERY asignada a él); false, las entregadas y canceladas, la más reciente primero.
+  """
+  myDeliveries(active: Boolean = false, limit: Int = 20, offset: Int = 0): [Order!]!
+
+  """La entrega activa del repartidor autenticado, o null (orders:deliver)."""
+  currentDelivery: Order
+
+  """
+  Última posición del repartidor de una orden en camino, para quien puede ver la orden (su cliente, el personal de la sucursal, su repartidor asignado, ADMIN; si no, FORBIDDEN ORDER_VIEW_DENIED). Null si la orden no existe, no es DELIVERY en IN_DELIVERY, o no hay punto vigente (aún no se reportó o venció su TTL). Solo coordenadas y tiempos. Si Redis falla a mitad de la consulta, SERVICE_UNAVAILABLE (service LOCATION); con Redis caído por completo la sesión no se puede verificar y llega UNAUTHENTICATED.
+  """
+  driverLocation(orderId: ID!): DriverLocation
   shoppingLists(userId: ID!): [ShoppingList!]!
   shoppingList(id: ID!): ShoppingList
 
@@ -786,12 +936,19 @@ enum Unit {
   LITRO
 }
 
+"""Imagen de catálogo cargada en Cloudinary."""
+type UploadedImage {
+  url: String!
+  publicId: String!
+}
+
 """
 Usuario del subgrafo pickaroo: el gateway resuelve sus campos (nombre, correo…).
 """
 type User {
   id: ID!
   name: String!
+  username: String
   email: String!
   avatarUrl: String
   role: UserRole!

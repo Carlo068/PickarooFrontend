@@ -55,7 +55,7 @@ export function errorKey(error: unknown): string {
  * spreading all of `extensions` would let the server set its own options (`lng`, `count`, `defaultValue`,
  * `interpolation`...).
  */
-export const ERROR_TEXT_FIELDS = ['name', 'requested', 'available', 'minLength', 'min', 'max'] as const
+export const ERROR_TEXT_FIELDS = ['name', 'requested', 'available', 'minLength', 'maxLength', 'retryAfterSeconds', 'min', 'max'] as const
 
 function textValues(extensions: ErrorExtensions | undefined): Record<string, string | number> {
   const values: Record<string, string | number> = {}
