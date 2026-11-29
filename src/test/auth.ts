@@ -6,7 +6,7 @@ const centro = { __typename: 'Store', id: 's1', name: 'Centro' }
 const norte = { __typename: 'Store', id: 's2', name: 'Norte' }
 
 function user(id: string, name: string, role: string) {
-  return { __typename: 'User', id, name, email: `${id}@pickaroo.test`, role }
+  return { __typename: 'User', id, name, username: id, email: `${id}@pickaroo.test`, role }
 }
 function access(userId: string, role: string, permissions: string[], stores: unknown[] = [centro]) {
   return { __typename: 'Access', userId, role, permissions, stores, degraded: false }
@@ -70,7 +70,7 @@ function identity(kind: Kind) {
 }
 
 export function loginPayload(kind: Kind = 'staff') {
-  return { __typename: 'AuthPayload', token: `token-${kind}`, expiresIn: 3600, ...identity(kind), menu: menus[kind] }
+  return { __typename: 'AuthPayload', token: `token-${kind}`, expiresIn: 3600, refreshToken: `refresh-${kind}`, ...identity(kind), menu: menus[kind] }
 }
 
 /** A GraphQL error response in the shape the gateway sends: the `message` is Spanish and must never be shown. */
@@ -94,5 +94,6 @@ export const logoutHandler = () => gateway.mutation('Logout', () => HttpResponse
 /** Stores a valid session token, as if the user had signed in before reloading. */
 export function storeSession(expiresInMs = 3_600_000) {
   setToken('stored-token')
+  window.sessionStorage.setItem('pickaroo.refreshToken', 'stored-refresh-token')
   window.localStorage.setItem('pickaroo.tokenExpiresAt', String(Date.now() + expiresInMs))
 }

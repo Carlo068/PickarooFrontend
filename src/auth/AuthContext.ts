@@ -18,7 +18,7 @@ export interface AuthContextValue {
   /** True when the last sign-out was forced by an expired session; read once by the login page. */
   sessionExpired: boolean
   clearSessionExpired: () => void
-  signIn: (email: string, password: string) => Promise<void>
+  signIn: (identifier: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   /** Repeats the session restore after `unreachable`. */
   retry: () => void

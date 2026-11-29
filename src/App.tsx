@@ -10,6 +10,8 @@ import DashboardLayout from './pages/dashboard/DashboardLayout'
 import InventoryPage from './pages/dashboard/inventory/InventoryPage'
 import OrdersPage from './pages/dashboard/orders/OrdersPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import NotFoundPage from './pages/NotFoundPage'
 import StorefrontPage from './pages/StorefrontPage'
 import RequireShopperAuth from './auth/RequireShopperAuth'
@@ -28,6 +30,8 @@ function App() {
       <Routes>
         <Route path="/" element={<StorefrontPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
         <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>

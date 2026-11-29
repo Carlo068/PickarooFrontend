@@ -37,9 +37,11 @@ export const LoginMutation = graphql(`
     login(input: $input) {
       token
       expiresIn
+      refreshToken
       user {
         id
         name
+        username
         email
         role
       }
@@ -75,6 +77,48 @@ export const LoginMutation = graphql(`
   }
 `)
 
+export const RefreshSessionMutation = graphql(`
+  mutation RefreshSession($token: String!) {
+    refreshToken(token: $token) { token expiresIn refreshToken }
+  }
+`)
+
+export const RegisterCustomerMutation = graphql(`
+  mutation RegisterCustomer($input: CreateUserInput!) {
+    registerCustomer(input: $input) { accepted }
+  }
+`)
+
+export const VerifyCustomerEmailMutation = graphql(`
+  mutation VerifyCustomerEmail($token: String!) {
+    verifyCustomerEmail(token: $token)
+  }
+`)
+
+export const ResendCustomerVerificationMutation = graphql(`
+  mutation ResendCustomerVerification($email: String!) {
+    resendCustomerVerification(email: $email)
+  }
+`)
+
+export const UpdateCustomerProfileMutation = graphql(`
+  mutation UpdateCustomerProfile($name: String!, $username: String!) {
+    updateCustomerProfile(name: $name, username: $username) { id name username email role }
+  }
+`)
+
+export const RequestCustomerEmailChangeMutation = graphql(`
+  mutation RequestCustomerEmailChange($email: String!) {
+    requestCustomerEmailChange(email: $email)
+  }
+`)
+
+export const ChangeCustomerPasswordMutation = graphql(`
+  mutation ChangeCustomerPassword($currentPassword: String!, $newPassword: String!) {
+    changeCustomerPassword(currentPassword: $currentPassword, newPassword: $newPassword)
+  }
+`)
+
 export const LogoutMutation = graphql(`
   mutation Logout {
     logout
@@ -87,6 +131,7 @@ export const SessionQuery = graphql(`
     me {
       id
       name
+      username
       email
       role
     }
@@ -177,7 +222,7 @@ export const OrderQuery = graphql(`
       user {
         id
         name
-        email
+      email
       }
       store {
         id
