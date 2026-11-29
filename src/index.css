@@ -65,6 +65,7 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .rotating-banner { position: relative; min-height: 205px; display: flex; align-items: center; overflow: hidden; border-radius: 1rem; color: var(--pickaroo-onyx); transition: background-color .35s ease; }
 .rotating-banner.banner-orange { background: #fff0dc; }.rotating-banner.banner-green { background: #dff4e8; }.rotating-banner.banner-cream { background: #f2e8dc; }.rotating-banner.banner-coral { background: #ffe0d3; }.rotating-banner.banner-amber { background: #f5e0c2; }
 .banner-content { position: relative; z-index: 2; max-width: 62%; padding: 1.1rem 4rem; }.banner-content > span { color: var(--pickaroo-amber); font-size: .68rem; font-weight: 900; letter-spacing: .15em; }.banner-content h1 { margin: .4rem 0 .55rem; font-size: clamp(1.9rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.07em; }.banner-content p { max-width: 28rem; margin-bottom: .7rem; color: var(--pickaroo-muted); }.rotating-banner > img { position: absolute; right: 8%; bottom: -18%; z-index: 1; width: min(31%, 330px); max-height: 125%; object-fit: contain; filter: drop-shadow(0 16px 12px rgba(196,133,62,.2)); }.banner-arrow { position: absolute; top: 50%; z-index: 3; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: var(--pickaroo-onyx); font-size: 1.8rem; line-height: 1; transform: translateY(-50%); }.banner-arrow:hover { background: var(--pickaroo-orange); }.banner-prev { left: 1rem; }.banner-next { right: 1rem; }.banner-dots { position: absolute; bottom: .7rem; left: 4rem; z-index: 3; display: flex; gap: .35rem; }.banner-dots button { width: 22px; height: 4px; padding: 0; border: 0; border-radius: 2rem; background: rgba(0,0,0,.18); }.banner-dots button.active { width: 38px; background: var(--pickaroo-orange); }
+.banner-toggle { position: absolute; right: 4rem; bottom: .45rem; z-index: 3; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.84); color: var(--pickaroo-onyx); font-size: .85rem; font-weight: 900; }
 
 
 
@@ -115,7 +116,7 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 
 @media (max-width: 900px) { .portfolio-grid { grid-template-columns: 1fr; }.store-nav { gap: 1rem; overflow-x: auto; padding: 0 1rem; }.store-nav a:not(.categories-link) { white-space: nowrap; }.categories-link { min-width: 170px !important; } }
 @media (max-width: 640px) { .promo-social { right: .7rem; }.portfolio-card { min-height: 140px; }.section-tools input { width: 150px; }.delivery-card, .personal-section { align-items: stretch; flex-direction: column; }.delivery-switch, .delivery-switch button { width: 100%; }.delivery-switch button { min-width: 0; }.personal-actions { flex-wrap: wrap; }.personal-actions a { flex: 1; min-width: 100px; } }
-@media (max-width: 640px) { .rotating-banner { min-height: 175px; }.banner-content { max-width: 68%; padding: .85rem 2.4rem; align-self: center; }.banner-content > span { font-size: .56rem; }.banner-content h1 { margin: .3rem 0; font-size: clamp(1.5rem, 7vw, 2rem); }.banner-content p { max-width: 18rem; margin: 0 0 .35rem; font-size: .72rem; line-height: 1.2; }.rotating-banner > img { right: -2%; bottom: -11%; width: 42%; opacity: .9; }.banner-dots { left: 2.4rem; bottom: .45rem; }.banner-prev { left: .35rem; }.banner-next { right: .35rem; }.banner-arrow { width: 28px; height: 28px; font-size: 1.4rem; } }
+@media (max-width: 640px) { .rotating-banner { min-height: 175px; }.banner-content { max-width: 68%; padding: .85rem 2.4rem; align-self: center; }.banner-content > span { font-size: .56rem; }.banner-content h1 { margin: .3rem 0; font-size: clamp(1.5rem, 7vw, 2rem); }.banner-content p { max-width: 18rem; margin: 0 0 .35rem; font-size: .72rem; line-height: 1.2; }.rotating-banner > img { right: -2%; bottom: -11%; width: 42%; opacity: .9; }.banner-dots { left: 2.4rem; bottom: .45rem; }.banner-toggle { right: 2.4rem; bottom: .45rem; }.banner-prev { left: .35rem; }.banner-next { right: .35rem; }.banner-arrow { width: 44px; height: 44px; font-size: 1.4rem; } }
 
 /* Product card hierarchy: name first, price as the main accent, compact add action. */
 .product-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
@@ -138,6 +139,19 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .lang-switch { display: inline-flex; overflow: hidden; border: 1px solid var(--pickaroo-border); border-radius: .5rem; }
 .lang-switch button { padding: .35rem .6rem; background: var(--pickaroo-panel); color: var(--pickaroo-muted); font-size: .72rem; font-weight: 800; }
 .lang-switch button[aria-pressed='true'] { background: var(--pickaroo-orange); color: var(--pickaroo-onyx); }
+.header-search button { min-width: 44px; min-height: 44px; }
+.lang-switch button { min-height: 44px; }
+.banner-arrow, .product-favorite, .add-button { min-width: 44px; min-height: 44px; }
+.product-favorite { width: 44px; height: 44px; }
+.add-button { width: 44px; height: 44px; }
+.category-pills button { min-height: 44px; }
+.banner-dots { align-items: center; gap: .2rem; }
+.banner-dots button { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border-radius: 0; background: transparent; }
+.banner-dots button::before { width: 22px; height: 4px; border-radius: 2rem; background: rgba(0,0,0,.25); content: ''; }
+.banner-dots button.active::before { width: 38px; background: var(--pickaroo-orange); }
+:where(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--pickaroo-coral); outline-offset: 3px; }
+.header-search input:focus-visible { outline: 3px solid var(--pickaroo-coral); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 :root[data-theme='dark'] .brand-logo, :root[data-theme='dark'] .brand-footer b { color: var(--pickaroo-white); }
 .state-note { margin-top: 1rem; color: var(--pickaroo-muted); text-align: center; }
 

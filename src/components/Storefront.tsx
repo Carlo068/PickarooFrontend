@@ -39,7 +39,7 @@ function Lines({ text }: { text: string }) {
 function DeliveryCard() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery')
-  return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p><button className="btn-brand" type="button">{mode === 'delivery' ? t('deliveryCard.deliveryAction') : t('deliveryCard.pickupAction')} <span>→</span></button></div><div className="delivery-switch"><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
+  return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p><button className="btn-brand" type="button">{mode === 'delivery' ? t('deliveryCard.deliveryAction') : t('deliveryCard.pickupAction')} <span>→</span></button></div><div className="delivery-switch" role="group" aria-label={t('deliveryCard.kicker')}><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')} aria-pressed={mode === 'delivery'}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')} aria-pressed={mode === 'pickup'}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
 }
 
 function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
@@ -50,7 +50,7 @@ function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: 
     <article className="shop-card">
       <div className="shop-image-wrap">
         {hasDiscount && <span className="sale-badge">-{discount}%</span>}
-        <button className="product-favorite" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeFromFavorites' : 'product.addToFavorites')} aria-pressed={favorite}>♡</button>
+        <button className="product-favorite" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeNamedFromFavorites' : 'product.addNamedToFavorites', { name: product.name })} aria-pressed={favorite}>♡</button>
         {product.imageUrl
           ? <img src={product.imageUrl} alt={product.name} loading="lazy" />
           : <div className="product-placeholder" role="img" aria-label={t('product.noImage')}>🛒</div>}
@@ -89,6 +89,10 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
   const [darkMode, setDarkMode] = useState(false)
 
   const [bannerIndex, setBannerIndex] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [bannerPaused, setBannerPaused] = useState(false)
+  const [bannerFocused, setBannerFocused] = useState(false)
+  const [bannerHovered, setBannerHovered] = useState(false)
 
   const location = useLocation()
   const collection = readCollection(new URLSearchParams(location.search).get('collection'))
@@ -125,11 +129,20 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
   }, [darkMode])
 
   useEffect(() => {
+    const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!preference) return
+    const update = () => setReducedMotion(preference.matches)
+    preference.addEventListener('change', update)
+    return () => preference.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (reducedMotion || bannerPaused || bannerFocused || bannerHovered) return
     const timer = window.setInterval(() => {
       setBannerIndex((current) => (current + 1) % bannerKeys.length)
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [reducedMotion, bannerPaused, bannerFocused, bannerHovered])
 
   function clearFilters(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
@@ -145,11 +158,18 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
 
   return <div className={darkMode ? 'storefront dark-mode' : 'storefront'}>
     <div className="storefront-inner">
-      <section className={`rotating-banner ${banner.theme}`} aria-label={t('banners.ariaLabel')}><div className="banner-content"><span>{t(`banners.${banner.key}.eyebrow`)}</span><h1><Lines text={t(`banners.${banner.key}.title`)} /></h1><p>{t(`banners.${banner.key}.description`)}</p><Link className="btn-brand" to={banner.key === 'deals' ? collectionLink('offers') : banner.key === 'fresh' || banner.key === 'pantry' ? collectionLink(banner.key) : location.search + (banner.key === 'delivery' ? '#delivery' : '#catalogo')}>{t(`banners.${banner.key}.action`)} <span>→</span></Link></div><img src="/pickaroo-kangaroo.png" alt={t('banners.mascotAlt')} /><button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerKeys.length) % bannerKeys.length)} aria-label={t('banners.previous')}>‹</button><button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerKeys.length)} aria-label={t('banners.next')}>›</button><div className="banner-dots">{bannerKeys.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.key} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} />)}</div></section>
+      <section className={`rotating-banner ${banner.theme}`} aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
+        <div className="banner-content" role="group" aria-roledescription={t('banners.slideRole')} aria-label={t('banners.slide', { number: bannerIndex + 1, count: bannerKeys.length })}><span>{t(`banners.${banner.key}.eyebrow`)}</span><h1><Lines text={t(`banners.${banner.key}.title`)} /></h1><p>{t(`banners.${banner.key}.description`)}</p><Link className="btn-brand" to={banner.key === 'deals' ? collectionLink('offers') : banner.key === 'fresh' || banner.key === 'pantry' ? collectionLink(banner.key) : location.search + (banner.key === 'delivery' ? '#delivery' : '#catalogo')}>{t(`banners.${banner.key}.action`)} <span aria-hidden="true">→</span></Link></div>
+        <img src="/pickaroo-kangaroo.png" alt={t('banners.mascotAlt')} />
+        <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerKeys.length) % bannerKeys.length)} aria-label={t('banners.previous')}>‹</button>
+        <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerKeys.length)} aria-label={t('banners.next')}>›</button>
+        <div className="banner-dots">{bannerKeys.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.key} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex} />)}</div>
+        {!reducedMotion && <button className="banner-toggle" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{bannerPaused ? '▶' : 'Ⅱ'}</button>}
+      </section>
       <section className="category-section" id="categorias"><div className="section-heading"><div><span className="section-kicker">{t('categories.kicker')}</span><h2>{t('categories.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('categories.seeAll')}</a></div>
         <div className="category-pills">
-          <button className={category === ALL ? 'active' : ''} onClick={() => onFilter({ category: ALL })} type="button"><span aria-hidden="true">✦</span>{t('categories.all')}</button>
-          {categories.map((item) => <button className={category === item.id ? 'active' : ''} key={item.id} onClick={() => onFilter({ category: item.id })} type="button"><span aria-hidden="true">{categoryEmoji(item.icon)}</span>{item.name}</button>)}
+          <button className={category === ALL ? 'active' : ''} onClick={() => onFilter({ category: ALL })} type="button" aria-pressed={category === ALL}><span aria-hidden="true">✦</span>{t('categories.all')}</button>
+          {categories.map((item) => <button className={category === item.id ? 'active' : ''} key={item.id} onClick={() => onFilter({ category: item.id })} type="button" aria-pressed={category === item.id}><span aria-hidden="true">{categoryEmoji(item.icon)}</span>{item.name}</button>)}
         </div>
         {categoriesQuery.loading && !categoriesQuery.data && <p className="state-note" role="status">{t('categories.loading')}</p>}
         {categoriesQuery.error && !categoriesQuery.data && <p className="state-note" role="alert">{t('categories.error')}</p>}
