@@ -144,11 +144,17 @@
     "searchLabel": "Search the catalog",
     "themeToggle": "Toggle theme",
     "loading": "Loading products...",
+    "updating": "Updating products for the selected filters...",
     "emptySearch": "We found no products for that search.",
-    "emptyCatalog": "There are no products available yet.",
+    "emptyCatalog": "This store does not have any products yet.",
+    "refreshCatalog": "Check the store again",
     "errorTitle": "We could not load the catalog",
-    "errorHint": "There is no connection to the Pickaroo server. Check that the gateway is running and try again.",
-    "retry": "Retry"
+    "errorHint": "The store is unavailable right now. Please try again in a few seconds.",
+    "refreshErrorTitle": "We could not update the products",
+    "refreshErrorHint": "We are still showing the products that already loaded. You can try refreshing again.",
+    "retry": "Retry",
+    "retryCategories": "Load categories again",
+    "retryStores": "Load stores again"
   },
   "product": {
     "addToFavorites": "Add to favorites",

@@ -91,6 +91,8 @@ describe('storefront', () => {
     await user.clear(box)
     await user.type(box, 'zzz')
     expect(screen.getByText('No encontramos productos con esa búsqueda.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
   })
 
   it('pages beyond 100 products and searches the entire selected store', async () => {
@@ -132,7 +134,7 @@ describe('storefront', () => {
     )
     renderApp('/')
     expect(await screen.findByText('Cargando productos...')).toBeInTheDocument()
-    expect(await screen.findByText('Todavía no hay productos disponibles.')).toBeInTheDocument()
+    expect(await screen.findByText('La tienda todavía no tiene productos disponibles.')).toBeInTheDocument()
   })
 
   it('shows a friendly error with retry when the backend is down, and recovers', async () => {
@@ -142,14 +144,59 @@ describe('storefront', () => {
       gateway.query('StorefrontProducts', () => HttpResponse.error()),
     )
     const user = userEvent.setup()
-    renderApp('/')
+    const { router } = renderApp('/?q=Manzanas')
     expect(await screen.findByText('No pudimos cargar el catálogo')).toBeInTheDocument()
 
     server.use(...catalogHandlers)
     await user.click(within(screen.getByText('No pudimos cargar el catálogo').closest('[role=alert]') as HTMLElement).getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Buscar en catálogo' })).toHaveValue('Manzanas')
+    expect(router.state.location.search).toContain('q=Manzanas')
     expect(screen.queryByText('No pudimos cargar el catálogo')).not.toBeInTheDocument()
     consoleError.mockRestore()
+  })
+
+  it('recovers categories independently while keeping the loaded catalog available', async () => {
+    let categoryAttempts = 0
+    server.use(
+      gateway.query('StorefrontCategories', () => {
+        categoryAttempts += 1
+        return categoryAttempts === 1
+          ? HttpResponse.error()
+          : HttpResponse.json({ data: { categories } })
+      }),
+      gateway.query('StorefrontProducts', () => HttpResponse.json({ data: { products } })),
+      gateway.query('Stores', () => HttpResponse.json({ data: { stores } })),
+    )
+    const user = userEvent.setup()
+    renderApp('/')
+    expect(await screen.findByText('No pudimos cargar las categorías.')).toBeInTheDocument()
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: 'EN' })[0])
+    expect(await screen.findByText('We could not load the categories.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Load categories again' }))
+    expect(await screen.findByRole('button', { name: /Lácteos/ })).toBeInTheDocument()
+    expect(screen.queryByText('No pudimos cargar las categorías.')).not.toBeInTheDocument()
+    expect(categoryAttempts).toBe(2)
+  })
+
+  it('offers a separate action to check an empty store again', async () => {
+    let productAttempts = 0
+    server.use(
+      gateway.query('StorefrontProducts', () => {
+        productAttempts += 1
+        return HttpResponse.json({ data: { products: productAttempts === 1 ? [] : products } })
+      }),
+      gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories } })),
+      gateway.query('Stores', () => HttpResponse.json({ data: { stores } })),
+    )
+    const user = userEvent.setup()
+    renderApp('/')
+    expect(await screen.findByText('La tienda todavía no tiene productos disponibles.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Volver a consultar la tienda' }))
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+    expect(productAttempts).toBe(2)
   })
 
   it('stores favourites per signed-in shopper and requires sign-in before adding to the cart', async () => {
