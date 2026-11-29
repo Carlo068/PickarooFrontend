@@ -25,7 +25,7 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
   return result
 }
 
-const linkNames = (nav: HTMLElement) => within(nav).queryAllByRole('link').map((link) => link.textContent)
+const linkNames = (nav: HTMLElement) => within(nav).queryAllByRole('link').map((link) => link.querySelector('span')?.textContent ?? link.textContent)
 const headingNames = (nav: HTMLElement) => within(nav).queryAllByRole('heading').map((h) => h.textContent)
 
 describe('sidebar', () => {
@@ -37,7 +37,8 @@ describe('sidebar', () => {
     ])
     expect(within(sidebar()).queryByText('Tienda')).not.toBeInTheDocument()
     expect(within(sidebar()).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument()
-    expect(within(sidebar()).getByRole('link', { name: 'Usuarios' })).toHaveAttribute('href', '/app/admin/usuarios')
+    expect(within(sidebar()).getByRole('link', { name: /Usuarios.*Próximamente/ })).toHaveAttribute('href', '/app/admin/usuarios')
+    expect(within(sidebar()).getByRole('link', { name: /Entregas.*Próximamente/ })).toHaveAttribute('href', '/app/reparto/entregas')
   })
 
   it('shows only the branch group for STAFF', async () => {
@@ -163,12 +164,17 @@ describe('guarded routes', () => {
     // The orders and inventory screens are built; the others still show the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
-    else expect(screen.getByText('Próximamente.')).toBeInTheDocument()
+    else {
+      const main = screen.getByRole('main')
+      expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
+      expect(within(main).getByText('Esta sección todavía no está disponible.')).toBeInTheDocument()
+      expect(within(main).getByRole('link', { name: 'Volver al panel' })).toHaveAttribute('href', '/app')
+    }
     first.unmount()
 
     await open(screenRoute(target), denied)
     expect(await screen.findByText('No tienes permiso para ver esta página')).toBeInTheDocument()
-    expect(screen.queryByText('Próximamente.')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryByText('Próximamente.')).not.toBeInTheDocument()
   })
 
   it('keeps showing not-found under /app for unknown paths', async () => {
@@ -187,7 +193,11 @@ describe('dashboard home', () => {
     await open('/app', kind)
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
-    cards.forEach((card) => expect(card).toHaveTextContent(/Abrir/))
+    cards.forEach((card, index) => {
+      const ready = titles[index] === 'Pedidos de sucursal' || titles[index] === 'Inventario'
+      expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
+      expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
+    })
     // Same screens as the sidebar.
     expect(linkNames(sidebar())).toEqual(titles)
   })
