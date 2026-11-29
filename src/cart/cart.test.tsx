@@ -113,3 +113,49 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
   expect(clears).toBe(1)
   expect(router.state.location.search).toContain('store=s2')
 })
+
+it('completes the catalog to cart to order flow with a current quote', async () => {
+  storeSession()
+  const user = userEvent.setup()
+  let quantity = 0
+  let checkoutKey = ''
+  const total = products[0].effectivePrice
+  function cart() {
+    return {
+      __typename: 'Cart', itemCount: quantity, store: quantity ? products[0].store : null,
+      quoteError: null, unavailable: [],
+      items: quantity ? [{ __typename: 'CartLine', quantity, available: true, product: products[0], package: null }] : [],
+      quote: quantity ? { __typename: 'OrderQuote', quoteId: 'catalog-quote', mode: 'PICKUP', subtotal: total, deliveryFee: 0, total } : null,
+    }
+  }
+  server.use(
+    ...catalogHandlers,
+    sessionHandler('customer'),
+    gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: cart() } })),
+    gateway.query('ReviewShopperCart', () => HttpResponse.json({ data: { cart: cart() } })),
+    gateway.mutation('AddCartProduct', () => {
+      quantity = 1
+      return HttpResponse.json({ data: { addToCart: cart() } })
+    }),
+    gateway.mutation('SubmitShopperCheckout', ({ variables }) => {
+      checkoutKey = variables.input.idempotencyKey
+      return HttpResponse.json({ data: { checkoutCart: {
+        id: 'catalog-order-1', number: 'PK-2001', mode: 'PICKUP', status: 'PENDING', total, deliveryFee: 0,
+      } } })
+    }),
+  )
+
+  renderApp('/')
+  expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
+  await user.click(await screen.findByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
+  expect(await screen.findByRole('link', { name: 'Carrito (1)' })).toBeVisible()
+  const cartRegion = screen.getByRole('region', { name: 'Carrito' })
+  expect(within(cartRegion).getByText('Manzanas Rojas')).toBeVisible()
+  expect(within(cartRegion).getByText(/Total vigente.*90\.00/)).toBeVisible()
+
+  await user.click(within(cartRegion).getByRole('button', { name: 'Revalidar precio y disponibilidad' }))
+  expect(await within(cartRegion).findByText(/Cotización actualizada/)).toBeVisible()
+  await user.click(within(cartRegion).getByRole('button', { name: 'Confirmar pedido' }))
+  expect(await within(cartRegion).findByText(/Pedido PK-2001 confirmado por.*90\.00/)).toBeVisible()
+  expect(checkoutKey).toBeTruthy()
+})
