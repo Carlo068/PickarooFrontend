@@ -39,7 +39,7 @@ function Lines({ text }: { text: string }) {
 function DeliveryCard() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery')
-  return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p><button className="btn-brand" type="button">{mode === 'delivery' ? t('deliveryCard.deliveryAction') : t('deliveryCard.pickupAction')} <span>→</span></button></div><div className="delivery-switch" role="group" aria-label={t('deliveryCard.kicker')}><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')} aria-pressed={mode === 'delivery'}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')} aria-pressed={mode === 'pickup'}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
+  return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p></div><div className="delivery-switch" role="group" aria-label={t('deliveryCard.kicker')}><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')} aria-pressed={mode === 'delivery'}>🚲<b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')} aria-pressed={mode === 'pickup'}>📍<b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
 }
 
 function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
@@ -83,7 +83,7 @@ type StorefrontProps = {
   onSearchChange: (value: string) => void
 }
 
-function Storefront({ favoriteIds, onFavorite, productsForLists, category, storeId, page, onFilter, onSubmitSearch, onAdd, busy, search, onSearchChange }: StorefrontProps) {
+function Storefront({ user, favoriteIds, onFavorite, productsForLists, category, storeId, page, onFilter, onSubmitSearch, onAdd, busy, search, onSearchChange }: StorefrontProps) {
   const { t } = useTranslation()
   useDocumentTitle('meta.title')
   const [darkMode, setDarkMode] = useState(false)
@@ -206,7 +206,7 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>
       </section>
       <DeliveryCard />
-      <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b>♡</b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favoriteIds.length })}</small></a><a href="#listas"><b>☷</b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a><Link to="/mis-pedidos"><b>⌁</b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></Link></div></section>
+      <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b aria-hidden="true">♡</b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favoriteIds.length })}</small></a>{user && <a href="#listas"><b aria-hidden="true">☷</b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a>}<Link to="/mis-pedidos"><b aria-hidden="true">⌁</b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></Link></div></section>
     </div>
   </div>
 }

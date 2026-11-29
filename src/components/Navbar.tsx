@@ -17,18 +17,29 @@ const searchExampleKey = 'navbar.searchExamples.fruits'
 function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSearchChange }: NavbarProps) {
   const location = useLocation()
   const { t } = useTranslation()
+  const activeHash = location.hash || '#home'
+  const isOffers = new URLSearchParams(location.search).get('collection') === 'offers'
   return (
     <div className="site-header">
-      <div className="promo-bar"><span>✦</span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a><span className="promo-social" aria-label={t('navbar.social')}><a href="#instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg></a><a href="#facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1Z" /></svg></a><a href="#youtube" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.2a2.8 2.8 0 0 0-2-2C17.2 5.7 12 5.7 12 5.7s-5.2 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12 29 29 0 0 0 3 15.8a2.8 2.8 0 0 0 2 2c1.8.5 7 .5 7 .5s5.2 0 7-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-3.8 29 29 0 0 0-.5-3.8ZM10 15V9l5 3-5 3Z" /></svg></a></span></div>
+      <div className="promo-bar"><span aria-hidden="true">✦</span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a></div>
       <header className="brand-navbar ecommerce-navbar">
         <a className="brand-logo" href="#home" aria-label={t('navbar.homeLabel')}>
           <img src="/pickaroo-kangaroo.png" alt="" className="brand-mascot" />
           <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" />
         </a>
         <form className="header-search" role="search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}><span aria-hidden="true">⌕</span><div className="search-input-wrap"><input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={t(searchExampleKey)} aria-label={t('navbar.searchLabel')} /></div><button type="submit">{t('navbar.searchButton')}</button></form>
-        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to={signedIn ? '/cuenta' : loginPath} aria-label={signedIn ? t('navbar.me') : t('navbar.login')}>♙</Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
+        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to={signedIn ? '/cuenta' : loginPath} aria-label={signedIn ? t('navbar.profile') : t('navbar.login')}>♙</Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
       </header>
-      <nav className="store-nav" aria-label={t('navbar.storeNav')}><a className="categories-link" href="#categorias">☰ &nbsp; {t('navbar.categories')} <span>⌄</span></a><a className="active" href="#home">{t('navbar.home')}</a><a href="#catalogo">{t('navbar.shop')}</a><Link to={collectionUrl(location.search, 'offers')}>{t('navbar.offers')}</Link><a href="#favoritos">{t('navbar.favoritesLink')}</a><a href="#listas">{t('navbar.lists')}</a><Link to={signedIn ? '/cuenta' : loginPath}>{t('navbar.me')}</Link><a href="#delivery">{t('navbar.delivery')}</a></nav>
+      <nav className="store-nav" aria-label={t('navbar.storeNav')}>
+        <a className={`categories-link ${activeHash === '#categorias' ? 'active' : ''}`} href="#categorias" aria-current={activeHash === '#categorias' ? 'page' : undefined}>☰ &nbsp; {t('navbar.categories')} <span aria-hidden="true">⌄</span></a>
+        <a className={activeHash === '#home' ? 'active' : ''} href="#home" aria-current={activeHash === '#home' ? 'page' : undefined}>{t('navbar.home')}</a>
+        <a className={!isOffers && activeHash === '#catalogo' ? 'active' : ''} href="#catalogo" aria-current={!isOffers && activeHash === '#catalogo' ? 'page' : undefined}>{t('navbar.shop')}</a>
+        <Link className={isOffers ? 'active' : ''} to={collectionUrl(location.search, 'offers')} aria-current={isOffers ? 'page' : undefined}>{t('navbar.offers')}</Link>
+        <a className={activeHash === '#favoritos' ? 'active' : ''} href="#favoritos" aria-current={activeHash === '#favoritos' ? 'page' : undefined}>{t('navbar.favoritesLink')}</a>
+        <a className={activeHash === '#listas' ? 'active' : ''} href={signedIn ? '#listas' : loginPath} aria-current={signedIn && activeHash === '#listas' ? 'page' : undefined}>{t('navbar.lists')}</a>
+        <Link to={signedIn ? '/cuenta' : loginPath} aria-current={location.pathname === '/cuenta' ? 'page' : undefined}>{t('navbar.profile')}</Link>
+        <a className={activeHash === '#delivery' ? 'active' : ''} href="#delivery" aria-current={activeHash === '#delivery' ? 'page' : undefined}>{t('navbar.delivery')}</a>
+      </nav>
     </div>
   )
 }

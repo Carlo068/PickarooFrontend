@@ -26,8 +26,11 @@ function DashboardHome() {
                 to={screenRoute(screen)}
               >
                 <span className="font-bold">{t(`menu.${screen.id}`)}</span>
+                <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${screen.implemented ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+                  {t(screen.implemented ? 'dashboard.available' : 'dashboard.comingSoon')}
+                </span>
                 <span className="text-sm text-(--pickaroo-muted)">{t(`dashboard.screens.${screen.id}`)}</span>
-                <span className="mt-auto pt-2 text-sm font-semibold text-(--pickaroo-coral)">{t('dashboard.open')}</span>
+                <span className="mt-auto pt-2 text-sm font-semibold text-(--pickaroo-coral)">{t(screen.implemented ? 'dashboard.open' : 'dashboard.preview')}</span>
               </Link>
             </li>
           ))}

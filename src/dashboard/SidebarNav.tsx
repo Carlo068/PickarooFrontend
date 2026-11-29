@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
-import { menuRoute, menuTitle } from '../auth/menu'
+import { menuTitle } from '../auth/menu'
 import type { MenuNode } from '../auth/menu'
 import { useAuth } from '../auth/useAuth'
+import { DASHBOARD_SCREENS, screenRoute } from './screens'
 
 /** Storefront features: the header's "Ir a la tienda" link covers them, so they are not dashboard screens. */
 const STOREFRONT_GROUP = 'tienda'
@@ -17,23 +18,29 @@ function itemClass({ isActive }: { isActive: boolean }) {
 
 function MenuItems({ items }: { items: MenuNode[] }) {
   const { t } = useTranslation()
+  const screens = new Map(DASHBOARD_SCREENS.map(screen => [screen.id, screen]))
   return (
     <ul className="flex flex-col gap-1">
       {[...items].sort(byOrder).map((item) => {
-        const route = menuRoute(item.path)
         const children = item.children ?? []
         if (children.length > 0) {
+          const supportedChildren = children.filter(child => screens.has(child.id))
+          if (supportedChildren.length === 0) return null
           return (
             <li key={item.id}>
               <h2 className="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-(--pickaroo-muted) uppercase">{menuTitle(t, item)}</h2>
-              <MenuItems items={children} />
+              <MenuItems items={supportedChildren} />
             </li>
           )
         }
-        if (!route) return null
+        const screen = screens.get(item.id)
+        if (!screen) return null
         return (
           <li key={item.id}>
-            <NavLink className={itemClass} to={route}>{menuTitle(t, item)}</NavLink>
+            <NavLink className={itemClass} to={screenRoute(screen)}>
+              <span>{menuTitle(t, item)}</span>
+              {!screen.implemented && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">{t('dashboard.comingSoon')}</span>}
+            </NavLink>
           </li>
         )
       })}

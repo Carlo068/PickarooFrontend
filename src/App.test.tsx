@@ -39,6 +39,18 @@ describe('storefront', () => {
     expect(screen.getByText('Manzanas Rojas')).toBeInTheDocument()
   })
 
+  it('marks the current storefront section and exposes no placeholder social links', async () => {
+    server.use(...catalogHandlers)
+    renderApp('/#catalogo')
+    await screen.findByText('Manzanas Rojas')
+    const nav = screen.getByRole('navigation', { name: 'Navegación de tienda' })
+    expect(within(nav).getByRole('link', { name: 'TIENDA' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'INICIO' })).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('link', { name: 'Instagram' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Facebook' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'YouTube' })).not.toBeInTheDocument()
+  })
+
   it('exposes carousel controls and selected categories to assistive technology', async () => {
     server.use(...catalogHandlers)
     const user = userEvent.setup()
