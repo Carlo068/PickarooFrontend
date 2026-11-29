@@ -164,3 +164,23 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .btn-danger { background: #b91c1c; color: #fff; }
 .btn-danger:hover:not(:disabled) { background: #991b1b; }
 .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Storefront visual QA: preserve the brand palette while keeping small text legible. */
+.storefront {
+  --store-accent-text: #8a3f00;
+  --store-positive-text: #17633e;
+  --store-low-stock-text: #a13b00;
+  --store-kicker-text: #754316;
+}
+.section-heading a:hover,
+.product-meta strong { color: var(--store-accent-text); }
+.dark-mode .section-heading a:hover { color: #ffc277; }
+.banner-content > span, .section-kicker, .product-category { color: var(--store-kicker-text); }
+.product-meta small { color: var(--store-positive-text); }
+.product-meta .low-stock { color: var(--store-low-stock-text); }
+
+/* Keep the carousel's touch targets in their own row below the call to action. */
+.banner-content { padding-bottom: 3.5rem; }
+@media (max-width: 640px) {
+  .banner-content { padding-bottom: 3.3rem; }
+}
