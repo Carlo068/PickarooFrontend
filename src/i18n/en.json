@@ -60,9 +60,14 @@
   },
   "banners": {
     "ariaLabel": "Pickaroo promotions",
+    "carouselRole": "carousel",
+    "slideRole": "slide",
+    "slide": "Slide {{number}} of {{count}}",
     "previous": "Previous banner",
     "next": "Next banner",
     "goTo": "Go to banner {{number}}",
+    "pause": "Pause promotions rotation",
+    "resume": "Resume promotions rotation",
     "mascotAlt": "Pickaroo kangaroo",
     "best": {
       "eyebrow": "THE BEST OF YOUR DAY",
@@ -147,6 +152,8 @@
   },
   "product": {
     "addToFavorites": "Add to favorites",
+    "addNamedToFavorites": "Add {{name}} to favorites",
+    "removeNamedFromFavorites": "Remove {{name}} from favorites",
     "addToCart": "Add {{name}} to cart",
     "inStock": "{{count}} available",
     "noImage": "No image"

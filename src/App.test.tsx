@@ -39,6 +39,27 @@ describe('storefront', () => {
     expect(screen.getByText('Manzanas Rojas')).toBeInTheDocument()
   })
 
+  it('exposes carousel controls and selected categories to assistive technology', async () => {
+    server.use(...catalogHandlers)
+    const user = userEvent.setup()
+    renderApp('/')
+    await screen.findByText('Manzanas Rojas')
+
+    const pause = screen.getByRole('button', { name: 'Pausar rotación de promociones' })
+    await user.click(pause)
+    expect(pause).toHaveAttribute('aria-pressed', 'true')
+    const resume = screen.getByRole('button', { name: 'Reanudar rotación de promociones' })
+    await user.click(resume)
+    expect(resume).toHaveAttribute('aria-pressed', 'false')
+
+    const allCategories = screen.getByRole('button', { name: /Todas/ })
+    expect(allCategories).toHaveAttribute('aria-pressed', 'true')
+    const dairy = screen.getByRole('button', { name: /Lácteos/ })
+    await user.click(dairy)
+    expect(dairy).toHaveAttribute('aria-pressed', 'true')
+    expect(allCategories).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('shows an emoji for known icon names and a fallback for unknown or empty ones, never the raw name', async () => {
     server.use(
       gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories: [
@@ -138,7 +159,7 @@ describe('storefront', () => {
     server.use(sessionHandler('customer'))
     renderApp('/')
     await screen.findByText('Manzanas Rojas')
-    await user.click(screen.getAllByRole('button', { name: 'Agregar a favoritos' })[0])
+    await user.click(screen.getByRole('button', { name: 'Agregar Manzanas Rojas a favoritos' }))
     expect(await screen.findByText('1 guardados')).toBeInTheDocument()
     expect(await screen.findByRole('region', { name: 'Favoritos' })).toHaveTextContent('Manzanas Rojas')
   })

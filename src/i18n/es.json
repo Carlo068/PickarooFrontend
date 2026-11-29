@@ -60,9 +60,14 @@
   },
   "banners": {
     "ariaLabel": "Promociones Pickaroo",
+    "carouselRole": "carrusel",
+    "slideRole": "diapositiva",
+    "slide": "Diapositiva {{number}} de {{count}}",
     "previous": "Banner anterior",
     "next": "Banner siguiente",
     "goTo": "Ir al banner {{number}}",
+    "pause": "Pausar rotación de promociones",
+    "resume": "Reanudar rotación de promociones",
     "mascotAlt": "Canguro Pickaroo",
     "best": {
       "eyebrow": "LO MEJOR DE TU DÍA",
@@ -147,6 +152,8 @@
   },
   "product": {
     "addToFavorites": "Agregar a favoritos",
+    "addNamedToFavorites": "Agregar {{name}} a favoritos",
+    "removeNamedFromFavorites": "Quitar {{name}} de favoritos",
     "addToCart": "Agregar {{name}} al carrito",
     "inStock": "{{count}} disponibles",
     "noImage": "Sin imagen"
