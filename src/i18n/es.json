@@ -144,11 +144,17 @@
     "searchLabel": "Buscar en catálogo",
     "themeToggle": "Cambiar tema",
     "loading": "Cargando productos...",
+    "updating": "Actualizando productos con los filtros seleccionados...",
     "emptySearch": "No encontramos productos con esa búsqueda.",
-    "emptyCatalog": "Todavía no hay productos disponibles.",
+    "emptyCatalog": "La tienda todavía no tiene productos disponibles.",
+    "refreshCatalog": "Volver a consultar la tienda",
     "errorTitle": "No pudimos cargar el catálogo",
-    "errorHint": "No hay conexión con el servidor de Pickaroo. Revisa que el gateway esté encendido e intenta de nuevo.",
-    "retry": "Reintentar"
+    "errorHint": "La tienda no está disponible en este momento. Intenta de nuevo en unos segundos.",
+    "refreshErrorTitle": "No pudimos actualizar los productos",
+    "refreshErrorHint": "Seguimos mostrando los productos que ya estaban cargados. Puedes intentar actualizar de nuevo.",
+    "retry": "Reintentar",
+    "retryCategories": "Volver a cargar categorías",
+    "retryStores": "Volver a cargar sucursales"
   },
   "product": {
     "addToFavorites": "Agregar a favoritos",

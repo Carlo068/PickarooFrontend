@@ -146,15 +146,20 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
 
   function clearFilters(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
+    clearAllFilters()
+  }
+
+  function clearAllFilters() {
     onFilter({ q: '', category: '', collection: '' }, '#catalogo')
     document.getElementById('catalogo')?.scrollIntoView?.()
   }
 
   const retry = () => {
-    void categoriesQuery.refetch().catch(() => undefined)
     if (collection) return selection.retry()
     void productsQuery.refetch().catch(() => undefined)
   }
+  const retryCategories = () => { void categoriesQuery.refetch().catch(() => undefined) }
+  const retryStores = () => { void storesQuery.refetch().catch(() => undefined) }
 
   return <div className={darkMode ? 'storefront dark-mode' : 'storefront'}>
     <div className="storefront-inner">
@@ -172,9 +177,9 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
           {categories.map((item) => <button className={category === item.id ? 'active' : ''} key={item.id} onClick={() => onFilter({ category: item.id })} type="button" aria-pressed={category === item.id}><span aria-hidden="true">{categoryEmoji(item.icon)}</span>{item.name}</button>)}
         </div>
         {categoriesQuery.loading && !categoriesQuery.data && <p className="state-note" role="status">{t('categories.loading')}</p>}
-        {categoriesQuery.error && !categoriesQuery.data && <p className="state-note" role="alert">{t('categories.error')}</p>}
+        {categoriesQuery.error && !categoriesQuery.data && <div className="state-note" role="alert"><p>{t('categories.error')}</p><button type="button" onClick={retryCategories}>{t('catalog.retryCategories')}</button></div>}
       </section>
-      <section className="products-section" id="catalogo"><div className="section-heading"><div><span className="section-kicker">{t('catalog.kicker')}</span><h2>{t('catalog.title')}</h2></div><div className="section-tools"><label>{t('catalog.store')} <select value={storeId} onChange={e => onFilter({ store: e.target.value })}><option value="">{t('catalog.allStores')}</option>{storesQuery.data?.stores.map(store => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><input onKeyDown={e => { if (e.key === 'Enter') onSubmitSearch() }} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} /><button type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}>{darkMode ? '☀️' : '◐'}</button></div></div>
+      <section className="products-section" id="catalogo" aria-busy={loading}><div className="section-heading"><div><span className="section-kicker">{t('catalog.kicker')}</span><h2>{t('catalog.title')}</h2></div><div className="section-tools"><label>{t('catalog.store')} <select value={storeId} onChange={e => onFilter({ store: e.target.value })}><option value="">{t('catalog.allStores')}</option>{storesQuery.data?.stores.map(store => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><input onKeyDown={e => { if (e.key === 'Enter') onSubmitSearch() }} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} /><button type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}>{darkMode ? '☀️' : '◐'}</button></div></div>
         {(collection || category || search.trim()) && <div className="flex flex-wrap items-center gap-3 py-3" aria-live="polite">
           <strong>{t('catalog.filters')}</strong>
           {collection && <span>{t('catalog.collections.' + collection)}</span>}
@@ -183,10 +188,11 @@ function Storefront({ favoriteIds, onFavorite, productsForLists, category, store
           <a href="#catalogo" onClick={clearFilters}>{t('catalog.clear')}</a>
         </div>}
         {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
-        {error && !products && !loading && <div className="state-box" role="alert"><strong>{t('catalog.errorTitle')}</strong><span>{t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
+        {loading && products && <p role="status" className="state-note">{t('catalog.updating')}</p>}
+        {error && !loading && <div className="state-box" role="alert"><strong>{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
         {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)}  />)}</div>}
-        {products && products.length === 0 && <p className="empty-state state-note">{collection || category || search.trim() ? t('catalog.emptySearch') : t('catalog.emptyCatalog')}</p>}
-        {storesQuery.error && <p role="alert">{t('catalog.storeError')} <button onClick={() => void storesQuery.refetch().catch(() => undefined)}>{t('catalog.retry')}</button></p>}
+        {products && products.length === 0 && <div className="empty-state state-note"><p role="status">{collection || category || search.trim() ? t('catalog.emptySearch') : t('catalog.emptyCatalog')}</p>{collection || category || search.trim() ? <button type="button" onClick={clearAllFilters}>{t('catalog.clear')}</button> : <button type="button" onClick={retry}>{t('catalog.refreshCatalog')}</button>}</div>}
+        {storesQuery.error && <div role="alert" className="state-note"><span>{t('catalog.storeError')}</span><button type="button" onClick={retryStores}>{t('catalog.retryStores')}</button></div>}
         {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="flex gap-4 py-4" aria-label={t('catalog.pages')}>
           <button disabled={page === 1} onClick={() => onFilter({ page: String(page - 1) })}>{t('catalog.previous')}</button>
           <span>{t('catalog.page', { page })}</span>
