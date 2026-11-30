@@ -13,7 +13,7 @@ import { server } from '../test/server'
 import { getToken } from './tokenStorage'
 
 async function signInWith(user: ReturnType<typeof userEvent.setup>, email = 'ana@pickaroo.test', password = 'secreto123') {
-  await user.type(screen.getByLabelText('Usuario o correo electrónico'), email)
+  await user.type(screen.getByLabelText('Correo electrónico'), email)
   await user.type(screen.getByLabelText('Contraseña'), password)
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
 }
@@ -87,11 +87,11 @@ describe('login', () => {
     )
     const user = userEvent.setup()
     renderApp('/login')
-    await user.type(screen.getByLabelText('Usuario o correo electrónico'), 'ana@pickaroo.test')
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@pickaroo.test')
     await user.type(screen.getByLabelText('Contraseña'), ' con espacios ')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
     await screen.findByRole('alert')
-    expect(seen).toEqual([{ identifier: 'ana@pickaroo.test', password: ' con espacios ' }])
+    expect(seen).toEqual([{ email: 'ana@pickaroo.test', password: ' con espacios ' }])
     // The password is wiped from the form after submit.
     expect(screen.getByLabelText('Contraseña')).toHaveValue('')
   })
@@ -107,12 +107,12 @@ describe('login', () => {
     renderApp('/login')
     await signInWith(user)
     expect(screen.getByRole('button', { name: 'Entrando...' })).toBeDisabled()
-    expect(screen.getByLabelText('Usuario o correo electrónico')).toBeDisabled()
+    expect(screen.getByLabelText('Correo electrónico')).toBeDisabled()
     expect(await screen.findByText('Panel de Pickaroo')).toBeInTheDocument()
   })
 
   it.each([
-    ['INVALID_CREDENTIALS', 'Usuario, correo o contraseña incorrectos.'],
+    ['INVALID_CREDENTIALS', 'Correo o contraseña incorrectos.'],
     ['SERVICE_UNAVAILABLE', 'El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.'],
     ['VALIDATION_ERROR', 'Revisa los datos que escribiste e intenta de nuevo.'],
     ['SOMETHING_NEW', 'Algo salió mal. Intenta de nuevo.'],
@@ -143,10 +143,10 @@ describe('login', () => {
     server.use(gateway.mutation('Login', () => errorResponse('INVALID_CREDENTIALS')))
     const user = userEvent.setup()
     renderApp('/login')
-    await user.type(screen.getByLabelText('Username or email address'), 'ana@pickaroo.test')
+    await user.type(screen.getByLabelText('Email address'), 'ana@pickaroo.test')
     await user.type(screen.getByLabelText('Password'), 'x')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('Wrong username, email, or password.')).toBeInTheDocument()
+    expect(await screen.findByText('Wrong email or password.')).toBeInTheDocument()
   })
 
   it('logs nothing to the console and leaves no password behind', async () => {

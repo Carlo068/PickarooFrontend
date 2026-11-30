@@ -41,7 +41,6 @@ export const LoginMutation = graphql(`
       user {
         id
         name
-        username
         email
         role
       }
@@ -102,8 +101,8 @@ export const ResendCustomerVerificationMutation = graphql(`
 `)
 
 export const UpdateCustomerProfileMutation = graphql(`
-  mutation UpdateCustomerProfile($name: String!, $username: String!) {
-    updateCustomerProfile(name: $name, username: $username) { id name username email role }
+  mutation UpdateCustomerProfile($name: String!) {
+    updateCustomerProfile(name: $name) { id name email role }
   }
 `)
 
@@ -131,7 +130,6 @@ export const SessionQuery = graphql(`
     me {
       id
       name
-      username
       email
       role
     }

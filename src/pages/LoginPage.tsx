@@ -19,7 +19,7 @@ export function LoginPage() {
   const next = params.get('next')
   // The expired notice is one-time: captured on first render, then the flag is cleared.
   const [expired] = useState(sessionExpired)
-  const [identifier, setIdentifier] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null)
@@ -39,14 +39,14 @@ export function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const submittedIdentifier = identifier.trim()
+    const submittedEmail = email.trim()
     const submittedPassword = password
     // The password is not kept in component state after submit, whatever the outcome.
     setPassword('')
     setSubmitting(true)
     setErrorMessageKey(null)
     try {
-      await signIn(submittedIdentifier, submittedPassword)
+      await signIn(submittedEmail, submittedPassword)
     } catch (error) {
       setErrorMessageKey(errorKey(error))
       setSubmitting(false)
@@ -70,8 +70,8 @@ export function LoginPage() {
 
         <fieldset className="flex flex-col gap-4" disabled={submitting}>
           <label className="flex flex-col gap-1">
-            <span>{t('login.identifier')}</span>
-            <input className={inputClass} type="text" autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
+            <span>{t('login.email')}</span>
+            <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </label>
 
           <label className="flex flex-col gap-1">

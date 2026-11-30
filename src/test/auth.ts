@@ -6,7 +6,7 @@ const centro = { __typename: 'Store', id: 's1', name: 'Centro' }
 const norte = { __typename: 'Store', id: 's2', name: 'Norte' }
 
 function user(id: string, name: string, role: string) {
-  return { __typename: 'User', id, name, username: id, email: `${id}@pickaroo.test`, role }
+  return { __typename: 'User', id, name, email: `${id}@pickaroo.test`, role }
 }
 function access(userId: string, role: string, permissions: string[], stores: unknown[] = [centro]) {
   return { __typename: 'Access', userId, role, permissions, stores, degraded: false }

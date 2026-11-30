@@ -14,7 +14,6 @@
   "identity": {
     "registerTitle": "Create your Pickaroo account",
     "name": "Name",
-    "username": "Username",
     "email": "Email address",
     "password": "Password",
     "passwordHint": "Use 10 to 1024 characters.",
@@ -23,7 +22,7 @@
     "newPassword": "New password",
     "passwordChanged": "Password updated. Sign in again on your devices.",
     "register": "Create account",
-    "registered": "If these details can be registered, you will receive an email to verify the account before signing in. Check your spam folder too.",
+    "registered": "If an account can be created for this email, we’ll send a verification message. If you already have an account, sign in.",
     "resend": "Resend verification email",
     "resendNotice": "If there is a pending account for that email, another link will be sent.",
     "backToLogin": "Back to sign in",
@@ -32,8 +31,12 @@
     "invalidLink": "This verification link is invalid or expired.",
     "goLogin": "Go to sign in",
     "saveProfile": "Save profile",
+    "savingProfile": "Saving…",
     "profileSaved": "Profile saved.",
-    "emailPending": "Profile saved. Verify the new email from your inbox before it becomes your login email."
+    "profileNameInvalid": "Name must be between 2 and 120 characters.",
+    "profileEmailUnchanged": "Enter a different email address to request a change.",
+    "saveEmail": "Request email change",
+    "emailPending": "Verify the new email from your inbox before it becomes your login email."
   },
   "navbar": {
     "promo": "Free shipping on orders over $499",
@@ -256,7 +259,7 @@
   },
   "login": {
     "title": "Sign in",
-    "identifier": "Username or email address",
+    "email": "Email address",
     "createAccount": "Create a customer account",
     "password": "Password",
     "submit": "Sign in",
@@ -314,9 +317,8 @@
     "degradedWarning": "We could not load your permissions, so some sections may be unavailable. Sign in again later."
   },
   "errors": {
-    "INVALID_CREDENTIALS": "Wrong username, email, or password.",
-    "INVALID_USERNAME": "Username must be 3 to 32 characters: letters, numbers, or underscores.",
-    "PASSWORD_TOO_SHORT": "Password must be at least {{minLength}} characters.",
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "PASSWORD_TOO_SHORT": "The password must be at least {{minLength}} characters long.",
     "PASSWORD_TOO_LONG": "Password must be {{maxLength}} characters or fewer.",
     "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
     "EMAIL_DELIVERY_UNAVAILABLE": "We couldn't send the email. Try resending it later.",
@@ -340,7 +342,6 @@
     "INVALID_DAY_FORMAT": "The day must use the format YYYY-MM-DD.",
     "DUPLICATE_VALUE": "A record with that value already exists.",
     "EMAIL_ALREADY_REGISTERED": "There is already a user with that email.",
-    "PASSWORD_TOO_SHORT": "The password must be at least {{minLength}} characters long.",
     "ITEM_UNAVAILABLE": "The item {{name}} is not available.",
     "ITEM_WITHOUT_STORE": "The item {{name}} does not belong to any store.",
     "PACKAGE_SIZE_OUT_OF_RANGE": "A package must have between {{min}} and {{max}} products.",

@@ -98,11 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signIn = useCallback(
-    async (identifier: string, password: string) => {
+    async (email: string, password: string) => {
       // no-cache: the Apollo cache would otherwise keep the password inside the mutation field key.
       const { data } = await client.mutate({
         mutation: LoginMutation,
-        variables: { input: { identifier, password } },
+        variables: { input: { email, password } },
         fetchPolicy: 'no-cache',
       })
       if (!data) throw new Error('Empty login response')
@@ -131,14 +131,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearSessionExpired = useCallback(() => setSessionExpired(false), [])
 
+  const updateUserProfile = useCallback((profile: Pick<AuthUser, 'id' | 'name' | 'email' | 'role'>) => {
+    setState(current => current.status === 'signedIn' && current.user?.id === profile.id
+      ? { ...current, user: { ...current.user, ...profile } }
+      : current)
+  }, [])
+
   const retry = useCallback(() => {
     setState(LOADING)
     void restore()
   }, [restore])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, sessionExpired, clearSessionExpired, signIn, signOut, retry }),
-    [state, sessionExpired, clearSessionExpired, signIn, signOut, retry],
+    () => ({ ...state, sessionExpired, clearSessionExpired, signIn, signOut, retry, updateUserProfile }),
+    [state, sessionExpired, clearSessionExpired, signIn, signOut, retry, updateUserProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -57,7 +57,7 @@ describe('safeNextPath and landingPath', () => {
 describe('errorMessage', () => {
   it('translates by extensions.code, falls back to UNKNOWN and NETWORK', async () => {
     const withCode = (code: string) => new CombinedGraphQLErrors({ data: null, errors: [{ message: 'x', extensions: { code } }] })
-    expect(errorMessage(withCode('INVALID_CREDENTIALS'))).toBe('Usuario, correo o contraseña incorrectos.')
+    expect(errorMessage(withCode('INVALID_CREDENTIALS'))).toBe('Correo o contraseña incorrectos.')
     expect(errorMessage(withCode('NOPE'))).toBe('Algo salió mal. Intenta de nuevo.')
     expect(errorKey(new TypeError('Failed to fetch'))).toBe('errors.NETWORK')
     expect(errorKey(undefined)).toBe('errors.UNKNOWN')

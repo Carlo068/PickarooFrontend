@@ -249,7 +249,7 @@ describe('routes', () => {
   it('renders the login form at /login', () => {
     renderApp('/login')
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Usuario o correo electrónico')).toBeInTheDocument()
+    expect(screen.getByLabelText('Correo electrónico')).toBeInTheDocument()
     expect(screen.getByLabelText('Contraseña')).toBeInTheDocument()
   })
 

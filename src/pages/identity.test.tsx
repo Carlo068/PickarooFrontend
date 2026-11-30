@@ -12,11 +12,10 @@ describe('shared customer identity', () => {
     const user = userEvent.setup()
     renderApp('/registro')
     await user.type(screen.getByLabelText('Nombre'), 'Ana Pérez')
-    await user.type(screen.getByLabelText('Usuario'), 'ana_perez')
     await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.test')
     await user.type(screen.getByLabelText('Contraseña'), 'long-password-123')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(await screen.findByRole('status')).toHaveTextContent('recibirás un correo para verificar')
+    expect(await screen.findByRole('status')).toHaveTextContent('Si se puede crear una cuenta para este correo')
   })
 
   it('confirms an email token with the API', async () => {
