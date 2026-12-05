@@ -417,6 +417,38 @@ export const AdminUsersQuery = graphql(`
   }
 `)
 
+export const StoreStaffQuery = graphql(`
+  query StoreStaff($storeId: ID!, $limit: Int!, $offset: Int!) {
+    storeStaff(storeId: $storeId, limit: $limit, offset: $offset) {
+      id name email role isActive
+    }
+  }
+`)
+
+export const AssignStoreStaffByEmailMutation = graphql(`
+  mutation AssignStoreStaffByEmail($email: String!, $storeId: ID!, $role: UserRole!) {
+    assignStoreStaffByEmail(email: $email, storeId: $storeId, role: $role) {
+      userId role permissions degraded stores { id name }
+    }
+  }
+`)
+
+export const AssignStoreStaffRoleMutation = graphql(`
+  mutation AssignStoreStaffRole($userId: ID!, $storeId: ID!, $role: UserRole!) {
+    assignStoreStaffRole(userId: $userId, storeId: $storeId, role: $role) {
+      userId role permissions degraded stores { id name }
+    }
+  }
+`)
+
+export const RemoveStoreStaffMutation = graphql(`
+  mutation RemoveStoreStaff($userId: ID!, $storeId: ID!) {
+    removeStoreStaff(userId: $userId, storeId: $storeId) {
+      userId role permissions degraded stores { id name }
+    }
+  }
+`)
+
 export const AdminUserAccessQuery = graphql(`
   query AdminUserAccess($userId: ID!) {
     userAccess(userId: $userId) {

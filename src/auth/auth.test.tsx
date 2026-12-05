@@ -291,10 +291,10 @@ describe('dashboard header', () => {
     expect(await screen.findByText('Gerente')).toBeInTheDocument()
   })
 
-  it('falls back to the raw role for an unknown role such as OWNER', async () => {
+  it('shows the translated OWNER role', async () => {
     server.use(sessionHandler('staff', { role: 'OWNER' }))
     renderApp('/app')
-    expect(await screen.findByText('OWNER')).toBeInTheDocument()
+    expect(await screen.findByText('Propietario')).toBeInTheDocument()
   })
 
   it('translates the role to English', async () => {

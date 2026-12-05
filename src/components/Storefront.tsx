@@ -122,7 +122,8 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   }, [collection, location.hash])
 
   const banners = content?.banners ?? []
-  const banner = banners[bannerIndex]
+  const currentBannerIndex = banners.length ? bannerIndex % banners.length : 0
+  const banner = banners[currentBannerIndex]
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
@@ -147,8 +148,6 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
     return () => window.clearInterval(timer)
   }, [reducedMotion, bannerPaused, bannerFocused, bannerHovered, banners.length])
 
-  useEffect(() => { if (bannerIndex >= banners.length) setBannerIndex(0) }, [bannerIndex, banners.length])
-
   function clearFilters(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
     clearAllFilters()
@@ -170,11 +169,11 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
     <div className="storefront-inner">
       {contentQuery.error && !content && <div className="state-box" role="alert"><span>{t('storefrontContent.error')}</span><button className="btn-brand" type="button" onClick={() => void contentQuery.refetch()}>{t('catalog.retry')}</button></div>}
       {banner && <section className="rotating-banner promotion-banner" aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
-        <img className="promotion-banner-image" src={banner.imageUrl} alt={banner.imageAlt} loading={bannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={bannerIndex === 0 ? 'high' : 'auto'} />
+        <img className="promotion-banner-image" src={banner.imageUrl} alt={banner.imageAlt} loading={currentBannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={currentBannerIndex === 0 ? 'high' : 'auto'} />
         <Link className="btn-brand promotion-banner-action" to={banner.productId ? `/?store=${banner.storeId ?? contentStoreId}&product=${banner.productId}#catalogo` : collectionLink(content?.collections.find(item => item.id === banner.collectionId)?.slug ?? '', banner.storeId ?? contentStoreId)}>{banner.actionLabel}<span aria-hidden="true"> →</span></Link>
         {banners.length > 1 && <>
-          <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + banners.length) % banners.length)} aria-label={t('banners.previous')}>‹</button>
-          <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % banners.length)} aria-label={t('banners.next')}>›</button>
+          <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((currentBannerIndex - 1 + banners.length) % banners.length)} aria-label={t('banners.previous')}>‹</button>
+          <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((currentBannerIndex + 1) % banners.length)} aria-label={t('banners.next')}>›</button>
           <div className="banner-dots">{banners.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.id} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex} />)}</div>
           {!reducedMotion && <button className="banner-toggle" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{bannerPaused ? 'Reproducir' : 'Pausar'}</button>}
         </>}

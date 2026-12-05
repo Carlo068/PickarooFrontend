@@ -67,6 +67,10 @@ type Documents = {
     "\n  mutation CreateStore($input: StoreInput!) {\n    createStore(input: $input) {\n      id name phone schedule isActive deliveryFee freeDeliveryThreshold\n      address { street city state zipCode lat lng }\n    }\n  }\n": typeof types.CreateStoreDocument,
     "\n  mutation UpdateStore($id: ID!, $input: StoreUpdateInput!) {\n    updateStore(id: $id, input: $input) {\n      id name phone schedule isActive deliveryFee freeDeliveryThreshold\n      address { street city state zipCode lat lng }\n    }\n  }\n": typeof types.UpdateStoreDocument,
     "\n  query AdminUsers($limit: Int!, $offset: Int!) {\n    users(limit: $limit, offset: $offset) {\n      id name email role isActive createdAt\n    }\n  }\n": typeof types.AdminUsersDocument,
+    "\n  query StoreStaff($storeId: ID!, $limit: Int!, $offset: Int!) {\n    storeStaff(storeId: $storeId, limit: $limit, offset: $offset) {\n      id name email role isActive\n    }\n  }\n": typeof types.StoreStaffDocument,
+    "\n  mutation AssignStoreStaffByEmail($email: String!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffByEmail(email: $email, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": typeof types.AssignStoreStaffByEmailDocument,
+    "\n  mutation AssignStoreStaffRole($userId: ID!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffRole(userId: $userId, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": typeof types.AssignStoreStaffRoleDocument,
+    "\n  mutation RemoveStoreStaff($userId: ID!, $storeId: ID!) {\n    removeStoreStaff(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": typeof types.RemoveStoreStaffDocument,
     "\n  query AdminUserAccess($userId: ID!) {\n    userAccess(userId: $userId) {\n      userId role permissions degraded\n      stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.AdminUserAccessDocument,
     "\n  query AdminRoles {\n    roles { name description inherits permissions effectivePermissions userCount }\n  }\n": typeof types.AdminRolesDocument,
     "\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.AssignUserRoleDocument,
@@ -147,6 +151,10 @@ const documents: Documents = {
     "\n  mutation CreateStore($input: StoreInput!) {\n    createStore(input: $input) {\n      id name phone schedule isActive deliveryFee freeDeliveryThreshold\n      address { street city state zipCode lat lng }\n    }\n  }\n": types.CreateStoreDocument,
     "\n  mutation UpdateStore($id: ID!, $input: StoreUpdateInput!) {\n    updateStore(id: $id, input: $input) {\n      id name phone schedule isActive deliveryFee freeDeliveryThreshold\n      address { street city state zipCode lat lng }\n    }\n  }\n": types.UpdateStoreDocument,
     "\n  query AdminUsers($limit: Int!, $offset: Int!) {\n    users(limit: $limit, offset: $offset) {\n      id name email role isActive createdAt\n    }\n  }\n": types.AdminUsersDocument,
+    "\n  query StoreStaff($storeId: ID!, $limit: Int!, $offset: Int!) {\n    storeStaff(storeId: $storeId, limit: $limit, offset: $offset) {\n      id name email role isActive\n    }\n  }\n": types.StoreStaffDocument,
+    "\n  mutation AssignStoreStaffByEmail($email: String!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffByEmail(email: $email, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": types.AssignStoreStaffByEmailDocument,
+    "\n  mutation AssignStoreStaffRole($userId: ID!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffRole(userId: $userId, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": types.AssignStoreStaffRoleDocument,
+    "\n  mutation RemoveStoreStaff($userId: ID!, $storeId: ID!) {\n    removeStoreStaff(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n": types.RemoveStoreStaffDocument,
     "\n  query AdminUserAccess($userId: ID!) {\n    userAccess(userId: $userId) {\n      userId role permissions degraded\n      stores { id name isActive address { street city } }\n    }\n  }\n": types.AdminUserAccessDocument,
     "\n  query AdminRoles {\n    roles { name description inherits permissions effectivePermissions userCount }\n  }\n": types.AdminRolesDocument,
     "\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": types.AssignUserRoleDocument,
@@ -400,6 +408,22 @@ export function graphql(source: "\n  mutation UpdateStore($id: ID!, $input: Stor
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query AdminUsers($limit: Int!, $offset: Int!) {\n    users(limit: $limit, offset: $offset) {\n      id name email role isActive createdAt\n    }\n  }\n"): (typeof documents)["\n  query AdminUsers($limit: Int!, $offset: Int!) {\n    users(limit: $limit, offset: $offset) {\n      id name email role isActive createdAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query StoreStaff($storeId: ID!, $limit: Int!, $offset: Int!) {\n    storeStaff(storeId: $storeId, limit: $limit, offset: $offset) {\n      id name email role isActive\n    }\n  }\n"): (typeof documents)["\n  query StoreStaff($storeId: ID!, $limit: Int!, $offset: Int!) {\n    storeStaff(storeId: $storeId, limit: $limit, offset: $offset) {\n      id name email role isActive\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AssignStoreStaffByEmail($email: String!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffByEmail(email: $email, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"): (typeof documents)["\n  mutation AssignStoreStaffByEmail($email: String!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffByEmail(email: $email, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AssignStoreStaffRole($userId: ID!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffRole(userId: $userId, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"): (typeof documents)["\n  mutation AssignStoreStaffRole($userId: ID!, $storeId: ID!, $role: UserRole!) {\n    assignStoreStaffRole(userId: $userId, storeId: $storeId, role: $role) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemoveStoreStaff($userId: ID!, $storeId: ID!) {\n    removeStoreStaff(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"): (typeof documents)["\n  mutation RemoveStoreStaff($userId: ID!, $storeId: ID!) {\n    removeStoreStaff(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
