@@ -17,7 +17,7 @@ export const DASHBOARD_SCREENS: readonly DashboardScreen[] = [
   { id: 'reportes', path: '/admin/reportes', permission: 'reports:view', implemented: true },
   { id: 'sucursales', path: '/admin/sucursales', permission: 'stores:manage', implemented: true },
   { id: 'usuarios', path: '/admin/usuarios', permission: 'users:manage', implemented: true },
-  { id: 'auditoria', path: '/admin/auditoria', permission: 'audit:view', implemented: false },
+  { id: 'auditoria', path: '/admin/auditoria', permission: 'audit:view', implemented: true },
 ]
 
 /** The `/app/...` URL of a screen. */
