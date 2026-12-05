@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
@@ -18,10 +20,18 @@ import RequireShopperAuth from './auth/RequireShopperAuth'
 import ShopperAccountPage from './pages/shopper/ShopperAccountPage'
 import ShopperOrdersPage from './pages/shopper/ShopperOrdersPage'
 
+const CatalogAdminPage = lazy(() => import('./pages/dashboard/catalog/CatalogAdminPage'))
+
+function DashboardLoading() {
+  const { t } = useTranslation()
+  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('adminContent.loading')}</div>
+}
+
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
 const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   'pedidos-sucursal': { path: 'sucursal/pedidos/:id?', element: <OrdersPage /> },
   inventario: { path: 'sucursal/inventario', element: <InventoryPage /> },
+  productos: { path: 'admin/catalogo', element: <Suspense fallback={<DashboardLoading />}><CatalogAdminPage /></Suspense> },
 }
 
 function App() {

@@ -2,23 +2,15 @@ import { useQuery } from '@apollo/client/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { collectionUrl, readCollection, type Collection } from '../catalog/collections'
-import { PAGE_SIZE, useCollectionPage } from '../catalog/useCollectionPage'
+import { readCollection, type Collection } from '../catalog/collections'
+import { PAGE_SIZE } from '../catalog/useCollectionPage'
 import { categoryEmoji } from '../categoryIcon'
 import { formatMoney } from '../format'
-import { CategoriesQuery, ProductsQuery, StoresQuery } from '../graphql/operations'
+import { CategoriesQuery, CollectionProductsQuery, ProductByIdQuery, ProductsQuery, StorefrontContentQuery, StoresQuery } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
 const ALL = ''
 
-
-const bannerKeys = [
-  { key: 'best', theme: 'banner-orange' },
-  { key: 'fresh', theme: 'banner-green' },
-  { key: 'pantry', theme: 'banner-cream' },
-  { key: 'deals', theme: 'banner-coral' },
-  { key: 'delivery', theme: 'banner-amber' },
-] as const
 
 type CatalogProduct = {
   id: string
@@ -30,10 +22,6 @@ type CatalogProduct = {
   imageUrl: string | null
   store: { id: string; name: string }
   category: { id: string; name: string }
-}
-
-function Lines({ text }: { text: string }) {
-  return <>{text.split('\n').map((line, index) => <span key={index}>{line}<br /></span>)}</>
 }
 
 function DeliveryCard() {
@@ -84,7 +72,7 @@ type StorefrontProps = {
 }
 
 function Storefront({ user, favoriteIds, onFavorite, productsForLists, category, storeId, page, onFilter, onSubmitSearch, onAdd, busy, search, onSearchChange }: StorefrontProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   useDocumentTitle('meta.title')
   const [darkMode, setDarkMode] = useState(false)
 
@@ -96,12 +84,26 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
 
   const location = useLocation()
   const collection = readCollection(new URLSearchParams(location.search).get('collection'))
-  const selection = useCollectionPage(collection, storeId, category, search, page)
-  function collectionLink(value: Collection) {
-    return collectionUrl(location.search, value)
-  }
   const categoriesQuery = useQuery(CategoriesQuery, { notifyOnNetworkStatusChange: true })
   const storesQuery = useQuery(StoresQuery)
+  const contentStoreId = storeId || storesQuery.data?.stores[0]?.id || ''
+  const contentQuery = useQuery(StorefrontContentQuery, { skip: !contentStoreId, variables: { storeId: contentStoreId } })
+  const content = contentQuery.data?.storefrontContent
+  const collectionId = content?.collections.find(item => item.slug === collection)?.id
+  const collectionProductsQuery = useQuery(CollectionProductsQuery, {
+    skip: !collection || !collectionId || !contentStoreId,
+    variables: { collectionId: collectionId ?? '', storeId: contentStoreId, offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE + 1 },
+    notifyOnNetworkStatusChange: true,
+  })
+  const productId = new URLSearchParams(location.search).get('product') ?? ''
+  const productQuery = useQuery(ProductByIdQuery, { skip: !productId, variables: { id: productId } })
+  function collectionLink(value: Collection, scopedStoreId = contentStoreId) {
+    const params = new URLSearchParams(location.search)
+    for (const key of ['category', 'page', 'q', 'product']) params.delete(key)
+    params.set('collection', value)
+    if (scopedStoreId) params.set('store', scopedStoreId)
+    return '/?' + params.toString() + '#catalogo'
+  }
   const productsQuery = useQuery(ProductsQuery, {
     skip: !!collection,
     variables: { storeId: storeId || null, categoryId: category || null, search: search.trim() || null, offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE + 1 },
@@ -111,15 +113,16 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
     () => [...(categoriesQuery.data?.categories ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
     [categoriesQuery.data],
   )
-  const products = collection ? selection.products : productsQuery.data?.products
-  const loading = collection ? selection.loading : productsQuery.loading
-  const error = collection ? selection.error : productsQuery.error
+  const products = collection ? collectionProductsQuery.data?.collectionProducts : productsQuery.data?.products
+  const loading = collection ? collectionProductsQuery.loading || (!collectionId && contentQuery.loading) : productsQuery.loading
+  const error = collection ? collectionProductsQuery.error ?? contentQuery.error : productsQuery.error
 
   useEffect(() => {
     if (location.hash === '#catalogo') document.getElementById('catalogo')?.scrollIntoView?.()
   }, [collection, location.hash])
 
-  const banner = bannerKeys[bannerIndex]
+  const banners = content?.banners ?? []
+  const banner = banners[bannerIndex]
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
@@ -139,10 +142,12 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   useEffect(() => {
     if (reducedMotion || bannerPaused || bannerFocused || bannerHovered) return
     const timer = window.setInterval(() => {
-      setBannerIndex((current) => (current + 1) % bannerKeys.length)
+      setBannerIndex((current) => (current + 1) % Math.max(banners.length, 1))
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [reducedMotion, bannerPaused, bannerFocused, bannerHovered])
+  }, [reducedMotion, bannerPaused, bannerFocused, bannerHovered, banners.length])
+
+  useEffect(() => { if (bannerIndex >= banners.length) setBannerIndex(0) }, [bannerIndex, banners.length])
 
   function clearFilters(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
@@ -155,7 +160,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   }
 
   const retry = () => {
-    if (collection) return selection.retry()
+    if (collection) return void collectionProductsQuery.refetch().catch(() => undefined)
     void productsQuery.refetch().catch(() => undefined)
   }
   const retryCategories = () => { void categoriesQuery.refetch().catch(() => undefined) }
@@ -163,14 +168,18 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
 
   return <div className={darkMode ? 'storefront dark-mode' : 'storefront'}>
     <div className="storefront-inner">
-      <section className={`rotating-banner ${banner.theme}`} aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
-        <div className="banner-content" role="group" aria-roledescription={t('banners.slideRole')} aria-label={t('banners.slide', { number: bannerIndex + 1, count: bannerKeys.length })}><span>{t(`banners.${banner.key}.eyebrow`)}</span><h1><Lines text={t(`banners.${banner.key}.title`)} /></h1><p>{t(`banners.${banner.key}.description`)}</p><Link className="btn-brand" to={banner.key === 'deals' ? collectionLink('offers') : banner.key === 'fresh' || banner.key === 'pantry' ? collectionLink(banner.key) : location.search + (banner.key === 'delivery' ? '#delivery' : '#catalogo')}>{t(`banners.${banner.key}.action`)} <span aria-hidden="true">→</span></Link></div>
-        <img src="/pickaroo-kangaroo.png" alt={t('banners.mascotAlt')} />
-        <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + bannerKeys.length) % bannerKeys.length)} aria-label={t('banners.previous')}>‹</button>
-        <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % bannerKeys.length)} aria-label={t('banners.next')}>›</button>
-        <div className="banner-dots">{bannerKeys.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.key} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex} />)}</div>
-        {!reducedMotion && <button className="banner-toggle" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{bannerPaused ? '▶' : 'Ⅱ'}</button>}
-      </section>
+      {contentQuery.error && !content && <div className="state-box" role="alert"><span>{t('storefrontContent.error')}</span><button className="btn-brand" type="button" onClick={() => void contentQuery.refetch()}>{t('catalog.retry')}</button></div>}
+      {banner && <section className="rotating-banner promotion-banner" aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
+        <img className="promotion-banner-image" src={banner.imageUrl} alt={banner.imageAlt} loading={bannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={bannerIndex === 0 ? 'high' : 'auto'} />
+        <Link className="btn-brand promotion-banner-action" to={banner.productId ? `/?store=${banner.storeId ?? contentStoreId}&product=${banner.productId}#catalogo` : collectionLink(content?.collections.find(item => item.id === banner.collectionId)?.slug ?? '', banner.storeId ?? contentStoreId)}>{banner.actionLabel}<span aria-hidden="true"> →</span></Link>
+        {banners.length > 1 && <>
+          <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((bannerIndex - 1 + banners.length) % banners.length)} aria-label={t('banners.previous')}>‹</button>
+          <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((bannerIndex + 1) % banners.length)} aria-label={t('banners.next')}>›</button>
+          <div className="banner-dots">{banners.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.id} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex} />)}</div>
+          {!reducedMotion && <button className="banner-toggle" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{bannerPaused ? 'Reproducir' : 'Pausar'}</button>}
+        </>}
+      </section>}
+      {productId && <section className="product-destination" aria-labelledby="destination-product-title">{productQuery.loading && !productQuery.data && <p role="status">{t('catalog.loading')}</p>}{productQuery.error && <div role="alert"><p>{t('catalog.errorTitle')}</p><button type="button" onClick={() => void productQuery.refetch()}>{t('catalog.retry')}</button></div>}{productQuery.data?.product && <article><Link to={{ pathname: '/', search: `?store=${productQuery.data.product.store.id}` }} aria-label={t('catalog.closeProduct')}>×</Link>{productQuery.data.product.imageUrl && <img src={productQuery.data.product.imageUrl} alt={productQuery.data.product.name} /> }<div><h2 id="destination-product-title">{productQuery.data.product.name}</h2><p>{productQuery.data.product.description}</p><strong>{formatMoney(productQuery.data.product.effectivePrice, i18n.language)}</strong><button className="btn-brand" type="button" disabled={productQuery.data.product.stock < 1 || busy} onClick={() => onAdd(productQuery.data!.product!.id, productQuery.data!.product!.store)}>{t('product.addToCart', { name: productQuery.data.product.name })}</button></div></article>}{!productQuery.loading && !productQuery.error && !productQuery.data?.product && <p role="status">{t('catalog.productUnavailable')}</p>}</section>}
       <section className="category-section" id="categorias"><div className="section-heading"><div><span className="section-kicker">{t('categories.kicker')}</span><h2>{t('categories.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('categories.seeAll')}</a></div>
         <div className="category-pills">
           <button className={category === ALL ? 'active' : ''} onClick={() => onFilter({ category: ALL })} type="button" aria-pressed={category === ALL}><span aria-hidden="true">✦</span>{t('categories.all')}</button>
@@ -199,7 +208,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
           <button disabled={(products?.length ?? 0) <= PAGE_SIZE} onClick={() => onFilter({ page: String(page + 1) })}>{t('catalog.next')}</button>
         </nav>}
       </section>
-      <section className="portfolio-section" id="portafolios"><div className="section-heading"><div><span className="section-kicker">{t('portfolios.kicker')}</span><h2>{t('portfolios.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('portfolios.seeAll')}</a></div><div className="portfolio-grid"><Link className="portfolio-card portfolio-fresh" to={collectionLink('fresh')}><span>{t('portfolios.weekKicker')}</span><strong><Lines text={t('portfolios.weekTitle')} /></strong><small>{t('portfolios.weekAction')}</small></Link><Link className="portfolio-card portfolio-pantry" to={collectionLink('pantry')}><span>{t('portfolios.pantryKicker')}</span><strong><Lines text={t('portfolios.pantryTitle')} /></strong><small>{t('portfolios.pantryAction')}</small></Link><Link className="portfolio-card portfolio-coffee" to={collectionLink('coffee')}><span>{t('portfolios.enjoyKicker')}</span><strong><Lines text={t('portfolios.enjoyTitle')} /></strong><small>{t('portfolios.enjoyAction')}</small></Link></div></section>
+      <section className="portfolio-section" id="portafolios"><div className="section-heading"><div><span className="section-kicker">{t('portfolios.kicker')}</span><h2>{t('portfolios.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('portfolios.seeAll')}</a></div>{contentQuery.loading && !content && <p className="state-note" role="status">{t('storefrontContent.loading')}</p>}{content?.portfolios.length === 0 && <p className="state-note">{t('storefrontContent.emptyPortfolios')}</p>}<div className="portfolio-grid">{content?.portfolios.map(portfolio => <Link className="portfolio-card promotion-portfolio" key={portfolio.id} to={collectionLink(content.collections.find(item => item.id === portfolio.collectionId)?.slug ?? '', portfolio.storeId ?? contentStoreId)}>{portfolio.imageUrl && <img src={portfolio.imageUrl} alt={portfolio.imageAlt ?? ''} loading="lazy" />}<strong>{portfolio.name}</strong><small>{portfolio.description}</small></Link>)}</div></section>
       <section id="favoritos" className="my-8" aria-label={t('personal.favorites')}>
         <h2 className="text-xl font-bold">{t('personal.favorites')}</h2>
         {favoriteIds.length === 0 && <p>{t('personal.favoritesEmpty')}</p>}

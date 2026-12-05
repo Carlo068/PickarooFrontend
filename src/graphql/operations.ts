@@ -30,6 +30,150 @@ export const ProductsQuery = graphql(`
   }
 `)
 
+export const StorefrontContentQuery = graphql(`
+  query StorefrontContent($storeId: ID!) {
+    storefrontContent(storeId: $storeId) {
+      banners { id slot storeId imageUrl imageAlt actionLabel productId collectionId startsAt endsAt isActive }
+      collections { id name slug description storeId rule categoryId productIds imageUrl imageAlt sortOrder startsAt endsAt isActive }
+      portfolios { id name slug description storeId collectionId imageUrl imageAlt sortOrder startsAt endsAt isActive }
+    }
+  }
+`)
+
+export const CollectionProductsQuery = graphql(`
+  query CollectionProducts($collectionId: ID!, $storeId: ID!, $offset: Int!, $limit: Int!) {
+    collectionProducts(collectionId: $collectionId, storeId: $storeId, offset: $offset, limit: $limit) {
+      id name price effectivePrice activeDiscountPercent stock imageUrl
+      store { id name }
+      category { id name }
+    }
+  }
+`)
+
+export const ProductByIdQuery = graphql(`
+  query ProductById($id: ID!) {
+    product(id: $id) {
+      id name description price effectivePrice activeDiscountPercent stock imageUrl unit isActive
+      store { id name }
+      category { id name }
+    }
+  }
+`)
+
+export const AdminProductsQuery = graphql(`
+  query AdminProducts($storeId: ID) {
+    products(storeId: $storeId, activeOnly: false, limit: 100, offset: 0) {
+      id name description price imageUrl unit stock isActive
+      store { id name }
+      category { id name }
+    }
+  }
+`)
+
+export const AdminCollectionsQuery = graphql(`
+  query AdminCollections($storeId: ID, $activeOnly: Boolean!) {
+    commercialCollections(storeId: $storeId, activeOnly: $activeOnly) { id name slug description storeId rule categoryId productIds imageUrl imageAlt sortOrder startsAt endsAt isActive }
+  }
+`)
+
+export const AdminPortfoliosQuery = graphql(`
+  query AdminPortfolios($storeId: ID, $activeOnly: Boolean!) {
+    portfolios(storeId: $storeId, activeOnly: $activeOnly) { id name slug description storeId collectionId imageUrl imageAlt sortOrder startsAt endsAt isActive }
+  }
+`)
+
+export const AdminBannersQuery = graphql(`
+  query AdminBanners($storeId: ID) {
+    homeBanners(storeId: $storeId) { id slot storeId imageUrl imageAlt actionLabel productId collectionId startsAt endsAt isActive }
+  }
+`)
+
+export const AdminCatalogContentQuery = graphql(`
+  query AdminCatalogContent($storeId: ID) {
+    products(storeId: $storeId, activeOnly: false, limit: 100, offset: 0) {
+      id name description price imageUrl unit stock isActive
+      store { id name }
+      category { id name }
+    }
+    categories { id name icon sortOrder }
+    commercialCollections(storeId: $storeId, activeOnly: false) { id name slug description storeId rule categoryId productIds imageUrl imageAlt sortOrder startsAt endsAt isActive }
+    portfolios(storeId: $storeId, activeOnly: false) { id name slug description storeId collectionId imageUrl imageAlt sortOrder startsAt endsAt isActive }
+    homeBanners(storeId: $storeId) { id slot storeId imageUrl imageAlt actionLabel productId collectionId startsAt endsAt isActive }
+  }
+`)
+
+export const UploadCatalogImageMutation = graphql(`
+  mutation UploadCatalogImage($storeId: ID!, $dataUrl: String!) {
+    uploadCatalogImage(storeId: $storeId, dataUrl: $dataUrl) { url publicId }
+  }
+`)
+
+export const CreateProductMutation = graphql(`
+  mutation CreateProduct($input: ProductInput!) {
+    createProduct(input: $input) { id name description price imageUrl unit stock isActive store { id name } category { id name } }
+  }
+`)
+
+export const UpdateProductMutation = graphql(`
+  mutation UpdateProduct($id: ID!, $input: ProductUpdateInput!) {
+    updateProduct(id: $id, input: $input) { id name description price imageUrl unit stock isActive store { id name } category { id name } }
+  }
+`)
+
+export const SetProductActiveMutation = graphql(`
+  mutation SetProductActive($id: ID!, $active: Boolean!) {
+    setProductActive(id: $id, active: $active) { id isActive }
+  }
+`)
+
+export const CreateCommercialCollectionMutation = graphql(`
+  mutation CreateCommercialCollection($input: CommercialCollectionInput!) {
+    createCommercialCollection(input: $input) { id }
+  }
+`)
+
+export const UpdateCommercialCollectionMutation = graphql(`
+  mutation UpdateCommercialCollection($id: ID!, $input: CommercialCollectionInput!) {
+    updateCommercialCollection(id: $id, input: $input) { id }
+  }
+`)
+
+export const SetCommercialCollectionActiveMutation = graphql(`
+  mutation SetCommercialCollectionActive($id: ID!, $active: Boolean!) {
+    setCommercialCollectionActive(id: $id, active: $active) { id isActive }
+  }
+`)
+
+export const CreatePortfolioMutation = graphql(`
+  mutation CreatePortfolio($input: PortfolioInput!) {
+    createPortfolio(input: $input) { id }
+  }
+`)
+
+export const UpdatePortfolioMutation = graphql(`
+  mutation UpdatePortfolio($id: ID!, $input: PortfolioInput!) {
+    updatePortfolio(id: $id, input: $input) { id }
+  }
+`)
+
+export const SetPortfolioActiveMutation = graphql(`
+  mutation SetPortfolioActive($id: ID!, $active: Boolean!) {
+    setPortfolioActive(id: $id, active: $active) { id isActive }
+  }
+`)
+
+export const SaveHomeBannerMutation = graphql(`
+  mutation SaveHomeBanner($input: HomeBannerInput!) {
+    saveHomeBanner(input: $input) { id slot isActive }
+  }
+`)
+
+export const SetHomeBannerActiveMutation = graphql(`
+  mutation SetHomeBannerActive($id: ID!, $active: Boolean!) {
+    setHomeBannerActive(id: $id, active: $active) { id isActive }
+  }
+`)
+
 // The menu is a tree of unknown depth; GraphQL needs a fixed one, so three levels are requested
 // (today the API has two: container -> page).
 export const LoginMutation = graphql(`

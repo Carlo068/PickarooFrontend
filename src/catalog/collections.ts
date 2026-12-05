@@ -1,10 +1,9 @@
 import type { StorefrontProductsQuery } from '../gql/graphql'
 
-export const collections = ['fresh', 'pantry', 'coffee', 'offers'] as const
-export type Collection = typeof collections[number]
+export type Collection = string
 
 export function readCollection(value: string | null): Collection | undefined {
-  return collections.find(collection => collection === value)
+  return value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : undefined
 }
 
 export function collectionUrl(search: string, collection: Collection): string {
@@ -23,5 +22,5 @@ const terms = {
 export function matchesCollection(product: StorefrontProductsQuery['products'][number], collection: Collection) {
   if (collection === 'offers') return product.activeDiscountPercent > 0
   const label = (product.category.name + ' ' + product.name).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  return terms[collection].test(label)
+  return terms[collection as keyof typeof terms]?.test(label) ?? false
 }
