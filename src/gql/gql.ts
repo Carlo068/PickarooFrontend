@@ -91,6 +91,7 @@ type Documents = {
     "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditEventsDocument,
     "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditByActorDocument,
     "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditByTargetDocument,
+    "\n  query DeliveryMapOrders($storeId: ID) {\n    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {\n      id number mode status\n      store { id name }\n      driver { id name }\n      driverLocation { lat lng updatedAt ageSeconds }\n    }\n  }\n": typeof types.DeliveryMapOrdersDocument,
 };
 const documents: Documents = {
     "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
@@ -170,6 +171,7 @@ const documents: Documents = {
     "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditEventsDocument,
     "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditByActorDocument,
     "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditByTargetDocument,
+    "\n  query DeliveryMapOrders($storeId: ID) {\n    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {\n      id number mode status\n      store { id name }\n      driver { id name }\n      driverLocation { lat lng updatedAt ageSeconds }\n    }\n  }\n": types.DeliveryMapOrdersDocument,
 };
 
 /**
@@ -494,6 +496,10 @@ export function graphql(source: "\n  query AdminAuditByActor($actorId: ID!, $lim
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"): (typeof documents)["\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DeliveryMapOrders($storeId: ID) {\n    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {\n      id number mode status\n      store { id name }\n      driver { id name }\n      driverLocation { lat lng updatedAt ageSeconds }\n    }\n  }\n"): (typeof documents)["\n  query DeliveryMapOrders($storeId: ID) {\n    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {\n      id number mode status\n      store { id name }\n      driver { id name }\n      driverLocation { lat lng updatedAt ageSeconds }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
