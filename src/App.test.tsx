@@ -52,7 +52,17 @@ describe('storefront', () => {
   })
 
   it('exposes carousel controls and selected categories to assistive technology', async () => {
-    server.use(...catalogHandlers)
+    server.use(
+      gateway.query('StorefrontContent', () => HttpResponse.json({ data: { storefrontContent: {
+        banners: [
+          { id: 'banner-1', slot: 1, storeId: 's1', imageUrl: 'https://img.test/promo-1.webp', imageAlt: 'Fruta fresca', actionLabel: 'Comprar fruta', productId: 'p1', collectionId: null, startsAt: null, endsAt: null, isActive: true },
+          { id: 'banner-2', slot: 2, storeId: 's1', imageUrl: 'https://img.test/promo-2.webp', imageAlt: 'Ofertas', actionLabel: 'Ver ofertas', productId: null, collectionId: 'c-offers', startsAt: null, endsAt: null, isActive: true },
+        ],
+        collections: [],
+        portfolios: [],
+      } } })),
+      ...catalogHandlers,
+    )
     const user = userEvent.setup()
     renderApp('/')
     await screen.findByText('Manzanas Rojas')
@@ -212,7 +222,10 @@ describe('storefront', () => {
   })
 
   it('stores favourites per signed-in shopper and requires sign-in before adding to the cart', async () => {
-    server.use(...catalogHandlers)
+    server.use(
+      ...catalogHandlers,
+      gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: { store: null, itemCount: 0, items: [], unavailable: [], quoteError: null, quote: null } } })),
+    )
     const user = userEvent.setup()
     storeSession()
     server.use(sessionHandler('customer'))

@@ -26,6 +26,7 @@ export const products = [
 ]
 
 export const catalogHandlers = [
+  gateway.query('StorefrontContent', () => HttpResponse.json({ data: { storefrontContent: { banners: [], collections: [], portfolios: [] } } })),
   gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories } })),
   gateway.query('Stores', () => HttpResponse.json({ data: { stores } })),
   gateway.query('StorefrontProducts', ({ variables: v }) => HttpResponse.json({ data: { products: products.filter(p =>
