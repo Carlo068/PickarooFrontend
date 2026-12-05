@@ -121,7 +121,7 @@
     },
     "delivery": {
       "eyebrow": "ENTREGA A TU RITMO",
-      "title": "Domicilio o\npickup.",
+      "title": "A domicilio o\nrecoger en tienda.",
       "description": "Elige cómo recibir tus productos y nosotros hacemos el resto.",
       "action": "Elegir entrega"
     }
@@ -306,7 +306,7 @@
     "pickupText": "Preparamos tu pedido y lo dejamos listo en tu Pickaroo más cercano.",
     "deliveryOption": "Domicilio",
     "deliveryPrice": "Desde $39",
-    "pickupOption": "Pickup",
+    "pickupOption": "Recoger en tienda",
     "pickupPrice": "Gratis"
   },
   "personal": {
