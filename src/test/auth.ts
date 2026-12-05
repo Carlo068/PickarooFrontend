@@ -28,6 +28,11 @@ const sucursal = group('sucursal', 'Sucursal', 2, [
   leaf('pedidos-sucursal', 'Pedidos de la sucursal', 1, '/sucursal/pedidos'),
   leaf('inventario', 'Inventario', 2, '/sucursal/inventario'),
 ])
+const ownerSucursal = group('sucursal', 'Sucursal', 2, [
+  leaf('pedidos-sucursal', 'Pedidos de la sucursal', 1, '/sucursal/pedidos'),
+  leaf('inventario', 'Inventario', 2, '/sucursal/inventario'),
+  leaf('personal', 'Mi personal', 3, '/sucursal/personal'),
+])
 const reparto = group('reparto', 'Reparto', 3, [leaf('entregas', 'Entregas', 1, '/reparto/entregas')])
 const adminItems = [
   leaf('productos', 'Productos y paquetes', 1, '/admin/catalogo'),
@@ -46,7 +51,7 @@ export const deliveryAccess = access('u3', 'DELIVERY', ['orders:deliver'])
 export const adminUser = user('u4', 'Rosa Admin', 'ADMIN')
 export const adminAccess = access(
   'u4', 'ADMIN',
-  ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'users:manage', 'audit:view', 'scope:all_stores'],
+  ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'staff:manage', 'users:manage', 'audit:view', 'scope:all_stores'],
   [],
 )
 export const allStores = [centro, norte, { __typename: 'Store', id: 's3', name: 'Sur' }]
@@ -55,7 +60,7 @@ export const menus = {
   staff: [tienda, sucursal],
   customer: [tienda],
   delivery: [tienda, reparto],
-  admin: [tienda, sucursal, reparto, group('administracion', 'Administración', 4, adminItems)],
+  admin: [tienda, ownerSucursal, reparto, group('administracion', 'Administración', 4, adminItems)],
 }
 
 export type Kind = 'staff' | 'customer' | 'delivery' | 'admin'

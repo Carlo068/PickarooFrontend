@@ -26,6 +26,7 @@ const AdminStoresPage = lazy(() => import('./pages/dashboard/stores/AdminStoresP
 const AdminUsersPage = lazy(() => import('./pages/dashboard/users/AdminUsersPage'))
 const AdminAuditPage = lazy(() => import('./pages/dashboard/audit/AdminAuditPage'))
 const DeliveriesPage = lazy(() => import('./pages/dashboard/deliveries/DeliveriesPage'))
+const StoreStaffPage = lazy(() => import('./pages/dashboard/stores/StoreStaffPage'))
 
 function DashboardLoading() {
   const { t } = useTranslation()
@@ -39,6 +40,7 @@ const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   productos: { path: 'admin/catalogo', element: <Suspense fallback={<DashboardLoading />}><CatalogAdminPage /></Suspense> },
   reportes: { path: 'admin/reportes', element: <Suspense fallback={<DashboardLoading />}><AdminReportsPage /></Suspense> },
   sucursales: { path: 'admin/sucursales', element: <Suspense fallback={<DashboardLoading />}><AdminStoresPage /></Suspense> },
+  personal: { path: 'sucursal/personal', element: <Suspense fallback={<DashboardLoading />}><StoreStaffPage /></Suspense> },
   usuarios: { path: 'admin/usuarios', element: <Suspense fallback={<DashboardLoading />}><AdminUsersPage /></Suspense> },
   auditoria: { path: 'admin/auditoria', element: <Suspense fallback={<DashboardLoading />}><AdminAuditPage /></Suspense> },
   entregas: { path: 'reparto/entregas', element: <Suspense fallback={<DashboardLoading />}><DeliveriesPage /></Suspense> },
