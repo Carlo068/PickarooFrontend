@@ -92,13 +92,53 @@ export const AdminCatalogContentQuery = graphql(`
   query AdminCatalogContent($storeId: ID) {
     products(storeId: $storeId, activeOnly: false, limit: 100, offset: 0) {
       id name description price imageUrl unit stock isActive
+      discounts { id percent label startsAt endsAt isCurrent }
       store { id name }
       category { id name }
+    }
+    packages(storeId: $storeId, activeOnly: false) {
+      id name description price imageUrl isActive availableStock alaCarteTotal savings
+      store { id name }
+      items { productId quantity product { id name imageUrl isActive } }
     }
     categories { id name icon sortOrder }
     commercialCollections(storeId: $storeId, activeOnly: false) { id name slug description storeId rule categoryId productIds imageUrl imageAlt sortOrder startsAt endsAt isActive }
     portfolios(storeId: $storeId, activeOnly: false) { id name slug description storeId collectionId imageUrl imageAlt sortOrder startsAt endsAt isActive }
     homeBanners(storeId: $storeId) { id slot storeId imageUrl imageAlt actionLabel productId collectionId startsAt endsAt isActive }
+  }
+`)
+
+export const CreatePackageMutation = graphql(`
+  mutation CreatePackage($input: PackageInput!) {
+    createPackage(input: $input) { id name description price imageUrl isActive availableStock store { id name } items { productId quantity product { id name } } }
+  }
+`)
+
+export const UpdatePackageMutation = graphql(`
+  mutation UpdatePackage($id: ID!, $input: PackageUpdateInput!) {
+    updatePackage(id: $id, input: $input) { id name description price imageUrl isActive availableStock store { id name } items { productId quantity product { id name } } }
+  }
+`)
+
+export const SetPackageActiveMutation = graphql(`
+  mutation SetPackageActive($id: ID!, $active: Boolean!) {
+    setPackageActive(id: $id, active: $active) { id isActive }
+  }
+`)
+
+export const AddProductDiscountMutation = graphql(`
+  mutation AddProductDiscount($productId: ID!, $input: DiscountInput!) {
+    addProductDiscount(productId: $productId, input: $input) {
+      id discounts { id percent label startsAt endsAt isCurrent }
+    }
+  }
+`)
+
+export const RemoveProductDiscountMutation = graphql(`
+  mutation RemoveProductDiscount($productId: ID!, $discountId: ID!) {
+    removeProductDiscount(productId: $productId, discountId: $discountId) {
+      id discounts { id percent label startsAt endsAt isCurrent }
+    }
   }
 `)
 
