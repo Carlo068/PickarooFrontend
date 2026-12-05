@@ -6,7 +6,7 @@ import NoDashboardAccess from './NoDashboardAccess'
 import { useAuth } from './useAuth'
 
 /**
- * Guards the dashboard routes: loading screen, redirect to /login (keeping the page in `next`, except after an explicit sign-out),
+ * Guards the dashboard routes: loading screen, redirect to /login (keeping the page in `next`, except after explicit sign-out),
  * or the no-access page for users without dashboard permissions (customers).
  * A degraded session (permissions could not be loaded) is let through so the layout can warn about it.
  */
@@ -34,7 +34,6 @@ function RequireAuth({ children }: { children: ReactNode }) {
     )
   }
   if (status === 'signedOut') {
-    // `next` is for involuntary redirects only; an explicit sign-out must not leave a way back.
     if (explicitSignOut) return <Navigate to="/login" replace />
     return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   }

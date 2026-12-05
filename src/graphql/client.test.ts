@@ -1,7 +1,7 @@
-import { HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { gateway } from '../test/fixtures'
 import { describe, expect, it } from 'vitest'
-import { clearToken, setToken } from '../auth/tokenStorage'
+import { clearToken, getToken, setToken } from '../auth/tokenStorage'
 import { server } from '../test/server'
 import { createApolloClient } from './client'
 import { CategoriesQuery } from './operations'
@@ -30,5 +30,31 @@ describe('auth link', () => {
     setToken('secret-token')
     await createApolloClient('http://localhost:4000/').query({ query: CategoriesQuery })
     expect(seen).toEqual(['Bearer secret-token'])
+  })
+
+  it('retries a late UNAUTHENTICATED response with the current token without clearing a newer login', async () => {
+    clearToken()
+    setToken('old-token')
+    const seen: Array<string | null> = []
+    let signalStarted!: () => void
+    const firstRequestStarted = new Promise<void>(resolve => { signalStarted = resolve })
+    server.use(gateway.query('StorefrontCategories', async ({ request }) => {
+      const authorization = request.headers.get('authorization')
+      seen.push(authorization)
+      if (authorization === 'Bearer old-token') {
+        signalStarted()
+        await delay(50)
+        return HttpResponse.json({ errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] })
+      }
+      return HttpResponse.json({ data: { categories: [] } })
+    }))
+
+    const pending = createApolloClient('http://localhost:4000/').query({ query: CategoriesQuery })
+    await firstRequestStarted
+    setToken('new-token')
+    await expect(pending).resolves.toMatchObject({ data: { categories: [] } })
+
+    expect(seen).toEqual(['Bearer old-token', 'Bearer new-token'])
+    expect(getToken()).toBe('new-token')
   })
 })

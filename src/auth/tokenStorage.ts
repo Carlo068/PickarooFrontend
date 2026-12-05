@@ -1,5 +1,5 @@
-// The only place that touches the auth token and its expiry. Login, restore and logout build on it,
-// Refresh credentials are kept only for the current browser tab, never localStorage.
+// The only place that touches auth credentials. Access tokens sync across tabs in localStorage;
+// refresh credentials stay scoped to the current tab in sessionStorage (or memory if unavailable).
 const TOKEN_KEY = 'pickaroo.token'
 const EXPIRY_KEY = 'pickaroo.tokenExpiresAt'
 const REFRESH_KEY = 'pickaroo.refreshToken'
@@ -53,6 +53,18 @@ export function clearToken(): void {
   } catch {
     // Storage unavailable: nothing to clear.
   }
+  clearRefreshToken()
+}
+
+/** Clears only this tab's refresh credential, without changing the shared access token. */
+export function clearRefreshToken(): void {
   try { window.sessionStorage.removeItem(REFRESH_KEY) } catch { /* Storage unavailable. */ }
   memoryRefreshToken = null
+}
+
+/** Clear an expired credential only if it is still the active token. */
+export function clearTokenIfMatches(expectedToken: string): boolean {
+  if (getToken() !== expectedToken) return false
+  clearToken()
+  return true
 }

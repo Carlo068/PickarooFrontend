@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, delay } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -184,6 +184,17 @@ describe('session restore', () => {
     expect(getToken()).toBeNull()
   })
 
+  it('silently restores to the public storefront when an old token is rejected there', async () => {
+    storeSession()
+    server.use(gateway.query('Session', () => errorResponse('UNAUTHENTICATED')), ...catalogHandlers)
+    const { router } = renderApp('/')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+    expect(getToken()).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Tu sesión expiró, inicia sesión de nuevo.')).not.toBeInTheDocument()
+  })
+
   it('keeps the token and offers a retry when the server is unreachable', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     storeSession()
@@ -242,6 +253,21 @@ describe('expired session during use', () => {
     expect(await screen.findByRole('heading', { name: 'Inventario' })).toBeInTheDocument()
     expect(screen.queryByText('Tu sesión expiró, inicia sesión de nuevo.')).not.toBeInTheDocument()
   })
+
+  it('keeps the public storefront open and quiet when a background request finds an expired token', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'), ...catalogHandlers)
+    const { client, router } = renderApp('/')
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+
+    server.use(gateway.query('StorefrontProducts', () => errorResponse('UNAUTHENTICATED')))
+    await client.query({ query: ProductsQuery, variables: { storeId: null, categoryId: null, search: null, offset: 0, limit: 100 } }).catch(() => undefined)
+
+    await waitFor(() => expect(getToken()).toBeNull())
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Tu sesión expiró, inicia sesión de nuevo.')).not.toBeInTheDocument()
+  })
 })
 
 describe('sign out', () => {
@@ -279,6 +305,87 @@ describe('sign out', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/)
     expect(getToken()).toBeNull()
     consoleError.mockRestore()
+  })
+
+  it('clears local auth before waiting for logout and sends the captured token', async () => {
+    storeSession()
+    let signalStarted!: () => void
+    let finishResponse!: () => void
+    const logoutStarted = new Promise<void>(resolve => { signalStarted = resolve })
+    const response = new Promise<void>(resolve => { finishResponse = resolve })
+    let authorization: string | null = null
+    server.use(
+      sessionHandler('staff'),
+      gateway.mutation('Logout', async ({ request }) => {
+        authorization = request.headers.get('authorization')
+        signalStarted()
+        await response
+        return HttpResponse.json({ data: { logout: true } })
+      }),
+    )
+    const user = userEvent.setup()
+    renderApp('/app')
+    await screen.findByText('Ana Gómez')
+
+    const clicking = user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    await logoutStarted
+    expect(getToken()).toBeNull()
+    expect(authorization).toBe('Bearer stored-token')
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+
+    finishResponse()
+    await clicking
+  })
+
+  it('uses next again on protected navigation after the immediate sign-out redirect', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'), logoutHandler())
+    const user = userEvent.setup()
+    const { router } = renderApp('/app')
+    await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+
+    await router.navigate('/app/sucursal/inventario')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.location.search).toContain('next=%2Fapp%2Fsucursal%2Finventario')
+  })
+})
+
+describe('session changes from another tab', () => {
+  it('signs out when another tab removes the shared access token', async () => {
+    storeSession()
+    server.use(sessionHandler('staff'))
+    const { router } = renderApp('/app')
+    expect(await screen.findByText('Ana Gómez')).toBeInTheDocument()
+    window.localStorage.removeItem('pickaroo.token')
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'pickaroo.token', oldValue: 'stored-token', newValue: null, storageArea: window.localStorage,
+    }))
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(getToken()).toBeNull()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('restores the new session when another tab signs in', async () => {
+    const sessionCalls = vi.fn()
+    server.use(gateway.query('Session', () => {
+      sessionCalls()
+      return HttpResponse.json({ data: { me: staffUser, myAccess: staffAccess, myMenu: [] } })
+    }))
+    const { router } = renderApp('/login?next=/app/sucursal/inventario')
+    await screen.findByRole('heading', { name: 'Iniciar sesión' })
+    window.localStorage.setItem('pickaroo.token', 'token-from-other-tab')
+    expect(getToken()).toBe('token-from-other-tab')
+    act(() => window.dispatchEvent(new StorageEvent('storage', {
+      key: 'pickaroo.token', oldValue: null, newValue: 'token-from-other-tab', storageArea: window.localStorage,
+    })))
+
+    await waitFor(() => expect(sessionCalls).toHaveBeenCalled())
+    expect(await screen.findByRole('heading', { name: 'Inventario' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/app/sucursal/inventario')
   })
 })
 

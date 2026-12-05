@@ -1,15 +1,16 @@
 import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, Observable } from '@apollo/client'
 import { SetContextLink } from '@apollo/client/link/context'
 import { ErrorLink } from '@apollo/client/link/error'
-import { clearToken, getRefreshToken, getToken, saveSessionToken } from '../auth/tokenStorage'
+import { clearTokenIfMatches, getRefreshToken, getToken, saveSessionToken } from '../auth/tokenStorage'
 import { emitSessionExpired } from '../auth/sessionEvents'
 import { hasErrorCode } from './errors'
 import { LOCALLY_HANDLED_OPERATIONS } from './operations'
+import { resolveGraphqlUrl } from './url'
 
-export const DEFAULT_GRAPHQL_URL = 'http://localhost:4000/'
+export { DEFAULT_GRAPHQL_URL } from './url'
 
 export function graphqlUrl(): string {
-  return import.meta.env.VITE_GRAPHQL_URL || DEFAULT_GRAPHQL_URL
+  return resolveGraphqlUrl(import.meta.env.VITE_GRAPHQL_URL, import.meta.env.PROD)
 }
 
 /** Adds `Authorization: Bearer <token>` only when a token is stored. */
@@ -23,9 +24,15 @@ export const authLink = new SetContextLink(({ headers }) => {
  * drop the token and tell the AuthProvider, which signs out and goes to /login. Login, logout and the
  * session restore handle their own errors, and without a token there is nothing to expire.
  */
-let refreshInFlight: Promise<string | null> | null = null
+interface RefreshAttempt {
+  accessToken: string
+  promise: Promise<string | null>
+}
 
-async function rotateRefreshToken(): Promise<string | null> {
+let refreshInFlight: RefreshAttempt | null = null
+
+async function rotateRefreshTokenFor(accessToken: string): Promise<string | null> {
+  if (getToken() !== accessToken) return getToken()
   const refreshToken = getRefreshToken()
   if (!refreshToken) return null
   const response = await fetch(graphqlUrl(), {
@@ -35,23 +42,85 @@ async function rotateRefreshToken(): Promise<string | null> {
   const result = await response.json()
   const session = result?.data?.refreshToken
   if (!response.ok || result?.errors?.length || !session) return null
+  // A user may have signed out or changed accounts while refresh was in flight.
+  if (getToken() !== accessToken) return getToken()
   saveSessionToken(session.token, session.expiresIn, session.refreshToken)
   return session.token
 }
 
+function rotateRefreshToken(accessToken: string): Promise<string | null> {
+  if (getToken() !== accessToken) return Promise.resolve(getToken())
+  if (refreshInFlight?.accessToken === accessToken) return refreshInFlight.promise
+
+  const attempt: RefreshAttempt = {
+    accessToken,
+    promise: rotateRefreshTokenFor(accessToken),
+  }
+  refreshInFlight = attempt
+  void attempt.promise.finally(() => {
+    if (refreshInFlight === attempt) refreshInFlight = null
+  }).catch(() => undefined)
+  return attempt.promise
+}
+
+function retryWithToken(operation: ApolloLink.Operation, forward: ApolloLink.ForwardFunction, token: string): Observable<ApolloLink.Result> {
+  operation.setContext(({ headers = {} }) => ({
+    headers: { ...headers, authorization: `Bearer ${token}` },
+    didRetryAuth: true,
+  }))
+  return forward(operation)
+}
+
 export const sessionErrorLink = new ErrorLink(({ error, operation, forward }) => {
   if (LOCALLY_HANDLED_OPERATIONS.includes(operation.operationName ?? '')) return
-  if (!hasErrorCode(error, 'UNAUTHENTICATED') || !getToken()) return
-  if (operation.getContext().didRetryAuth) {
-    clearToken(); emitSessionExpired(); return
+  if (!hasErrorCode(error, 'UNAUTHENTICATED')) return
+
+  const currentToken = getToken()
+  if (!currentToken) return
+  const authorization = operation.getContext().headers?.authorization
+  const failedToken = typeof authorization === 'string' && authorization.startsWith('Bearer ')
+    ? authorization.slice('Bearer '.length)
+    : null
+  const didRetry = operation.getContext().didRetryAuth === true
+
+  // A request from an old account must never clear a newer login. Retry once with the live token.
+  if (failedToken !== currentToken) {
+    if (didRetry) return
+    return retryWithToken(operation, forward, currentToken)
   }
-  refreshInFlight ??= rotateRefreshToken().finally(() => { refreshInFlight = null })
+
+  if (didRetry) {
+    if (clearTokenIfMatches(failedToken)) emitSessionExpired()
+    return
+  }
+
+  const refresh = rotateRefreshToken(failedToken)
   return new Observable(observer => {
-    void refreshInFlight!.then(token => {
-      if (!token) { clearToken(); emitSessionExpired(); observer.error(error); return }
-      operation.setContext(({ headers = {} }) => ({ headers: { ...headers, authorization: `Bearer ${token}` }, didRetryAuth: true }))
-      forward(operation).subscribe(observer)
-    }).catch(cause => { clearToken(); emitSessionExpired(); observer.error(cause) })
+    void refresh.then(token => {
+      const latestToken = getToken()
+      if (latestToken && latestToken !== failedToken) {
+        retryWithToken(operation, forward, latestToken).subscribe(observer)
+        return
+      }
+      if (!token) {
+        if (clearTokenIfMatches(failedToken)) emitSessionExpired()
+        observer.error(error)
+        return
+      }
+      if (latestToken !== token) {
+        observer.error(error)
+        return
+      }
+      retryWithToken(operation, forward, token).subscribe(observer)
+    }).catch(cause => {
+      const latestToken = getToken()
+      if (latestToken && latestToken !== failedToken) {
+        retryWithToken(operation, forward, latestToken).subscribe(observer)
+        return
+      }
+      if (clearTokenIfMatches(failedToken)) emitSessionExpired()
+      observer.error(cause)
+    })
   })
 })
 

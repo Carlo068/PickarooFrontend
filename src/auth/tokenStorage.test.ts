@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clearToken, getRefreshToken, getToken, isTokenExpired, saveSessionToken, setToken } from './tokenStorage'
+import { clearToken, clearTokenIfMatches, getRefreshToken, getToken, isTokenExpired, saveSessionToken, setToken } from './tokenStorage'
 
 describe('tokenStorage', () => {
   it('returns null when empty, stores, and clears the token', () => {
@@ -7,6 +7,14 @@ describe('tokenStorage', () => {
     setToken('abc')
     expect(getToken()).toBe('abc')
     clearToken()
+    expect(getToken()).toBeNull()
+  })
+
+  it('does not clear a newer access token when an old request expires', () => {
+    setToken('new-token')
+    expect(clearTokenIfMatches('old-token')).toBe(false)
+    expect(getToken()).toBe('new-token')
+    expect(clearTokenIfMatches('new-token')).toBe(true)
     expect(getToken()).toBeNull()
   })
 })

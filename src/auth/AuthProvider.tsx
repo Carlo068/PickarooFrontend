@@ -8,7 +8,7 @@ import { AuthContext } from './AuthContext'
 import type { AuthAccess, AuthContextValue, AuthStatus, AuthUser } from './AuthContext'
 import type { MenuNode } from './menu'
 import { onSessionExpired } from './sessionEvents'
-import { clearToken, getRefreshToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
+import { clearRefreshToken, clearToken, getRefreshToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
 
 interface AuthState {
   status: AuthStatus
@@ -21,6 +21,12 @@ interface AuthState {
 
 const SIGNED_OUT: AuthState = { status: 'signedOut', user: null, access: null, menu: [], unreachable: false, explicitSignOut: false }
 const LOADING: AuthState = { ...SIGNED_OUT, status: 'loading' }
+
+function isProtectedPath(pathname: string): boolean {
+  return pathname === '/app' || pathname.startsWith('/app/')
+    || pathname === '/cuenta' || pathname.startsWith('/cuenta/')
+    || pathname === '/mis-pedidos' || pathname.startsWith('/mis-pedidos/')
+}
 
 /** Only the token is persisted. A missing or already expired token means signed out, with no request. */
 function initialState(): AuthState {
@@ -46,9 +52,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     here.current = location
   })
+  useEffect(() => {
+    if (location.pathname !== '/login') return
+    const timeout = window.setTimeout(() => {
+      setState(current => current.explicitSignOut ? { ...current, explicitSignOut: false } : current)
+    }, 0)
+    return () => window.clearTimeout(timeout)
+  }, [location.pathname])
 
   const dropCache = useCallback(() => {
-    client.clearStore().catch(() => undefined)
+    return client.clearStore().catch(() => undefined)
   }, [client])
 
   const restore = useCallback(async () => {
@@ -67,8 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (hasErrorCode(error, 'UNAUTHENTICATED')) {
         clearToken()
         setState(SIGNED_OUT)
-        // A stored token the server rejects is an expired session too: explain it on the login page (unless already there).
-        if (here.current.pathname !== '/login') setSessionExpired(true)
+        // The public storefront stays public when a background request finds an expired token.
+        setSessionExpired(isProtectedPath(here.current.pathname))
       } else {
         // Network or SERVICE_UNAVAILABLE: the session may still be fine, so keep the token and offer a retry.
         setState({ ...LOADING, unreachable: true })
@@ -90,12 +103,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         dropCache()
         setState(SIGNED_OUT)
         const { pathname, search } = here.current
-        if (pathname === '/login') return
+        if (!isProtectedPath(pathname)) {
+          setSessionExpired(false)
+          return
+        }
         setSessionExpired(true)
         navigate(`/login?next=${encodeURIComponent(pathname + search)}`, { replace: true })
       }),
     [dropCache, navigate],
   )
+
+  // localStorage changes in another tab must invalidate stale in-memory identity and Apollo data.
+  useEffect(() => {
+    const syncOtherTabSession = (event: StorageEvent) => {
+      if ((event.key !== 'pickaroo.token' && event.key !== null)
+        || (event.storageArea !== null && event.storageArea !== window.localStorage)) return
+      const syncGeneration = ++generation.current
+      clearRefreshToken()
+      setSessionExpired(false)
+      const currentToken = getToken()
+      if (!currentToken) {
+        dropCache()
+        setState({ ...SIGNED_OUT, explicitSignOut: true })
+        navigate('/login', { replace: true })
+        return
+      }
+      restoreStarted.current = true
+      setState(LOADING)
+      void dropCache().then(() => {
+        if (generation.current !== syncGeneration || getToken() !== currentToken) return
+        void restore()
+      })
+    }
+    window.addEventListener('storage', syncOtherTabSession)
+    return () => window.removeEventListener('storage', syncOtherTabSession)
+  }, [dropCache, navigate, restore])
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -115,18 +157,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signOut = useCallback(async () => {
+    const token = getToken()
     generation.current++
+    clearToken()
+    dropCache()
+    setSessionExpired(false)
+    setState({ ...SIGNED_OUT, explicitSignOut: true })
+    navigate('/login', { replace: true })
     try {
-      await client.mutate({ mutation: LogoutMutation, fetchPolicy: 'no-cache' })
+      if (token) {
+        await client.mutate({
+          mutation: LogoutMutation,
+          context: { headers: { authorization: `Bearer ${token}` } },
+          fetchPolicy: 'no-cache',
+        })
+      }
     } catch {
       // Network failure or an already dead session: the local sign-out must happen anyway.
     }
-    clearToken()
-    dropCache()
-    // Flagged in the same update as the status: RequireAuth re-renders as soon as the user is signed out
-    // and, without the flag, would send them to /login?next=<current page>.
-    setState({ ...SIGNED_OUT, explicitSignOut: true })
-    navigate('/login', { replace: true })
   }, [client, dropCache, navigate])
 
   const clearSessionExpired = useCallback(() => setSessionExpired(false), [])
