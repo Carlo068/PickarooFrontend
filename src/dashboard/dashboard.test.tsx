@@ -160,10 +160,11 @@ describe('guarded routes', () => {
     const title = es.menu[target.id as keyof typeof es.menu]
 
     const first = await open(screenRoute(target), allowed)
-    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
-    // The orders and inventory screens are built; the others still show the placeholder.
+    expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : title })).toBeInTheDocument()
+    // Orders, inventory, and catalog management are implemented; other screens still show the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
+    else if (target.id === 'productos') expect(within(screen.getByRole('navigation', { name: 'Administración de contenido' })).getByRole('button', { name: 'Colecciones' })).toBeInTheDocument()
     else {
       const main = screen.getByRole('main')
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
@@ -194,7 +195,7 @@ describe('dashboard home', () => {
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = titles[index] === 'Pedidos de sucursal' || titles[index] === 'Inventario'
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })

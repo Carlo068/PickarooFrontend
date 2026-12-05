@@ -10,7 +10,12 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(async () => {
   window.localStorage.clear()
   window.sessionStorage.clear()
-  server.use(gateway.mutation('RefreshSession', () => HttpResponse.json({ errors: [{ message: 'refresh rejected', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] })))
+  server.use(
+    gateway.mutation('RefreshSession', () => HttpResponse.json({ errors: [{ message: 'refresh rejected', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] })),
+    gateway.query('Stores', () => HttpResponse.json({ data: { stores: [] } })),
+    gateway.query('AdminCatalogContent', () => HttpResponse.json({ data: { products: [], categories: [], commercialCollections: [], portfolios: [], homeBanners: [] } })),
+    gateway.query('ShopperLists', () => HttpResponse.json({ data: { shoppingLists: [] } })),
+  )
   await i18n.changeLanguage('es')
 })
 afterEach(() => {

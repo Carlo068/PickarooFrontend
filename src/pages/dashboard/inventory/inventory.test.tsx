@@ -662,6 +662,7 @@ describe('packages panel', () => {
 
   it('reloads the packages after a stock is saved', async () => {
     const { api } = await open('staff', demo(), PAGE, { packages: packages() })
+    await screen.findByRole('row', { name: /Arrachera/ })
     await panelReady()
     const before = api.calls.store.length
     const user = await type('Arrachera', '50')
