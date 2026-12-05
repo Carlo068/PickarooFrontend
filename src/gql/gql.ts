@@ -87,6 +87,10 @@ type Documents = {
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": typeof types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": typeof types.DeleteShopperListDocument,
     "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.ShopperAddressesDocument,
+    "\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n": typeof types.AdminAuditSummaryDocument,
+    "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditEventsDocument,
+    "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditByActorDocument,
+    "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditByTargetDocument,
 };
 const documents: Documents = {
     "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
@@ -162,6 +166,10 @@ const documents: Documents = {
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": types.DeleteShopperListDocument,
     "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": types.ShopperAddressesDocument,
+    "\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n": types.AdminAuditSummaryDocument,
+    "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditEventsDocument,
+    "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditByActorDocument,
+    "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditByTargetDocument,
 };
 
 /**
@@ -470,6 +478,22 @@ export function graphql(source: "\n  mutation DeleteShopperList($id: ID!) {\n   
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n"): (typeof documents)["\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"): (typeof documents)["\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"): (typeof documents)["\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"): (typeof documents)["\n  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {\n    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

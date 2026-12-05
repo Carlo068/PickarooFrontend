@@ -696,3 +696,33 @@ export const ShopperAddressesQuery = graphql(`
     }
   }
 `)
+
+export const AdminAuditSummaryQuery = graphql(`
+  query AdminAuditSummary($day: String) {
+    auditSummary(day: $day) { category type total failures }
+  }
+`)
+
+export const AdminAuditEventsQuery = graphql(`
+  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {
+    auditEvents(category: $category, day: $day, limit: $limit) {
+      id type category actorId actorRole targetType targetId success reason occurredAt
+    }
+  }
+`)
+
+export const AdminAuditByActorQuery = graphql(`
+  query AdminAuditByActor($actorId: ID!, $limit: Int) {
+    auditByActor(actorId: $actorId, limit: $limit) {
+      id type category actorId actorRole targetType targetId success reason occurredAt
+    }
+  }
+`)
+
+export const AdminAuditByTargetQuery = graphql(`
+  query AdminAuditByTarget($targetType: String!, $targetId: ID!, $limit: Int) {
+    auditByTarget(targetType: $targetType, targetId: $targetId, limit: $limit) {
+      id type category actorId actorRole targetType targetId success reason occurredAt
+    }
+  }
+`)

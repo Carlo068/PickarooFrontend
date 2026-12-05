@@ -29,6 +29,10 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
     gateway.query('AdminAssignableStores', () => HttpResponse.json({ data: { stores: [] } })),
     gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: [] } })),
     gateway.query('AdminRoles', () => HttpResponse.json({ data: { roles: [] } })),
+    gateway.query('AdminAuditSummary', () => HttpResponse.json({ data: { auditSummary: [{ __typename: 'AuditCount', category: 'ADMIN', type: 'ROLE_UPDATED', total: 2, failures: 0 }] } })),
+    gateway.query('AdminAuditEvents', () => HttpResponse.json({ data: { auditEvents: [{ __typename: 'AuditEvent', id: 'ev1', type: 'ROLE_UPDATED', category: 'ADMIN', actorId: 'user-1', actorRole: 'ADMIN', targetType: 'User', targetId: 'user-2', success: true, reason: null, occurredAt: '2026-12-05T12:00:00.000Z' }] } })),
+    gateway.query('AdminAuditByActor', ({ variables }) => HttpResponse.json({ data: { auditByActor: [{ __typename: 'AuditEvent', id: 'ev2', type: 'LOGIN_SUCCESS', category: 'SECURITY', actorId: variables.actorId, actorRole: 'ADMIN', targetType: null, targetId: null, success: true, reason: null, occurredAt: '2026-12-05T11:00:00.000Z' }] } })),
+    gateway.query('AdminAuditByTarget', () => HttpResponse.json({ data: { auditByTarget: [] } })),
   )
   const result = renderApp(path)
   await screen.findByRole('navigation', { name: 'Menú del panel' })
@@ -90,6 +94,19 @@ describe('sidebar', () => {
     const nav = sidebar()
     expect(within(nav).getByRole('link', { name: 'Inventario' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Pedidos de sucursal' })).not.toHaveAttribute('aria-current')
+  })
+})
+
+describe('admin audit', () => {
+  it('shows daily counts and drills into an actor history', async () => {
+    const user = userEvent.setup()
+    await open('/app/admin/auditoria', 'admin')
+    expect(await screen.findByRole('heading', { name: 'Auditoría' })).toBeInTheDocument()
+    expect(await screen.findByText('2')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Actividad de user-1' }))
+    expect(await screen.findByRole('heading', { name: 'Historial relacionado' })).toBeInTheDocument()
+    expect(await screen.findByText('Eventos de la persona user-1')).toBeInTheDocument()
+    expect(screen.getByText('login success')).toBeInTheDocument()
   })
 })
 
@@ -179,8 +196,9 @@ describe('guarded routes', () => {
     else if (target.id === 'reportes') expect(await screen.findByText('No hay demanda de componentes de paquetes en este periodo')).toBeInTheDocument()
     else if (target.id === 'sucursales') expect(await screen.findByText('Aún no hay sucursales')).toBeInTheDocument()
     else if (target.id === 'usuarios') expect(await screen.findByText('No hay cuentas en esta página')).toBeInTheDocument()
+    else if (target.id === 'auditoria') expect(await screen.findByRole('heading', { name: 'Resumen del día' })).toBeInTheDocument()
     else {
-      const main = screen.getByRole('main')
+      const main = screen.getAllByRole('main').at(-1)!
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
       expect(within(main).getByText('Esta sección todavía no está disponible.')).toBeInTheDocument()
       expect(within(main).getByRole('link', { name: 'Volver al panel' })).toHaveAttribute('href', '/app')
@@ -209,7 +227,7 @@ describe('dashboard home', () => {
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes', 'Sucursales', 'Usuarios'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })
