@@ -108,6 +108,22 @@ export const AdminCatalogContentQuery = graphql(`
   }
 `)
 
+export const AdminSalesReportQuery = graphql(`
+  query AdminSalesReport($from: DateTime!, $to: DateTime!, $storeId: ID) {
+    salesReport(from: $from, to: $to, storeId: $storeId) {
+      storeId storeName type itemId name quantity revenue orderCount
+    }
+  }
+`)
+
+export const AdminPackageComponentDemandQuery = graphql(`
+  query AdminPackageComponentDemand($from: DateTime!, $to: DateTime!, $storeId: ID) {
+    packageComponentDemand(from: $from, to: $to, storeId: $storeId) {
+      storeId storeName productId name quantityNeeded packagesSold inPackages
+    }
+  }
+`)
+
 export const CreatePackageMutation = graphql(`
   mutation CreatePackage($input: PackageInput!) {
     createPackage(input: $input) { id name description price imageUrl isActive availableStock store { id name } items { productId quantity product { id name } } }
