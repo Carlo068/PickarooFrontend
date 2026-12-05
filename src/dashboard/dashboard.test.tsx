@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import es from '../i18n/es.json'
 import { allStores, sessionHandler, storeSession } from '../test/auth'
 import type { Kind } from '../test/auth'
@@ -12,6 +12,11 @@ import { renderApp } from '../test/render'
 import { server } from '../test/server'
 import { DASHBOARD_SCREENS, screenRoute } from './screens'
 import { storeChoiceKey } from './storeChoice'
+
+vi.mock('../pages/dashboard/deliveries/DeliveryMap', async () => {
+  const React = await import('react')
+  return { default: (props: { labels: { map: string } }) => React.createElement('div', { role: 'region', 'aria-label': props.labels.map }) }
+})
 
 beforeEach(() => storeSession())
 
@@ -33,6 +38,7 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
     gateway.query('AdminAuditEvents', () => HttpResponse.json({ data: { auditEvents: [{ __typename: 'AuditEvent', id: 'ev1', type: 'ROLE_UPDATED', category: 'ADMIN', actorId: 'user-1', actorRole: 'ADMIN', targetType: 'User', targetId: 'user-2', success: true, reason: null, occurredAt: '2026-12-05T12:00:00.000Z' }] } })),
     gateway.query('AdminAuditByActor', ({ variables }) => HttpResponse.json({ data: { auditByActor: [{ __typename: 'AuditEvent', id: 'ev2', type: 'LOGIN_SUCCESS', category: 'SECURITY', actorId: variables.actorId, actorRole: 'ADMIN', targetType: null, targetId: null, success: true, reason: null, occurredAt: '2026-12-05T11:00:00.000Z' }] } })),
     gateway.query('AdminAuditByTarget', () => HttpResponse.json({ data: { auditByTarget: [] } })),
+    gateway.query('DeliveryMapOrders', () => HttpResponse.json({ data: { orders: [{ __typename: 'Order', id: 'del1', number: 'PK-1042', mode: 'DELIVERY', status: 'IN_DELIVERY', store: { __typename: 'Store', id: 's1', name: 'Centro' }, driver: { __typename: 'OrderDriver', id: 'd1', name: 'Luis' }, driverLocation: { __typename: 'DriverLocation', lat: 28.6353, lng: -106.0889, updatedAt: '2026-12-05T12:00:00.000Z', ageSeconds: 12 } }] } })),
   )
   const result = renderApp(path)
   await screen.findByRole('navigation', { name: 'Menú del panel' })
@@ -53,7 +59,7 @@ describe('sidebar', () => {
     expect(within(sidebar()).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument()
     expect(within(sidebar()).getByRole('link', { name: 'Reportes' })).toHaveAttribute('href', '/app/admin/reportes')
     expect(within(sidebar()).getByRole('link', { name: 'Usuarios' })).toHaveAttribute('href', '/app/admin/usuarios')
-    expect(within(sidebar()).getByRole('link', { name: /Entregas.*Próximamente/ })).toHaveAttribute('href', '/app/reparto/entregas')
+    expect(within(sidebar()).getByRole('link', { name: 'Entregas' })).toHaveAttribute('href', '/app/reparto/entregas')
   })
 
   it('shows only the branch group for STAFF', async () => {
@@ -107,6 +113,17 @@ describe('admin audit', () => {
     expect(await screen.findByRole('heading', { name: 'Historial relacionado' })).toBeInTheDocument()
     expect(await screen.findByText('Eventos de la persona user-1')).toBeInTheDocument()
     expect(screen.getByText('login success')).toBeInTheDocument()
+  })
+})
+
+describe('delivery map', () => {
+  it('shows in-delivery orders, recent locations and the accessible map region', async () => {
+    await open('/app/reparto/entregas', 'delivery')
+    expect(await screen.findByRole('heading', { name: 'Entregas en curso' })).toBeInTheDocument()
+    expect(await screen.findByText(/PK-1042/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Mapa de entregas' })).toBeInTheDocument()
+    expect(screen.getByText('Ubicaciones recientes')).toBeInTheDocument()
+    expect(screen.getByText('Luis')).toBeInTheDocument()
   })
 })
 
@@ -188,7 +205,7 @@ describe('guarded routes', () => {
     const title = es.menu[target.id as keyof typeof es.menu]
 
     const first = await open(screenRoute(target), allowed)
-    expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : target.id === 'usuarios' ? 'Usuarios y roles' : title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : target.id === 'usuarios' ? 'Usuarios y roles' : target.id === 'entregas' ? 'Entregas en curso' : title })).toBeInTheDocument()
     // Implemented screens render their feature; unfinished ones keep the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
@@ -197,6 +214,7 @@ describe('guarded routes', () => {
     else if (target.id === 'sucursales') expect(await screen.findByText('Aún no hay sucursales')).toBeInTheDocument()
     else if (target.id === 'usuarios') expect(await screen.findByText('No hay cuentas en esta página')).toBeInTheDocument()
     else if (target.id === 'auditoria') expect(await screen.findByRole('heading', { name: 'Resumen del día' })).toBeInTheDocument()
+    else if (target.id === 'entregas') expect(await screen.findByRole('heading', { name: 'Entregas en curso' })).toBeInTheDocument()
     else {
       const main = screen.getAllByRole('main').at(-1)!
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
@@ -227,7 +245,7 @@ describe('dashboard home', () => {
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Entregas'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })

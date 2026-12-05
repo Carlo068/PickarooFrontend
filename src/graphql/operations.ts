@@ -726,3 +726,14 @@ export const AdminAuditByTargetQuery = graphql(`
     }
   }
 `)
+
+export const DeliveryMapOrdersQuery = graphql(`
+  query DeliveryMapOrders($storeId: ID) {
+    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {
+      id number mode status
+      store { id name }
+      driver { id name }
+      driverLocation { lat lng updatedAt ageSeconds }
+    }
+  }
+`)
