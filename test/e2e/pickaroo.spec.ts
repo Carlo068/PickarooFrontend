@@ -30,6 +30,25 @@ for (const { role, label, destination } of roles) {
   })
 }
 
+test('language follows browser, switches, and persists after reload', async ({ browser }) => {
+  const page = await browser.newPage({ locale: 'en-US' })
+  await page.goto('/login')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByLabel('Email address')).toBeVisible()
+
+  await page.getByRole('button', { name: 'ES' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(page.getByLabel('Correo electrónico')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page.getByLabel('Email address')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.close()
+})
+
 test('personal confirma pedido, actualiza existencias y administración ve el evento de auditoría', async ({ browser, request }) => {
   const orderId = process.env.E2E_ORDER_ID!
   const orderNumber = process.env.E2E_ORDER_NUMBER!
