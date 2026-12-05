@@ -11,6 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "test:e2e:browser": "playwright test --config playwright.config.ts",
+    "test:e2e:install": "playwright install chromium",
     "schema:sync": "node scripts/schema-sync.mjs",
     "codegen": "graphql-codegen --config codegen.ts",
     "codegen:check": "node scripts/codegen-check.mjs"
@@ -30,6 +33,7 @@
     "@eslint/js": "^10.0.1",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
