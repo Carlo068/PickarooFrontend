@@ -384,6 +384,12 @@ export const AdminStoresQuery = graphql(`
   }
 `)
 
+export const AdminAssignableStoresQuery = graphql(`
+  query AdminAssignableStores($activeOnly: Boolean!) {
+    stores(activeOnly: $activeOnly) { id name isActive address { street city } }
+  }
+`)
+
 export const CreateStoreMutation = graphql(`
   mutation CreateStore($input: StoreInput!) {
     createStore(input: $input) {
@@ -398,6 +404,54 @@ export const UpdateStoreMutation = graphql(`
     updateStore(id: $id, input: $input) {
       id name phone schedule isActive deliveryFee freeDeliveryThreshold
       address { street city state zipCode lat lng }
+    }
+  }
+`)
+
+/** Admin directory; access is loaded on demand for the selected account. */
+export const AdminUsersQuery = graphql(`
+  query AdminUsers($limit: Int!, $offset: Int!) {
+    users(limit: $limit, offset: $offset) {
+      id name email role isActive createdAt
+    }
+  }
+`)
+
+export const AdminUserAccessQuery = graphql(`
+  query AdminUserAccess($userId: ID!) {
+    userAccess(userId: $userId) {
+      userId role permissions degraded
+      stores { id name isActive address { street city } }
+    }
+  }
+`)
+
+export const AdminRolesQuery = graphql(`
+  query AdminRoles {
+    roles { name description inherits permissions effectivePermissions userCount }
+  }
+`)
+
+export const AssignUserRoleMutation = graphql(`
+  mutation AssignUserRole($userId: ID!, $role: UserRole!) {
+    assignRole(userId: $userId, role: $role) {
+      userId role permissions degraded stores { id name isActive address { street city } }
+    }
+  }
+`)
+
+export const AssignUserToStoreMutation = graphql(`
+  mutation AssignUserToStore($userId: ID!, $storeId: ID!) {
+    assignUserToStore(userId: $userId, storeId: $storeId) {
+      userId role permissions degraded stores { id name isActive address { street city } }
+    }
+  }
+`)
+
+export const RemoveUserFromStoreMutation = graphql(`
+  mutation RemoveUserFromStore($userId: ID!, $storeId: ID!) {
+    removeUserFromStore(userId: $userId, storeId: $storeId) {
+      userId role permissions degraded stores { id name isActive address { street city } }
     }
   }
 `)
