@@ -13,7 +13,7 @@ export interface AuthContextValue {
   menu: MenuNode[]
   /** True while `status` is `loading` because the restore request could not reach the server (token kept). */
   unreachable: boolean
-  /** True when the user chose to sign out, so guards send them to plain /login without `next`. */
+  /** True during the explicit sign-out redirect, so guards use plain `/login` without `next`. */
   explicitSignOut: boolean
   /** True when the last sign-out was forced by an expired session; read once by the login page. */
   sessionExpired: boolean
