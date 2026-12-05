@@ -22,6 +22,7 @@ import ShopperOrdersPage from './pages/shopper/ShopperOrdersPage'
 
 const CatalogAdminPage = lazy(() => import('./pages/dashboard/catalog/CatalogAdminPage'))
 const AdminReportsPage = lazy(() => import('./pages/dashboard/reports/AdminReportsPage'))
+const AdminStoresPage = lazy(() => import('./pages/dashboard/stores/AdminStoresPage'))
 
 function DashboardLoading() {
   const { t } = useTranslation()
@@ -34,6 +35,7 @@ const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   inventario: { path: 'sucursal/inventario', element: <InventoryPage /> },
   productos: { path: 'admin/catalogo', element: <Suspense fallback={<DashboardLoading />}><CatalogAdminPage /></Suspense> },
   reportes: { path: 'admin/reportes', element: <Suspense fallback={<DashboardLoading />}><AdminReportsPage /></Suspense> },
+  sucursales: { path: 'admin/sucursales', element: <Suspense fallback={<DashboardLoading />}><AdminStoresPage /></Suspense> },
 }
 
 function App() {

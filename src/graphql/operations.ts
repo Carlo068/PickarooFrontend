@@ -374,6 +374,34 @@ export const StoresQuery = graphql(`
   }
 `)
 
+/** Administrative branch management includes inactive stores; mutations still enforce stores:manage in the API. */
+export const AdminStoresQuery = graphql(`
+  query AdminStores($activeOnly: Boolean!) {
+    stores(activeOnly: $activeOnly) {
+      id name phone schedule isActive deliveryFee freeDeliveryThreshold
+      address { street city state zipCode lat lng }
+    }
+  }
+`)
+
+export const CreateStoreMutation = graphql(`
+  mutation CreateStore($input: StoreInput!) {
+    createStore(input: $input) {
+      id name phone schedule isActive deliveryFee freeDeliveryThreshold
+      address { street city state zipCode lat lng }
+    }
+  }
+`)
+
+export const UpdateStoreMutation = graphql(`
+  mutation UpdateStore($id: ID!, $input: StoreUpdateInput!) {
+    updateStore(id: $id, input: $input) {
+      id name phone schedule isActive deliveryFee freeDeliveryThreshold
+      address { street city state zipCode lat lng }
+    }
+  }
+`)
+
 /** Operations whose own UNAUTHENTICATED/credential errors are handled by their caller, not the global link. */
 export const LOCALLY_HANDLED_OPERATIONS = ['Login', 'Logout', 'Session']
 

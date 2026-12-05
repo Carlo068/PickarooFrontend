@@ -25,6 +25,7 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
     ...inventoryGateway([]).handlers,
     gateway.query('AdminSalesReport', () => HttpResponse.json({ data: { salesReport: [] } })),
     gateway.query('AdminPackageComponentDemand', () => HttpResponse.json({ data: { packageComponentDemand: [] } })),
+    gateway.query('AdminStores', () => HttpResponse.json({ data: { stores: [] } })),
   )
   const result = renderApp(path)
   await screen.findByRole('navigation', { name: 'Menú del panel' })
@@ -173,6 +174,7 @@ describe('guarded routes', () => {
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'productos') expect(within(screen.getByRole('navigation', { name: 'Administración de contenido' })).getByRole('button', { name: 'Colecciones' })).toBeInTheDocument()
     else if (target.id === 'reportes') expect(await screen.findByText('No hay demanda de componentes de paquetes en este periodo')).toBeInTheDocument()
+    else if (target.id === 'sucursales') expect(await screen.findByText('Aún no hay sucursales')).toBeInTheDocument()
     else {
       const main = screen.getByRole('main')
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
@@ -203,7 +205,7 @@ describe('dashboard home', () => {
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes', 'Sucursales'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })
