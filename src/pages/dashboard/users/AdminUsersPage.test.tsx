@@ -1,0 +1,133 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { HttpResponse } from 'msw'
+import { beforeEach, expect, it } from 'vitest'
+import { allStores, sessionHandler, storeSession } from '../../../test/auth'
+import { gateway } from '../../../test/fixtures'
+import { renderApp } from '../../../test/render'
+import { server } from '../../../test/server'
+
+const accounts = [
+  { __typename: 'User', id: 'u5', name: 'Ana Gómez', email: 'ana@pickaroo.test', role: 'CUSTOMER', isActive: true, createdAt: '2026-11-20T12:00:00.000Z' },
+  { __typename: 'User', id: 'u4', name: 'Rosa Admin', email: 'rosa@pickaroo.test', role: 'ADMIN', isActive: true, createdAt: '2026-11-19T12:00:00.000Z' },
+]
+const centro = { __typename: 'Store', id: 's1', name: 'Centro', isActive: true, address: { __typename: 'Location', street: 'Av. Juárez 100', city: 'Chihuahua' } }
+const norte = { __typename: 'Store', id: 's2', name: 'Norte', isActive: true, address: { __typename: 'Location', street: 'Av. Tecnológico 200', city: 'Chihuahua' } }
+const roles = ['CUSTOMER', 'STAFF', 'DELIVERY', 'MANAGER', 'ADMIN'].map(name => ({
+  __typename: 'RoleInfo', name, description: `${name} role`, inherits: [], permissions: [`${name.toLowerCase()}:direct`],
+  effectivePermissions: name === 'STAFF' ? ['orders:prepare', 'stock:manage'] : [`${name.toLowerCase()}:direct`], userCount: 1,
+}))
+
+beforeEach(() => storeSession())
+
+function adminHandlers(degraded = false) {
+  let currentRole = 'CUSTOMER'
+  let assigned = [centro]
+  const access = () => ({ __typename: 'Access', userId: 'u5', role: currentRole, permissions: currentRole === 'STAFF' ? ['orders:prepare', 'stock:manage'] : [], degraded, stores: assigned })
+  return {
+    getRole: () => currentRole,
+    getStores: () => assigned,
+    handlers: [
+      sessionHandler('admin'),
+      gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } })),
+      gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: accounts.map(account => account.id === 'u5' ? { ...account, role: currentRole } : account) } })),
+      gateway.query('AdminRoles', () => HttpResponse.json({ data: { roles } })),
+      gateway.query('AdminAssignableStores', () => HttpResponse.json({ data: { stores: [centro, norte] } })),
+      gateway.query('AdminUserAccess', ({ variables }) => HttpResponse.json({ data: { userAccess: variables.userId === 'u5' ? access() : { ...access(), userId: 'u4', role: 'ADMIN', permissions: ['users:manage'], stores: [] } } })),
+      gateway.mutation('AssignUserRole', ({ variables }) => {
+        currentRole = String(variables.role)
+        return HttpResponse.json({ data: { assignRole: access() } })
+      }),
+      gateway.mutation('AssignUserToStore', ({ variables }) => {
+        assigned = [...assigned, variables.storeId === 's2' ? norte : centro]
+        return HttpResponse.json({ data: { assignUserToStore: access() } })
+      }),
+      gateway.mutation('RemoveUserFromStore', ({ variables }) => {
+        assigned = assigned.filter(store => store.id !== variables.storeId)
+        return HttpResponse.json({ data: { removeUserFromStore: access() } })
+      }),
+    ],
+  }
+}
+
+it('loads the shared directory and details, and requires explicit confirmation before changing a role', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers()
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
+  expect(await screen.findByText('Av. Juárez 100, Chihuahua')).toBeInTheDocument()
+  await user.selectOptions(screen.getByLabelText('Rol'), 'STAFF')
+  await user.click(screen.getByRole('button', { name: 'Cambiar rol' }))
+
+  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  expect(screen.getByText(/revocará las sesiones y tokens de actualización/)).toBeInTheDocument()
+  expect(fixture.getRole()).toBe('CUSTOMER')
+  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  await waitFor(() => expect(fixture.getRole()).toBe('STAFF'))
+  expect(await screen.findByText('Se actualizó el rol de Ana Gómez.')).toBeInTheDocument()
+  expect(await screen.findByText('orders:prepare')).toBeInTheDocument()
+})
+
+it('confirms store assignment and refreshes the access shown for the account', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers()
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
+  await user.selectOptions(await screen.findByRole('combobox', { name: 'Asignar sucursal' }), 's2')
+  await user.click(screen.getByRole('button', { name: 'Asignar sucursal' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Se asignará la sucursal Norte.')
+  expect(fixture.getStores()).toEqual([centro])
+  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+
+  await waitFor(() => expect(fixture.getStores()).toEqual([centro, norte]))
+  expect(await screen.findByText('Se asignó la sucursal.')).toBeInTheDocument()
+  expect(await screen.findByText('Av. Tecnológico 200, Chihuahua')).toBeInTheDocument()
+})
+
+it('does not offer access changes to the signed-in administrator account', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers()
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Rosa Admin, rosa@pickaroo.test' }))
+  expect(await screen.findByText('No puedes cambiar tu propio rol. El backend también bloquea esta operación.')).toBeInTheDocument()
+  expect(screen.getByLabelText('Rol')).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Cambiar rol' })).toBeDisabled()
+  expect(fixture.getRole()).toBe('CUSTOMER')
+  expect(fixture.getStores()).toEqual([centro])
+})
+
+it('blocks access changes while the RBAC service reports degraded access', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers(true)
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
+  expect(await screen.findByText('El servicio de roles reporta acceso degradado. No asignes permisos hasta que se recupere.')).toBeInTheDocument()
+  expect(screen.getByLabelText('Rol')).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Cambiar rol' })).toBeDisabled()
+  expect(fixture.getRole()).toBe('CUSTOMER')
+})
+
+it('confirms before removing a branch assignment', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers()
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
+  await user.click(await screen.findByRole('button', { name: 'Quitar' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Se quitará la sucursal Centro.')
+  expect(fixture.getStores()).toEqual([centro])
+  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+
+  await waitFor(() => expect(fixture.getStores()).toEqual([]))
+  expect(await screen.findByText('Se quitó la asignación de sucursal.')).toBeInTheDocument()
+  expect(await screen.findByText('No hay sucursales asignadas.')).toBeInTheDocument()
+})
