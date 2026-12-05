@@ -19,7 +19,13 @@ const sidebar = () => screen.getByRole('navigation', { name: 'Menú del panel' }
 const storesHandler = () => gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } }))
 
 async function open(path: string, kind: Kind, overrides: Record<string, unknown> = {}) {
-  server.use(sessionHandler(kind, overrides), ...ordersGateway([]).handlers, ...inventoryGateway([]).handlers)
+  server.use(
+    sessionHandler(kind, overrides),
+    ...ordersGateway([]).handlers,
+    ...inventoryGateway([]).handlers,
+    gateway.query('AdminSalesReport', () => HttpResponse.json({ data: { salesReport: [] } })),
+    gateway.query('AdminPackageComponentDemand', () => HttpResponse.json({ data: { packageComponentDemand: [] } })),
+  )
   const result = renderApp(path)
   await screen.findByRole('navigation', { name: 'Menú del panel' })
   return result
@@ -37,6 +43,7 @@ describe('sidebar', () => {
     ])
     expect(within(sidebar()).queryByText('Tienda')).not.toBeInTheDocument()
     expect(within(sidebar()).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument()
+    expect(within(sidebar()).getByRole('link', { name: 'Reportes' })).toHaveAttribute('href', '/app/admin/reportes')
     expect(within(sidebar()).getByRole('link', { name: /Usuarios.*Próximamente/ })).toHaveAttribute('href', '/app/admin/usuarios')
     expect(within(sidebar()).getByRole('link', { name: /Entregas.*Próximamente/ })).toHaveAttribute('href', '/app/reparto/entregas')
   })
@@ -161,10 +168,11 @@ describe('guarded routes', () => {
 
     const first = await open(screenRoute(target), allowed)
     expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : title })).toBeInTheDocument()
-    // Orders, inventory, and catalog management are implemented; other screens still show the placeholder.
+    // Orders, inventory, catalog, and reports are implemented; other screens still show the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'productos') expect(within(screen.getByRole('navigation', { name: 'Administración de contenido' })).getByRole('button', { name: 'Colecciones' })).toBeInTheDocument()
+    else if (target.id === 'reportes') expect(await screen.findByText('No hay demanda de componentes de paquetes en este periodo')).toBeInTheDocument()
     else {
       const main = screen.getByRole('main')
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
@@ -195,7 +203,7 @@ describe('dashboard home', () => {
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Productos', 'Reportes'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })

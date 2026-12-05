@@ -14,7 +14,7 @@ export const DASHBOARD_SCREENS: readonly DashboardScreen[] = [
   { id: 'inventario', path: '/sucursal/inventario', permission: 'stock:manage', implemented: true },
   { id: 'entregas', path: '/reparto/entregas', permission: 'orders:deliver', implemented: false },
   { id: 'productos', path: '/admin/catalogo', permission: 'catalog:manage', implemented: true },
-  { id: 'reportes', path: '/admin/reportes', permission: 'reports:view', implemented: false },
+  { id: 'reportes', path: '/admin/reportes', permission: 'reports:view', implemented: true },
   { id: 'sucursales', path: '/admin/sucursales', permission: 'stores:manage', implemented: false },
   { id: 'usuarios', path: '/admin/usuarios', permission: 'users:manage', implemented: false },
   { id: 'auditoria', path: '/admin/auditoria', permission: 'audit:view', implemented: false },
