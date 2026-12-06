@@ -60,6 +60,8 @@ type Documents = {
     "\n  mutation UpdateCustomerProfile($name: String!) {\n    updateCustomerProfile(name: $name) { id name email role }\n  }\n": typeof types.UpdateCustomerProfileDocument,
     "\n  mutation RequestCustomerEmailChange($email: String!) {\n    requestCustomerEmailChange(email: $email)\n  }\n": typeof types.RequestCustomerEmailChangeDocument,
     "\n  mutation ChangeCustomerPassword($currentPassword: String!, $newPassword: String!) {\n    changeCustomerPassword(currentPassword: $currentPassword, newPassword: $newPassword)\n  }\n": typeof types.ChangeCustomerPasswordDocument,
+    "\n  mutation RequestPasswordRecovery($email: String!) {\n    requestPasswordRecovery(email: $email) { accepted }\n  }\n": typeof types.RequestPasswordRecoveryDocument,
+    "\n  mutation ResetPassword($token: String!, $newPassword: String!) {\n    resetPassword(token: $token, newPassword: $newPassword)\n  }\n": typeof types.ResetPasswordDocument,
     "\n  mutation Logout {\n    logout\n  }\n": typeof types.LogoutDocument,
     "\n  query Session {\n    me {\n      id\n      name\n      email\n      role\n    }\n    myAccess {\n      userId\n      role\n      permissions\n      stores {\n        id\n        name\n      }\n      degraded\n    }\n    myMenu {\n      id\n      title\n      order\n      path\n      children {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n        }\n      }\n    }\n  }\n": typeof types.SessionDocument,
     "\n  query Stores {\n    stores {\n      id\n      name\n    }\n  }\n": typeof types.StoresDocument,
@@ -151,6 +153,8 @@ const documents: Documents = {
     "\n  mutation UpdateCustomerProfile($name: String!) {\n    updateCustomerProfile(name: $name) { id name email role }\n  }\n": types.UpdateCustomerProfileDocument,
     "\n  mutation RequestCustomerEmailChange($email: String!) {\n    requestCustomerEmailChange(email: $email)\n  }\n": types.RequestCustomerEmailChangeDocument,
     "\n  mutation ChangeCustomerPassword($currentPassword: String!, $newPassword: String!) {\n    changeCustomerPassword(currentPassword: $currentPassword, newPassword: $newPassword)\n  }\n": types.ChangeCustomerPasswordDocument,
+    "\n  mutation RequestPasswordRecovery($email: String!) {\n    requestPasswordRecovery(email: $email) { accepted }\n  }\n": types.RequestPasswordRecoveryDocument,
+    "\n  mutation ResetPassword($token: String!, $newPassword: String!) {\n    resetPassword(token: $token, newPassword: $newPassword)\n  }\n": types.ResetPasswordDocument,
     "\n  mutation Logout {\n    logout\n  }\n": types.LogoutDocument,
     "\n  query Session {\n    me {\n      id\n      name\n      email\n      role\n    }\n    myAccess {\n      userId\n      role\n      permissions\n      stores {\n        id\n        name\n      }\n      degraded\n    }\n    myMenu {\n      id\n      title\n      order\n      path\n      children {\n        id\n        title\n        order\n        path\n        children {\n          id\n          title\n          order\n          path\n        }\n      }\n    }\n  }\n": types.SessionDocument,
     "\n  query Stores {\n    stores {\n      id\n      name\n    }\n  }\n": types.StoresDocument,
@@ -394,6 +398,14 @@ export function graphql(source: "\n  mutation RequestCustomerEmailChange($email:
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation ChangeCustomerPassword($currentPassword: String!, $newPassword: String!) {\n    changeCustomerPassword(currentPassword: $currentPassword, newPassword: $newPassword)\n  }\n"): (typeof documents)["\n  mutation ChangeCustomerPassword($currentPassword: String!, $newPassword: String!) {\n    changeCustomerPassword(currentPassword: $currentPassword, newPassword: $newPassword)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RequestPasswordRecovery($email: String!) {\n    requestPasswordRecovery(email: $email) { accepted }\n  }\n"): (typeof documents)["\n  mutation RequestPasswordRecovery($email: String!) {\n    requestPasswordRecovery(email: $email) { accepted }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ResetPassword($token: String!, $newPassword: String!) {\n    resetPassword(token: $token, newPassword: $newPassword)\n  }\n"): (typeof documents)["\n  mutation ResetPassword($token: String!, $newPassword: String!) {\n    resetPassword(token: $token, newPassword: $newPassword)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -19,6 +19,7 @@ import StorefrontPage from './pages/StorefrontPage'
 import RequireShopperAuth from './auth/RequireShopperAuth'
 import ShopperAccountPage from './pages/shopper/ShopperAccountPage'
 import ShopperOrdersPage from './pages/shopper/ShopperOrdersPage'
+import PasswordRecoveryPage from './pages/PasswordRecoveryPage'
 
 const CatalogAdminPage = lazy(() => import('./pages/dashboard/catalog/CatalogAdminPage'))
 const AdminReportsPage = lazy(() => import('./pages/dashboard/reports/AdminReportsPage'))
@@ -56,6 +57,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/password-recovery" element={<PasswordRecoveryPage />} />
+        <Route path="/reset-password" element={<PasswordRecoveryPage />} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
         <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
