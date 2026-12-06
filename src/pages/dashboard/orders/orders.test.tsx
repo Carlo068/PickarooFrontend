@@ -480,7 +480,6 @@ describe('actions', () => {
     ['CONFIRMED', 'PICKUP', 'staff', 'Empezar a preparar', 'PREPARING', 'En preparación'],
     ['PREPARING', 'DELIVERY', 'staff', 'Marcar como listo', 'READY', 'Listo'],
     ['READY', 'PICKUP', 'staff', 'Marcar como entregado', 'DELIVERED', 'Entregado'],
-    ['READY', 'DELIVERY', 'admin', 'Enviar a reparto', 'IN_DELIVERY', 'En reparto'],
     ['IN_DELIVERY', 'DELIVERY', 'admin', 'Marcar como entregado', 'DELIVERED', 'Entregado'],
   ] as const)('%s %s as %s: "%s" calls updateOrderStatus(%s) and reloads', async (status, mode, kind, label, next, badge) => {
     const user = userEvent.setup()
@@ -506,7 +505,7 @@ describe('actions', () => {
     await open('staff', [makeOrder(1, { status: 'READY', mode: 'DELIVERY' })], `${LIST}/o1`)
     await screen.findByRole('heading', { name: 'Pedido PK-0001' })
     expect(within(detailPanel()).getAllByRole('button').map((b) => b.textContent)).toEqual(['Cancelar pedido'])
-    expect(screen.getByText(/repartidor debe recoger/)).toBeInTheDocument()
+    expect(screen.getByText(/repartidor debe aceptar/)).toBeInTheDocument()
   })
 
   it('offers nothing on a finished order', async () => {
@@ -982,18 +981,25 @@ describe('actions by permission', () => {
   const readyDelivery = () => makeOrder(1, { status: 'READY', mode: 'DELIVERY' })
   const buttons = () => screen.queryAllByRole('button').map((b) => b.textContent)
 
-  it('offers "Enviar a reparto" to a user who can only deliver, on a ready delivery order, with no awaiting-delivery hint', async () => {
+  it('does not let a deliver-only user start an unassigned delivery and explains that the driver must accept it', async () => {
     detailFor(deliveryAccess, readyDelivery())
     await screen.findByRole('heading', { name: 'Pedido PK-0001' })
-    expect(buttons()).toEqual(['Enviar a reparto'])
-    expect(screen.queryByText(/repartidor debe recoger/)).not.toBeInTheDocument()
+    expect(buttons()).toEqual([])
+    expect(screen.getByText(/repartidor debe aceptar/)).toBeInTheDocument()
   })
 
   it('offers a user who can only prepare just "Cancelar pedido" and the awaiting-delivery hint on that order', async () => {
     detailFor(staffAccess, readyDelivery())
     await screen.findByRole('heading', { name: 'Pedido PK-0001' })
     expect(buttons()).toEqual(['Cancelar pedido'])
-    expect(screen.getByText(/repartidor debe recoger/)).toBeInTheDocument()
+    expect(screen.getByText(/repartidor debe aceptar/)).toBeInTheDocument()
+  })
+
+  it('does not offer a direct READY to IN_DELIVERY update to an admin', async () => {
+    await open('admin', [makeOrder(1, { status: 'READY', mode: 'DELIVERY' })], `${LIST}/o1`)
+    await screen.findByRole('heading', { name: 'Pedido PK-0001' })
+    expect(within(detailPanel()).getAllByRole('button').map((button) => button.textContent)).toEqual(['Cancelar pedido'])
+    expect(screen.getByText(/repartidor debe aceptar/)).toBeInTheDocument()
   })
 
   it('offers a deliver-only user nothing on a pending order', async () => {

@@ -20,7 +20,7 @@ const EXPECTED: Record<OrderStatus, Record<OrderMode, Expected>> = (() => {
     PREPARING: both({ none: [], prepare: ['READY', 'cancel'], deliver: [], both: ['READY', 'cancel'] }),
     READY: {
       PICKUP: { none: [], prepare: ['DELIVERED', 'cancel'], deliver: [], both: ['DELIVERED', 'cancel'] },
-      DELIVERY: { none: [], prepare: ['cancel'], deliver: ['IN_DELIVERY'], both: ['IN_DELIVERY', 'cancel'] },
+      DELIVERY: { none: [], prepare: ['cancel'], deliver: [], both: ['cancel'] },
     },
     IN_DELIVERY: {
       // A pickup order never goes out for delivery; this state only exists for delivery orders.
@@ -55,7 +55,7 @@ describe('availableActions', () => {
       PENDING: ['CONFIRMED'],
       CONFIRMED: ['PREPARING'],
       PREPARING: ['READY'],
-      READY: ['IN_DELIVERY', 'DELIVERED'],
+      READY: ['DELIVERED'],
       IN_DELIVERY: ['DELIVERED'],
       DELIVERED: [],
       CANCELLED: [],
@@ -70,6 +70,14 @@ describe('availableActions', () => {
   it('never offers delivery for a pickup order', () => {
     for (const status of ORDER_STATUSES) {
       const to = availableActions({ status, mode: 'PICKUP' }, BOTH).flatMap((a) => (a.kind === 'status' ? [a.to] : []))
+      expect(to).not.toContain('IN_DELIVERY')
+    }
+  })
+
+  it('never starts a delivery through a generic status update; the driver must accept it', () => {
+    for (const permissions of Object.values(PERMISSION_SETS)) {
+      const to = availableActions({ status: 'READY', mode: 'DELIVERY' }, permissions)
+        .flatMap((action) => (action.kind === 'status' ? [action.to] : []))
       expect(to).not.toContain('IN_DELIVERY')
     }
   })

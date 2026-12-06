@@ -888,7 +888,7 @@
       "discount": "Discount",
       "deliveryFee": "Delivery",
       "total": "Total",
-      "awaitingDelivery": "A delivery person must pick this order up to take it out."
+      "awaitingDelivery": "A delivery driver must accept this order in the app to start the delivery."
     }
   },
   "inventory": {

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../../../auth/useAuth'
-import { DELIVER_PERMISSION, availableActions } from '../../../dashboard/orders/transitions'
+import { availableActions } from '../../../dashboard/orders/transitions'
 import type { OrderAction } from '../../../dashboard/orders/transitions'
 import { RELATIVE_TICK_MS, useNow, usePolling } from '../../../dashboard/orders/usePolling'
 import { formatDateTime, formatMoney, formatRelativeTime } from '../../../format'
@@ -129,7 +129,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
   const serverStatus = order.status
   const shown = applied && applied.from === order.status ? { ...order, status: applied.to } : order
   const actions = availableActions(shown, permissions)
-  const awaitsDelivery = shown.status === 'READY' && shown.mode === 'DELIVERY' && !permissions.includes(DELIVER_PERMISSION)
+  const awaitsDelivery = shown.status === 'READY' && shown.mode === 'DELIVERY'
   const money = (amount: number) => formatMoney(amount, language)
 
   async function run(action: OrderAction) {
