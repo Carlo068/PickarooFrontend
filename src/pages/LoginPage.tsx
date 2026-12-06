@@ -84,6 +84,7 @@ export function LoginPage() {
           </button>
         </fieldset>
 
+        <Link className="text-center text-sm text-(--pickaroo-orange) hover:underline" to="/password-recovery">{t('identity.forgotPassword')}</Link>
         <Link className="text-center text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('login.backToStore')}</Link>
         <Link className="text-center text-sm text-(--pickaroo-orange) hover:underline" to="/registro">{t('login.createAccount')}</Link>
       </form>

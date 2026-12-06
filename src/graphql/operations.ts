@@ -318,6 +318,18 @@ export const ChangeCustomerPasswordMutation = graphql(`
   }
 `)
 
+export const RequestPasswordRecoveryMutation = graphql(`
+  mutation RequestPasswordRecovery($email: String!) {
+    requestPasswordRecovery(email: $email) { accepted }
+  }
+`)
+
+export const ResetPasswordMutation = graphql(`
+  mutation ResetPassword($token: String!, $newPassword: String!) {
+    resetPassword(token: $token, newPassword: $newPassword)
+  }
+`)
+
 export const LogoutMutation = graphql(`
   mutation Logout {
     logout
