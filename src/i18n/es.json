@@ -82,7 +82,14 @@
     "shopNow": "Explorar la tienda",
     "orderNumber": "Pedido {{number}}",
     "orderUnavailable": "No encontramos este pedido",
-    "orderUnavailableText": "Puede que ya no esté disponible o que no pertenezca a tu cuenta."
+    "orderUnavailableText": "Puede que ya no esté disponible o que no pertenezca a tu cuenta.",
+    "cancelOrder": "Cancelar pedido",
+    "confirmCancelTitle": "¿Cancelar el pedido {{number}}?",
+    "confirmCancelText": "Solo puedes cancelarlo antes de que la tienda lo acepte. Esta acción no se puede deshacer.",
+    "confirmCancel": "Sí, cancelar pedido",
+    "keepOrder": "Conservar pedido",
+    "cancelling": "Cancelando…",
+    "cancelUnavailable": "La tienda ya aceptó este pedido y ya no se puede cancelar."
   },
   "banners": {
     "ariaLabel": "Promociones Pickaroo",

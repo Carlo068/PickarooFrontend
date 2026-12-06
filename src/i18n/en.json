@@ -82,7 +82,14 @@
     "shopNow": "Explore the store",
     "orderNumber": "Order {{number}}",
     "orderUnavailable": "We couldn't find this order",
-    "orderUnavailableText": "It may no longer be available or may not belong to your account."
+    "orderUnavailableText": "It may no longer be available or may not belong to your account.",
+    "cancelOrder": "Cancel order",
+    "confirmCancelTitle": "Cancel order {{number}}?",
+    "confirmCancelText": "You can cancel only before the store accepts it. This action cannot be undone.",
+    "confirmCancel": "Yes, cancel order",
+    "keepOrder": "Keep order",
+    "cancelling": "Cancelling…",
+    "cancelUnavailable": "The store has accepted this order, so it can no longer be cancelled."
   },
   "banners": {
     "ariaLabel": "Pickaroo promotions",
