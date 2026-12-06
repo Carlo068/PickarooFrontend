@@ -1005,6 +1005,12 @@
     "remove": "Remove",
     "delete": "Delete list",
     "addProduct": "Add a product to {{list}}",
-    "error": "Unable to load or save your lists."
+    "error": "Unable to load or save your lists.",
+    "addAll": "Add this branch's items to cart",
+    "chooseStore": "Choose a branch for the cart",
+    "addSelectedStoreOnly": "Only items from the selected branch will be added; the other items will stay in the list.",
+    "added": "Items from that branch were added to your cart.",
+    "cartError": "We couldn't add the list to your cart. Check the branch and try again.",
+    "cartStoreBlocked": "Your cart already belongs to {{store}}. Clear it before adding items from another branch."
   }
 }

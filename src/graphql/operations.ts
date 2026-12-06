@@ -702,7 +702,11 @@ export const SetProductStockMutation = graphql(`
 export const ShopperListsQuery = graphql(`
   query ShopperLists($userId: ID!) {
     shoppingLists(userId: $userId) {
-      id name items { quantity product { id name } package { id name } }
+      id name items {
+        quantity
+        product { id name store { id name isActive } }
+        package { id name store { id name isActive } }
+      }
     }
   }
 `)
