@@ -4,7 +4,8 @@ function Footer() {
   const { t } = useTranslation()
   return (
     <footer className="brand-footer">
-      <span><b>pickaroo</b> · {t('footer.tagline')}</span>
+      <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-footer-wordmark" width="120" height="30" />
+      <span>· {t('footer.tagline')}</span>
       <span>{t('footer.slogan')}</span>
     </footer>
   )

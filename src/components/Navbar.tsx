@@ -24,8 +24,7 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
       <div className="promo-bar"><span aria-hidden="true">✦</span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a></div>
       <header className="brand-navbar ecommerce-navbar">
         <a className="brand-logo" href="#home" aria-label={t('navbar.homeLabel')}>
-          <img src="/pickaroo-kangaroo.png" alt="" className="brand-mascot" />
-          <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" />
+          <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" width="144" height="36" />
         </a>
         <form className="header-search" role="search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}><span aria-hidden="true">⌕</span><div className="search-input-wrap"><input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={t(searchExampleKey)} aria-label={t('navbar.searchLabel')} /></div><button type="submit">{t('navbar.searchButton')}</button></form>
         <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}>♡</a><Link to={signedIn ? '/cuenta' : loginPath} aria-label={signedIn ? t('navbar.profile') : t('navbar.login')}>♙</Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action">🛒<b aria-live="polite">{cartCount ?? '…'}</b></a></div>
