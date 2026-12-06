@@ -93,6 +93,10 @@ type Documents = {
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": typeof types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": typeof types.DeleteShopperListDocument,
     "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.ShopperAddressesDocument,
+    "\n  mutation AddSavedAddress($userId: ID!, $address: AddressInput!) {\n    addUserAddress(userId: $userId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.AddSavedAddressDocument,
+    "\n  mutation UpdateSavedAddress($userId: ID!, $addressId: ID!, $address: AddressInput!) {\n    updateUserAddress(userId: $userId, addressId: $addressId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.UpdateSavedAddressDocument,
+    "\n  mutation SetDefaultSavedAddress($userId: ID!, $addressId: ID!) {\n    setDefaultAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.SetDefaultSavedAddressDocument,
+    "\n  mutation RemoveSavedAddress($userId: ID!, $addressId: ID!) {\n    removeUserAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": typeof types.RemoveSavedAddressDocument,
     "\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n": typeof types.AdminAuditSummaryDocument,
     "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditEventsDocument,
     "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": typeof types.AdminAuditByActorDocument,
@@ -179,6 +183,10 @@ const documents: Documents = {
     "\n  mutation RemoveShopperListProduct($listId: ID!, $productId: ID!) {\n    removeItemFromShoppingList(listId: $listId, productId: $productId) {\n      id name items { quantity product { id name } package { id name } }\n    }\n  }\n": types.RemoveShopperListProductDocument,
     "\n  mutation DeleteShopperList($id: ID!) {\n    deleteShoppingList(id: $id)\n  }\n": types.DeleteShopperListDocument,
     "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n": types.ShopperAddressesDocument,
+    "\n  mutation AddSavedAddress($userId: ID!, $address: AddressInput!) {\n    addUserAddress(userId: $userId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": types.AddSavedAddressDocument,
+    "\n  mutation UpdateSavedAddress($userId: ID!, $addressId: ID!, $address: AddressInput!) {\n    updateUserAddress(userId: $userId, addressId: $addressId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": types.UpdateSavedAddressDocument,
+    "\n  mutation SetDefaultSavedAddress($userId: ID!, $addressId: ID!) {\n    setDefaultAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": types.SetDefaultSavedAddressDocument,
+    "\n  mutation RemoveSavedAddress($userId: ID!, $addressId: ID!) {\n    removeUserAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n": types.RemoveSavedAddressDocument,
     "\n  query AdminAuditSummary($day: String) {\n    auditSummary(day: $day) { category type total failures }\n  }\n": types.AdminAuditSummaryDocument,
     "\n  query AdminAuditEvents($category: AuditCategory!, $day: String, $limit: Int) {\n    auditEvents(category: $category, day: $day, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditEventsDocument,
     "\n  query AdminAuditByActor($actorId: ID!, $limit: Int) {\n    auditByActor(actorId: $actorId, limit: $limit) {\n      id type category actorId actorRole targetType targetId success reason occurredAt\n    }\n  }\n": types.AdminAuditByActorDocument,
@@ -516,6 +524,22 @@ export function graphql(source: "\n  mutation DeleteShopperList($id: ID!) {\n   
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  query ShopperAddresses {\n    me {\n      id\n      addresses { id label street city state zipCode isDefault }\n      defaultAddress { id label street city state zipCode isDefault }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AddSavedAddress($userId: ID!, $address: AddressInput!) {\n    addUserAddress(userId: $userId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  mutation AddSavedAddress($userId: ID!, $address: AddressInput!) {\n    addUserAddress(userId: $userId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateSavedAddress($userId: ID!, $addressId: ID!, $address: AddressInput!) {\n    updateUserAddress(userId: $userId, addressId: $addressId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateSavedAddress($userId: ID!, $addressId: ID!, $address: AddressInput!) {\n    updateUserAddress(userId: $userId, addressId: $addressId, address: $address) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetDefaultSavedAddress($userId: ID!, $addressId: ID!) {\n    setDefaultAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  mutation SetDefaultSavedAddress($userId: ID!, $addressId: ID!) {\n    setDefaultAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemoveSavedAddress($userId: ID!, $addressId: ID!) {\n    removeUserAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"): (typeof documents)["\n  mutation RemoveSavedAddress($userId: ID!, $addressId: ID!) {\n    removeUserAddress(userId: $userId, addressId: $addressId) {\n      id addresses { id label street city state zipCode isDefault }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

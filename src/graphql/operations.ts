@@ -747,6 +747,38 @@ export const ShopperAddressesQuery = graphql(`
   }
 `)
 
+export const AddSavedAddressMutation = graphql(`
+  mutation AddSavedAddress($userId: ID!, $address: AddressInput!) {
+    addUserAddress(userId: $userId, address: $address) {
+      id addresses { id label street city state zipCode isDefault }
+    }
+  }
+`)
+
+export const UpdateSavedAddressMutation = graphql(`
+  mutation UpdateSavedAddress($userId: ID!, $addressId: ID!, $address: AddressInput!) {
+    updateUserAddress(userId: $userId, addressId: $addressId, address: $address) {
+      id addresses { id label street city state zipCode isDefault }
+    }
+  }
+`)
+
+export const SetDefaultSavedAddressMutation = graphql(`
+  mutation SetDefaultSavedAddress($userId: ID!, $addressId: ID!) {
+    setDefaultAddress(userId: $userId, addressId: $addressId) {
+      id addresses { id label street city state zipCode isDefault }
+    }
+  }
+`)
+
+export const RemoveSavedAddressMutation = graphql(`
+  mutation RemoveSavedAddress($userId: ID!, $addressId: ID!) {
+    removeUserAddress(userId: $userId, addressId: $addressId) {
+      id addresses { id label street city state zipCode isDefault }
+    }
+  }
+`)
+
 export const AdminAuditSummaryQuery = graphql(`
   query AdminAuditSummary($day: String) {
     auditSummary(day: $day) { category type total failures }

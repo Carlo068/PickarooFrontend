@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@apollo/client/react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
 import { ShopperAddressesQuery } from '../graphql/operations'
@@ -46,7 +47,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       {state.mode === 'DELIVERY' && !!cart?.itemCount && <div className="my-3">
         {addressesQuery.loading && <p role="status">{t('auth.loading')}</p>}
         {addressesQuery.error && <p role="alert">{errorMessage(addressesQuery.error)}</p>}
-        {!addressesQuery.loading && !addresses.length && <p>{t('cart.noAddresses')}</p>}
+        {!addressesQuery.loading && !addresses.length && <p>{t('cart.noAddresses')} <Link className="font-semibold text-(--pickaroo-orange) underline" to="/cuenta">{t('addresses.manage')}</Link></p>}
         {!!addresses.length && <label className="grid max-w-lg gap-1">{t('cart.address')}
           <select value={addressId} onChange={event => setSelectedAddressId(event.target.value)}>
             {addresses.map(address => <option key={address.id} value={address.id}>{address.label}: {address.street}, {address.city}</option>)}
