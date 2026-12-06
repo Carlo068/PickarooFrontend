@@ -75,6 +75,7 @@ type Documents = {
     "\n  query AdminUserAccess($userId: ID!) {\n    userAccess(userId: $userId) {\n      userId role permissions degraded\n      stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.AdminUserAccessDocument,
     "\n  query AdminRoles {\n    roles { name description inherits permissions effectivePermissions userCount }\n  }\n": typeof types.AdminRolesDocument,
     "\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.AssignUserRoleDocument,
+    "\n  mutation SetUserActive($userId: ID!, $active: Boolean!) {\n    setUserActive(userId: $userId, active: $active) {\n      id name email role isActive createdAt\n    }\n  }\n": typeof types.SetUserActiveDocument,
     "\n  mutation AssignUserToStore($userId: ID!, $storeId: ID!) {\n    assignUserToStore(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.AssignUserToStoreDocument,
     "\n  mutation RemoveUserFromStore($userId: ID!, $storeId: ID!) {\n    removeUserFromStore(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": typeof types.RemoveUserFromStoreDocument,
     "\n  query BranchOrders($storeId: ID, $status: OrderStatus, $limit: Int, $offset: Int) {\n    orders(storeId: $storeId, status: $status, limit: $limit, offset: $offset) {\n      id\n      number\n      status\n      mode\n      createdAt\n      total\n      user {\n        id\n        name\n      }\n      store {\n        id\n        name\n      }\n      items {\n        quantity\n      }\n    }\n  }\n": typeof types.BranchOrdersDocument,
@@ -160,6 +161,7 @@ const documents: Documents = {
     "\n  query AdminUserAccess($userId: ID!) {\n    userAccess(userId: $userId) {\n      userId role permissions degraded\n      stores { id name isActive address { street city } }\n    }\n  }\n": types.AdminUserAccessDocument,
     "\n  query AdminRoles {\n    roles { name description inherits permissions effectivePermissions userCount }\n  }\n": types.AdminRolesDocument,
     "\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": types.AssignUserRoleDocument,
+    "\n  mutation SetUserActive($userId: ID!, $active: Boolean!) {\n    setUserActive(userId: $userId, active: $active) {\n      id name email role isActive createdAt\n    }\n  }\n": types.SetUserActiveDocument,
     "\n  mutation AssignUserToStore($userId: ID!, $storeId: ID!) {\n    assignUserToStore(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": types.AssignUserToStoreDocument,
     "\n  mutation RemoveUserFromStore($userId: ID!, $storeId: ID!) {\n    removeUserFromStore(userId: $userId, storeId: $storeId) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n": types.RemoveUserFromStoreDocument,
     "\n  query BranchOrders($storeId: ID, $status: OrderStatus, $limit: Int, $offset: Int) {\n    orders(storeId: $storeId, status: $status, limit: $limit, offset: $offset) {\n      id\n      number\n      status\n      mode\n      createdAt\n      total\n      user {\n        id\n        name\n      }\n      store {\n        id\n        name\n      }\n      items {\n        quantity\n      }\n    }\n  }\n": types.BranchOrdersDocument,
@@ -442,6 +444,10 @@ export function graphql(source: "\n  query AdminRoles {\n    roles { name descri
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n"): (typeof documents)["\n  mutation AssignUserRole($userId: ID!, $role: UserRole!) {\n    assignRole(userId: $userId, role: $role) {\n      userId role permissions degraded stores { id name isActive address { street city } }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetUserActive($userId: ID!, $active: Boolean!) {\n    setUserActive(userId: $userId, active: $active) {\n      id name email role isActive createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation SetUserActive($userId: ID!, $active: Boolean!) {\n    setUserActive(userId: $userId, active: $active) {\n      id name email role isActive createdAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

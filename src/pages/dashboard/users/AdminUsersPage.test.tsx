@@ -22,15 +22,17 @@ beforeEach(() => storeSession())
 
 function adminHandlers(degraded = false) {
   let currentRole = 'CUSTOMER'
+  let currentActive = true
   let assigned = [centro]
   const access = () => ({ __typename: 'Access', userId: 'u5', role: currentRole, permissions: currentRole === 'STAFF' ? ['orders:prepare', 'stock:manage'] : [], degraded, stores: assigned })
   return {
     getRole: () => currentRole,
     getStores: () => assigned,
+    getActive: () => currentActive,
     handlers: [
       sessionHandler('admin'),
       gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } })),
-      gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: accounts.map(account => account.id === 'u5' ? { ...account, role: currentRole } : account) } })),
+      gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: accounts.map(account => account.id === 'u5' ? { ...account, role: currentRole, isActive: currentActive } : account) } })),
       gateway.query('AdminRoles', () => HttpResponse.json({ data: { roles } })),
       gateway.query('AdminAssignableStores', () => HttpResponse.json({ data: { stores: [centro, norte] } })),
       gateway.query('AdminUserAccess', ({ variables }) => HttpResponse.json({ data: { userAccess: variables.userId === 'u5' ? access() : { ...access(), userId: 'u4', role: 'ADMIN', permissions: ['users:manage'], stores: [] } } })),
@@ -45,6 +47,10 @@ function adminHandlers(degraded = false) {
       gateway.mutation('RemoveUserFromStore', ({ variables }) => {
         assigned = assigned.filter(store => store.id !== variables.storeId)
         return HttpResponse.json({ data: { removeUserFromStore: access() } })
+      }),
+      gateway.mutation('SetUserActive', ({ variables }) => {
+        currentActive = Boolean(variables.active)
+        return HttpResponse.json({ data: { setUserActive: { ...accounts[0], isActive: currentActive } } })
       }),
     ],
   }
@@ -98,8 +104,32 @@ it('does not offer access changes to the signed-in administrator account', async
   expect(await screen.findByText('No puedes cambiar tu propio rol. El backend también bloquea esta operación.')).toBeInTheDocument()
   expect(screen.getByLabelText('Rol')).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Cambiar rol' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Desactivar cuenta' })).toBeDisabled()
   expect(fixture.getRole()).toBe('CUSTOMER')
   expect(fixture.getStores()).toEqual([centro])
+})
+
+it('requires confirmation to deactivate and reactivate an account, and preserves the directory state', async () => {
+  const user = userEvent.setup()
+  const fixture = adminHandlers()
+  server.use(...fixture.handlers)
+  renderApp('/app/admin/usuarios')
+
+  await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
+  await user.click(screen.getByRole('button', { name: 'Desactivar cuenta' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('se conservarán sus pedidos e historial.')
+  expect(fixture.getActive()).toBe(true)
+  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+
+  expect(await screen.findByText('Se desactivó la cuenta de Ana Gómez y se cerraron sus sesiones.')).toBeInTheDocument()
+  expect(await screen.findByText('Inactiva')).toBeInTheDocument()
+  expect(fixture.getActive()).toBe(false)
+
+  await user.click(screen.getByRole('button', { name: 'Reactivar cuenta' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('tendrá que hacerlo de nuevo en cada dispositivo.')
+  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  expect(await screen.findByText('Se reactivó la cuenta de Ana Gómez. Debe iniciar sesión de nuevo.')).toBeInTheDocument()
+  expect(fixture.getActive()).toBe(true)
 })
 
 it('blocks access changes while the RBAC service reports degraded access', async () => {
