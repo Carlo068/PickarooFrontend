@@ -23,13 +23,14 @@ interface OrderLike {
  * keeps the buttons honest.
  *
  * - PENDING -> CONFIRMED -> PREPARING -> READY need `orders:prepare`.
- * - READY -> DELIVERED (pickup) needs `orders:prepare`; READY -> IN_DELIVERY (delivery) and IN_DELIVERY -> DELIVERED need `orders:deliver`.
+ * - READY -> DELIVERED (pickup) needs `orders:prepare`.
+ * - Delivery start is not a generic status update: a delivery person must atomically accept the READY order, which assigns the driver and starts the route.
+ * - IN_DELIVERY -> DELIVERED needs `orders:deliver`.
  * - A pickup order never goes out for delivery.
  * - Cancel (any non-final status) needs `orders:prepare`; DELIVERED and CANCELLED are final.
  */
 export function availableActions(order: OrderLike, permissions: readonly string[]): OrderAction[] {
   const canPrepare = permissions.includes(PREPARE_PERMISSION)
-  const canDeliver = permissions.includes(DELIVER_PERMISSION)
   const next = (to: OrderStatus, allowed: boolean): OrderAction[] => (allowed ? [{ kind: 'status', to }] : [])
   const cancel: OrderAction[] = canPrepare ? [{ kind: 'cancel' }] : []
 
@@ -42,11 +43,11 @@ export function availableActions(order: OrderLike, permissions: readonly string[
       return [...next('READY', canPrepare), ...cancel]
     case 'READY':
       return [
-        ...(order.mode === 'PICKUP' ? next('DELIVERED', canPrepare) : next('IN_DELIVERY', canDeliver)),
+        ...(order.mode === 'PICKUP' ? next('DELIVERED', canPrepare) : []),
         ...cancel,
       ]
     case 'IN_DELIVERY':
-      return [...next('DELIVERED', canDeliver && order.mode === 'DELIVERY'), ...cancel]
+      return [...next('DELIVERED', permissions.includes(DELIVER_PERMISSION) && order.mode === 'DELIVERY'), ...cancel]
     default:
       return []
   }

@@ -888,7 +888,7 @@
       "discount": "Descuento",
       "deliveryFee": "Envío",
       "total": "Total",
-      "awaitingDelivery": "Un repartidor debe recoger este pedido para llevarlo."
+      "awaitingDelivery": "Un repartidor debe aceptar este pedido desde la app para iniciar el reparto."
     }
   },
   "inventory": {
