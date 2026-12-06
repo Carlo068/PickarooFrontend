@@ -32,6 +32,7 @@ const ownerSucursal = group('sucursal', 'Sucursal', 2, [
   leaf('pedidos-sucursal', 'Pedidos de la sucursal', 1, '/sucursal/pedidos'),
   leaf('inventario', 'Inventario', 2, '/sucursal/inventario'),
   leaf('personal', 'Mi personal', 3, '/sucursal/personal'),
+  leaf('sucursales-owner', 'Configuración de sucursal', 4, '/sucursal/sucursales'),
 ])
 const reparto = group('reparto', 'Reparto', 3, [leaf('entregas', 'Entregas', 1, '/reparto/entregas')])
 const adminItems = [
@@ -54,6 +55,8 @@ export const adminAccess = access(
   ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'staff:manage', 'users:manage', 'audit:view', 'scope:all_stores'],
   [],
 )
+export const ownerUser = user('u5', 'Propietario', 'OWNER')
+export const ownerAccess = access('u5', 'OWNER', ['staff:manage'], [centro])
 export const allStores = [centro, norte, { __typename: 'Store', id: 's3', name: 'Sur' }]
 
 export const menus = {
@@ -61,9 +64,10 @@ export const menus = {
   customer: [tienda],
   delivery: [tienda, reparto],
   admin: [tienda, ownerSucursal, reparto, group('administracion', 'Administración', 4, adminItems)],
+  owner: [tienda, ownerSucursal],
 }
 
-export type Kind = 'staff' | 'customer' | 'delivery' | 'admin'
+export type Kind = 'staff' | 'customer' | 'delivery' | 'admin' | 'owner'
 
 function identity(kind: Kind) {
   switch (kind) {
@@ -71,6 +75,7 @@ function identity(kind: Kind) {
     case 'customer': return { user: customerUser, access: customerAccess }
     case 'delivery': return { user: deliveryUser, access: deliveryAccess }
     case 'admin': return { user: adminUser, access: adminAccess }
+    case 'owner': return { user: ownerUser, access: ownerAccess }
   }
 }
 

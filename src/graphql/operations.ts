@@ -390,6 +390,15 @@ export const AdminAssignableStoresQuery = graphql(`
   }
 `)
 
+export const PickupStoreQuery = graphql(`
+  query PickupStore($id: ID!) {
+    store(id: $id) {
+      id name
+      pickupConfig { enabled timeZone slotMinutes capacityPerSlot leadMinutes hours { dayOfWeek open close } }
+    }
+  }
+`)
+
 export const CreateStoreMutation = graphql(`
   mutation CreateStore($input: StoreInput!) {
     createStore(input: $input) {
@@ -403,6 +412,7 @@ export const UpdateStoreMutation = graphql(`
   mutation UpdateStore($id: ID!, $input: StoreUpdateInput!) {
     updateStore(id: $id, input: $input) {
       id name phone schedule isActive deliveryFee freeDeliveryThreshold
+      pickupConfig { enabled timeZone slotMinutes capacityPerSlot leadMinutes hours { dayOfWeek open close } }
       address { street city state zipCode lat lng }
     }
   }
