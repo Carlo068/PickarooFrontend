@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { hasErrorCode } from '../graphql/errors'
 import { useFragment } from '../gql'
 import type { ShopperCartQuery } from '../gql/graphql'
-import { AddProduct, CartDetails, ChangeQuantity, ClearCart, ReadCart, RemoveLine, CheckoutCart, ReviewCart } from './operations'
+import { AddProduct, AddShoppingList, CartDetails, ChangeQuantity, ClearCart, ReadCart, RemoveLine, CheckoutCart, ReviewCart } from './operations'
 
 export type CartItemId = { productId?: string | null; packageId?: string | null }
 type Snapshot = ShopperCartQuery['cart']
@@ -107,6 +107,21 @@ export function useShopperCart(signedIn: boolean) {
         }
       })
       return mismatch
+    },
+    async addShoppingList(listId: string, storeId: string) {
+      let added = false
+      await update(async () => {
+        const response = await client.mutate({
+          mutation: AddShoppingList,
+          variables: { listId, storeId },
+          fetchPolicy: 'no-cache',
+        })
+        const next = response.data?.addShoppingListToCart
+        if (!next) throw new Error('Shopping list was not added to the cart')
+        added = true
+        return next
+      })
+      return added
     },
     change: (id: CartItemId, quantity: number) => update(async () =>
       (await client.mutate({ mutation: ChangeQuantity, variables: { ...id, quantity }, fetchPolicy: 'no-cache' })).data?.setCartItemQuantity),

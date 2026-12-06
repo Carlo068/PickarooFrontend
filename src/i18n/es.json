@@ -1005,6 +1005,12 @@
     "remove": "Quitar",
     "delete": "Eliminar lista",
     "addProduct": "Agregar producto a {{list}}",
-    "error": "No pudimos cargar o guardar tus listas."
+    "error": "No pudimos cargar o guardar tus listas.",
+    "addAll": "Agregar artículos de la sucursal al carrito",
+    "chooseStore": "Elige una sucursal para el carrito",
+    "addSelectedStoreOnly": "Solo se agregarán los artículos de la sucursal elegida; los demás seguirán en la lista.",
+    "added": "Los artículos de esa sucursal se agregaron al carrito.",
+    "cartError": "No pudimos agregar la lista al carrito. Revisa la sucursal y vuelve a intentarlo.",
+    "cartStoreBlocked": "El carrito ya pertenece a {{store}}. Vacíalo antes de agregar artículos de otra sucursal."
   }
 }

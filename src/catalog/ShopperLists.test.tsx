@@ -51,3 +51,35 @@ it('creates an account-owned list, adds and removes products, and handles list l
   await user.click(within(section).getByRole('button', { name: 'Eliminar lista' }))
   expect(await within(section).findByText('Crea tu primera lista.')).toBeVisible()
 })
+
+it('adds a mixed-store shopping list to one selected branch without mixing the cart', async () => {
+  storeSession()
+  const user = userEvent.setup()
+  let requestedStore = ''
+  const mixedList = [{ id: 'list-2', name: 'Compra semanal', items: [
+    { quantity: 1, product: { id: 'p1', name: 'Manzanas Rojas', store: { id: 's1', name: 'Centro', isActive: true } }, package: null },
+    { quantity: 2, product: { id: 'p2', name: 'Leche Entera', store: { id: 's2', name: 'Norte', isActive: true } }, package: null },
+  ] }]
+  const cart = { store: null, itemCount: 0, items: [],
+    unavailable: [], quoteError: null, quote: null }
+  const updatedCart = { ...cart, store: { id: 's1', name: 'Centro', deliveryFee: 0, freeDeliveryThreshold: null }, itemCount: 1,
+    items: [{ available: true, quantity: 1, product: { id: 'p1', name: 'Manzanas Rojas' }, package: null }] }
+  server.use(
+    ...catalogHandlers,
+    sessionHandler('customer'),
+    gateway.query('ShopperLists', () => HttpResponse.json({ data: { shoppingLists: mixedList } })),
+    gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart } })),
+    gateway.mutation('AddShoppingListToCart', ({ variables }) => {
+      requestedStore = variables.storeId as string
+      expect(variables.listId).toBe('list-2')
+      return HttpResponse.json({ data: { addShoppingListToCart: updatedCart } })
+    }),
+  )
+  renderApp('/')
+  const section = await screen.findByRole('region', { name: 'Mis listas de compras' })
+  await user.click(await within(section).findByRole('button', { name: 'Agregar artículos de la sucursal al carrito' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Elige una sucursal para el carrito' })
+  await user.click(within(dialog).getByRole('button', { name: 'Centro' }))
+  expect(await within(section).findByRole('status')).toHaveTextContent('Los artículos de esa sucursal se agregaron al carrito.')
+  expect(requestedStore).toBe('s1')
+})

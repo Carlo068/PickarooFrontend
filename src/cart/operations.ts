@@ -33,6 +33,12 @@ export const AddProduct = graphql(`
   }
 `)
 
+export const AddShoppingList = graphql(`
+  mutation AddShoppingListToCart($listId: ID!, $storeId: ID!) {
+    addShoppingListToCart(listId: $listId, storeId: $storeId) { ...ShopperCartDetails }
+  }
+`)
+
 export const ChangeQuantity = graphql(`
   mutation ChangeCartQuantity($productId: ID, $packageId: ID, $quantity: Int!) {
     setCartItemQuantity(productId: $productId, packageId: $packageId, quantity: $quantity) { ...ShopperCartDetails }
