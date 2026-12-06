@@ -32,6 +32,12 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
     gateway.query('AdminPackageComponentDemand', () => HttpResponse.json({ data: { packageComponentDemand: [] } })),
     gateway.query('AdminStores', () => HttpResponse.json({ data: { stores: [] } })),
     gateway.query('AdminAssignableStores', () => HttpResponse.json({ data: { stores: [] } })),
+    gateway.query('PickupStore', () => HttpResponse.json({ data: { store: {
+      __typename: 'Store', id: 's1', name: 'Centro', pickupConfig: {
+        __typename: 'PickupConfig', enabled: true, timeZone: 'America/Chihuahua', slotMinutes: 30, capacityPerSlot: 10, leadMinutes: 60,
+        hours: [{ __typename: 'PickupHours', dayOfWeek: 1, open: '08:00', close: '20:00' }],
+      },
+    } } })),
     gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: [] } })),
     gateway.query('StoreStaff', () => HttpResponse.json({ data: { storeStaff: [] } })),
     gateway.query('AdminRoles', () => HttpResponse.json({ data: { roles: [] } })),
@@ -54,7 +60,7 @@ describe('sidebar', () => {
     await open('/app', 'admin')
     expect(headingNames(sidebar())).toEqual(['Sucursal', 'Reparto', 'Administración'])
     expect(linkNames(sidebar())).toEqual([
-      'Pedidos de sucursal', 'Inventario', 'Mi personal', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría',
+      'Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría',
     ])
     expect(within(sidebar()).queryByText('Tienda')).not.toBeInTheDocument()
     expect(within(sidebar()).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument()
@@ -186,29 +192,30 @@ describe('drawer', () => {
 })
 
 describe('guarded routes', () => {
-  const cases: [string, Kind, Kind][] = [
-    ['orders:prepare', 'staff', 'delivery'],
-    ['stock:manage', 'staff', 'delivery'],
-    ['orders:deliver', 'delivery', 'staff'],
-    ['catalog:manage', 'admin', 'staff'],
-    ['reports:view', 'admin', 'staff'],
-    ['stores:manage', 'admin', 'staff'],
-    ['users:manage', 'admin', 'staff'],
-    ['audit:view', 'admin', 'staff'],
-    ['staff:manage', 'admin', 'staff'],
+  const cases: [string, string, Kind, Kind][] = [
+    ['pedidos-sucursal', 'orders:prepare', 'staff', 'delivery'],
+    ['inventario', 'stock:manage', 'staff', 'delivery'],
+    ['entregas', 'orders:deliver', 'delivery', 'staff'],
+    ['productos', 'catalog:manage', 'admin', 'staff'],
+    ['reportes', 'reports:view', 'admin', 'staff'],
+    ['sucursales', 'stores:manage', 'admin', 'staff'],
+    ['usuarios', 'users:manage', 'admin', 'staff'],
+    ['auditoria', 'audit:view', 'admin', 'staff'],
+    ['personal', 'staff:manage', 'admin', 'staff'],
+    ['sucursales-owner', 'staff:manage', 'owner', 'staff'],
   ]
 
   it('covers every screen of the shared list', () => {
-    expect(cases.map(([permission]) => permission).sort()).toEqual(DASHBOARD_SCREENS.map((s) => s.permission).sort())
+    expect(cases.map(([id]) => id).sort()).toEqual(DASHBOARD_SCREENS.map((s) => s.id).sort())
   })
 
-  it.each(cases)('%s: allowed with the permission, denied without it', async (permission, allowed, denied) => {
-    const target = DASHBOARD_SCREENS.find((s) => s.permission === permission)!
+  it.each(cases)('%s: allowed with the permission, denied without it', async (screenId, _permission, allowed, denied) => {
+    const target = DASHBOARD_SCREENS.find((s) => s.id === screenId)!
     const title = es.menu[target.id as keyof typeof es.menu]
 
     if (target.id === 'personal') window.localStorage.setItem(storeChoiceKey('u4'), 's1')
     const first = await open(screenRoute(target), allowed)
-    expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : target.id === 'usuarios' ? 'Usuarios y roles' : target.id === 'entregas' ? 'Entregas en curso' : title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : target.id === 'usuarios' ? 'Usuarios y roles' : target.id === 'entregas' ? 'Entregas en curso' : target.id === 'sucursales-owner' ? 'Pickup por sucursal' : title })).toBeInTheDocument()
     // Implemented screens render their feature; unfinished ones keep the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
     else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
@@ -219,6 +226,7 @@ describe('guarded routes', () => {
     else if (target.id === 'auditoria') expect(await screen.findByRole('heading', { name: 'Resumen del día' })).toBeInTheDocument()
     else if (target.id === 'entregas') expect(await screen.findByRole('heading', { name: 'Entregas en curso' })).toBeInTheDocument()
     else if (target.id === 'personal') expect(within(screen.getAllByRole('main').at(-1)!).queryByText('Próximamente.')).not.toBeInTheDocument()
+    else if (target.id === 'sucursales-owner') expect(await screen.findByRole('heading', { name: 'Horarios y capacidad' })).toBeInTheDocument()
     else {
       const main = screen.getAllByRole('main').at(-1)!
       expect(within(main).getByText('Próximamente.')).toBeInTheDocument()
@@ -243,13 +251,13 @@ describe('dashboard home', () => {
   it.each<[Kind, string[]]>([
     ['staff', ['Pedidos de sucursal', 'Inventario']],
     ['delivery', ['Entregas']],
-    ['admin', ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría']],
+    ['admin', ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría']],
   ])('shows a card per allowed screen for %s', async (kind, titles) => {
     await open('/app', kind)
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Entregas'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Entregas'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })

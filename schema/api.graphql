@@ -169,6 +169,24 @@ type CartLine {
   available: Boolean!
 }
 
+"""Grupo publicado del catálogo, respaldado por una colección comercial."""
+type CatalogGroup {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  storeId: ID
+  rule: CollectionRule!
+  categoryId: ID
+  productIds: [ID!]!
+  imageUrl: String!
+  imageAlt: String!
+  priority: Int!
+  position: Int!
+  startsAt: DateTime
+  endsAt: DateTime
+}
+
 """Categoría global, compartida por todas las sucursales."""
 type Category {
   id: ID!
@@ -201,6 +219,7 @@ input CheckoutCartInput {
   notes: String
   idempotencyKey: String
   quoteId: ID
+  pickupSlotStart: DateTime
 }
 
 enum CollectionRule {
@@ -221,6 +240,7 @@ type CommercialCollection {
   productIds: [ID!]!
   imageUrl: String!
   imageAlt: String!
+  priority: Int!
   sortOrder: Int!
   startsAt: DateTime
   endsAt: DateTime
@@ -239,6 +259,7 @@ input CommercialCollectionInput {
   productIds: [ID!] = []
   imageUrl: String!
   imageAlt: String!
+  priority: Int = 0
   sortOrder: Int = 0
   startsAt: DateTime
   endsAt: DateTime
@@ -288,6 +309,7 @@ input CreateOrderInput {
   Cotización que el cliente aceptó. Si los precios cambiaron, la compra se rechaza con PRICE_CHANGED y extensions.newQuote.
   """
   quoteId: ID
+  pickupSlotStart: DateTime
 }
 
 input CreateUserInput {
@@ -530,6 +552,9 @@ type Order {
   number: String!
   user: User!
   mode: OrderMode!
+
+  """Inicio UTC del turno de recogida, si mode=PICKUP."""
+  pickupSlotStart: DateTime
   store: Store!
   deliveryAddress: Location
   status: OrderStatus!
@@ -724,6 +749,50 @@ input PackageUpdateInput {
   items: [PackageItemInput!]
 }
 
+type PickupAvailability {
+  configured: Boolean!
+  timeZone: String!
+  slots: [PickupSlot!]!
+}
+
+type PickupConfig {
+  enabled: Boolean!
+  timeZone: String!
+  slotMinutes: Int!
+  capacityPerSlot: Int!
+  leadMinutes: Int!
+  hours: [PickupHours!]!
+}
+
+input PickupConfigInput {
+  enabled: Boolean!
+  timeZone: String!
+  slotMinutes: Int!
+  capacityPerSlot: Int!
+  leadMinutes: Int!
+  hours: [PickupHoursInput!]!
+}
+
+type PickupHours {
+  dayOfWeek: Int!
+  open: String!
+  close: String!
+}
+
+input PickupHoursInput {
+  dayOfWeek: Int!
+  open: String!
+  close: String!
+}
+
+type PickupSlot {
+  startsAt: DateTime!
+  endsAt: DateTime!
+  capacity: Int!
+  remaining: Int!
+  available: Boolean!
+}
+
 type Portfolio {
   id: ID!
   name: String!
@@ -878,9 +947,19 @@ type Query {
   store(id: ID!): Store
 
   """
+  Próximos turnos de recogida de una sucursal activa; devuelve máximo 3 días y cupo vigente.
+  """
+  pickupSlots(storeId: ID!, days: Int = 3): PickupAvailability!
+
+  """
   Contenido publicado de una sucursal, limitado a cinco banners elegibles.
   """
   storefrontContent(storeId: ID!): StorefrontContent!
+
+  """
+  Catálogo de una sucursal activa con grupos vigentes y productos paginados.
+  """
+  storeCatalog(storeId: ID!, limit: Int = 48, offset: Int = 0): StoreCatalog!
   commercialCollections(storeId: ID, activeOnly: Boolean = true): [CommercialCollection!]!
   portfolios(storeId: ID, activeOnly: Boolean = true): [Portfolio!]!
   homeBanners(storeId: ID): [HomeBanner!]!
@@ -1013,6 +1092,9 @@ type Store {
   """Subtotal a partir del cual el reparto es gratis (null = nunca gratis)."""
   freeDeliveryThreshold: Float
 
+  """Configuración de turnos de recogida por sucursal."""
+  pickupConfig: PickupConfig!
+
   """
   Catálogo de la sucursal. Si está desactivada, vacío salvo para quien administra su catálogo o inventario.
   """
@@ -1021,6 +1103,20 @@ type Store {
 
   """Categorías con al menos un producto activo en esta sucursal."""
   categories: [Category!]!
+}
+
+"""
+Catálogo publicado de una sucursal; los productos se entregan en páginas.
+"""
+type StoreCatalog {
+  store: Store!
+  categories: [Category!]!
+  groups: [CatalogGroup!]!
+  products: [Product!]!
+  packages: [Package!]!
+  portfolios: [Portfolio!]!
+  banners: [HomeBanner!]!
+  hasMoreProducts: Boolean!
 }
 
 type StorefrontContent {
@@ -1036,6 +1132,7 @@ input StoreInput {
   schedule: String
   deliveryFee: Float = 0
   freeDeliveryThreshold: Float
+  pickupConfig: PickupConfigInput
 }
 
 input StoreUpdateInput {
@@ -1046,6 +1143,7 @@ input StoreUpdateInput {
   isActive: Boolean
   deliveryFee: Float
   freeDeliveryThreshold: Float
+  pickupConfig: PickupConfigInput
 }
 
 type UnavailableCartLine {
