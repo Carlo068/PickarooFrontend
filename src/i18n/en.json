@@ -633,6 +633,14 @@
     "created": "Joined",
     "active": "Active",
     "inactive": "Inactive",
+    "deactivateAccount": "Deactivate account",
+    "reactivateAccount": "Reactivate account",
+    "selfAccountBlocked": "You can't deactivate your own account.",
+    "inactiveAccess": "This account can't sign in. Reactivate it to manage its role or branches again.",
+    "confirmDeactivateAccount": "The account won't be able to sign in. All sessions will be revoked; orders and history will be preserved.",
+    "confirmReactivateAccount": "The account can sign in again, but each device will need to sign in again.",
+    "accountDeactivated": "{{name}}'s account was deactivated and its sessions were closed.",
+    "accountReactivated": "{{name}}'s account was reactivated. They need to sign in again.",
     "accessTitle": "Account access",
     "selectTitle": "Select an account",
     "selectText": "Choose someone from the directory to review their effective permissions and assigned branches.",
@@ -760,7 +768,9 @@
     "FORBIDDEN_ORDER_CANCEL_DENIED": "You can't cancel this order.",
     "FORBIDDEN_STORE_NOT_ASSIGNED": "That store is not assigned to your account.",
     "FORBIDDEN_OWN_ORDERS_ONLY": "You can only view your own orders.",
-    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "You can't change your own role."
+    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "You can't change your own role.",
+    "FORBIDDEN_CANNOT_DEACTIVATE_OWN_ACCOUNT": "You can't deactivate your own account.",
+    "LAST_ACTIVE_ADMIN": "The last active administrator can't be deactivated or demoted."
   },
   "roles": {
     "CUSTOMER": "Customer",

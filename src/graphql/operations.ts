@@ -482,6 +482,14 @@ export const AssignUserRoleMutation = graphql(`
   }
 `)
 
+export const SetUserActiveMutation = graphql(`
+  mutation SetUserActive($userId: ID!, $active: Boolean!) {
+    setUserActive(userId: $userId, active: $active) {
+      id name email role isActive createdAt
+    }
+  }
+`)
+
 export const AssignUserToStoreMutation = graphql(`
   mutation AssignUserToStore($userId: ID!, $storeId: ID!) {
     assignUserToStore(userId: $userId, storeId: $storeId) {

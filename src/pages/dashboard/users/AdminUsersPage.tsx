@@ -12,13 +12,14 @@ import {
   AssignUserRoleMutation,
   AssignUserToStoreMutation,
   RemoveUserFromStoreMutation,
+  SetUserActiveMutation,
 } from '../../../graphql/operations'
 import type { AdminRolesQuery as RolesResult } from '../../../gql/graphql'
 import { useDocumentTitle } from '../../../i18n/useDocumentTitle'
 
 const PAGE_SIZE = 20
 type AdminRole = RolesResult['roles'][number]
-type PendingAction = { userId: string } & ({ kind: 'role'; role: UserRole } | { kind: 'addStore'; storeId: string } | { kind: 'removeStore'; storeId: string })
+type PendingAction = { userId: string } & ({ kind: 'role'; role: UserRole } | { kind: 'addStore'; storeId: string } | { kind: 'removeStore'; storeId: string } | { kind: 'account'; active: boolean })
 
 function AdminUsersPage() {
   const { t, i18n } = useTranslation()
@@ -44,7 +45,8 @@ function AdminUsersPage() {
   const [assignRole, roleMutation] = useMutation(AssignUserRoleMutation)
   const [assignStore, addStoreMutation] = useMutation(AssignUserToStoreMutation)
   const [removeStore, removeStoreMutation] = useMutation(RemoveUserFromStoreMutation)
-  const saving = roleMutation.loading || addStoreMutation.loading || removeStoreMutation.loading
+  const [setUserActive, accountMutation] = useMutation(SetUserActiveMutation)
+  const saving = roleMutation.loading || addStoreMutation.loading || removeStoreMutation.loading || accountMutation.loading
   const pageData = users.data?.users ?? []
   const rows = pageData.slice(0, PAGE_SIZE)
   const hasNextPage = pageData.length > PAGE_SIZE
@@ -55,7 +57,7 @@ function AdminUsersPage() {
   const assignedIds = new Set(selectedAccess?.stores.map(store => store.id) ?? [])
   const unassignedStores = availableStores.filter(store => !assignedIds.has(store.id))
   const currentRoleInfo: AdminRole | undefined = roles.data?.roles.find(item => item.name === selectedAccess?.role)
-  const accessLocked = selectedAccess?.degraded ?? false
+  const accessLocked = Boolean(selectedAccess?.degraded || selectedUser?.isActive === false)
 
   async function refreshAccess() {
     await Promise.all([users.refetch(), roles.refetch(), selectedId ? access.refetch() : Promise.resolve()])
@@ -78,6 +80,9 @@ function AdminUsersPage() {
         await assignStore({ variables: { userId: selectedUser.id, storeId: pendingAction.storeId } })
         setStoreDraft('')
         setNotice(t('adminUsers.storeAdded'))
+      } else if (pendingAction.kind === 'account') {
+        await setUserActive({ variables: { userId: selectedUser.id, active: pendingAction.active } })
+        setNotice(t(pendingAction.active ? 'adminUsers.accountReactivated' : 'adminUsers.accountDeactivated', { name: selectedUser.name }))
       } else {
         await removeStore({ variables: { userId: selectedUser.id, storeId: pendingAction.storeId } })
         setNotice(t('adminUsers.storeRemoved'))
@@ -132,7 +137,11 @@ function AdminUsersPage() {
           <h2 id="access-heading" className="text-lg font-bold">{t('adminUsers.accessTitle')}</h2>
           {!selectedUser && <div className="state-box mt-4"><strong>{t('adminUsers.selectTitle')}</strong><p>{t('adminUsers.selectText')}</p></div>}
           {selectedUser && <>
-            <div className="mt-4 border-b border-(--pickaroo-border) pb-4"><h3 className="font-bold">{selectedUser.name}</h3><p className="text-sm text-(--pickaroo-muted)">{selectedUser.email}</p><p className="mt-1 text-xs text-(--pickaroo-muted)">{selectedUser.isActive ? t('adminUsers.active') : t('adminUsers.inactive')}</p></div>
+            <div className="mt-4 border-b border-(--pickaroo-border) pb-4"><h3 className="font-bold">{selectedUser.name}</h3><p className="text-sm text-(--pickaroo-muted)">{selectedUser.email}</p><p className="mt-1 text-xs text-(--pickaroo-muted)">{selectedUser.isActive ? t('adminUsers.active') : t('adminUsers.inactive')}</p>
+              <button className={`mt-3 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50 ${selectedUser.isActive ? 'border-red-300 text-red-800' : 'border-emerald-300 text-emerald-800'}`} type="button" disabled={saving || selectedUser.id === currentUser?.id} onClick={() => setPendingAction({ userId: selectedUser.id, kind: 'account', active: !selectedUser.isActive })}>{t(selectedUser.isActive ? 'adminUsers.deactivateAccount' : 'adminUsers.reactivateAccount')}</button>
+              {selectedUser.id === currentUser?.id && <p className="mt-2 text-xs text-(--pickaroo-muted)">{t('adminUsers.selfAccountBlocked')}</p>}
+              {!selectedUser.isActive && <p className="mt-2 text-xs text-(--pickaroo-muted)">{t('adminUsers.inactiveAccess')}</p>}
+            </div>
             {access.loading && !selectedAccess && <p role="status" className="py-5 text-sm text-(--pickaroo-muted)">{t('adminUsers.loadingAccess')}</p>}
             {access.error && !selectedAccess && <div className="state-box mt-4" role="alert"><p>{t('adminUsers.accessFailed')}</p><button className="font-semibold underline" type="button" onClick={() => void access.refetch()}>{t('adminUsers.retry')}</button></div>}
             {selectedAccess && <div className="mt-4 flex flex-col gap-5">
@@ -161,7 +170,8 @@ function AdminUsersPage() {
           <h2 id="access-confirm-title" className="text-xl font-bold">{t('adminUsers.confirmTitle')}</h2>
           <p id="access-confirm-description" className="mt-3 text-sm text-(--pickaroo-muted)">{t('adminUsers.sessionWarning', { name: selectedUser.name })}</p>
           {pendingAction.kind === 'role' && <p className="mt-2 text-sm">{t('adminUsers.confirmRole', { role: t(`roles.${pendingAction.role}`) })}</p>}
-          {pendingAction.kind !== 'role' && <p className="mt-2 text-sm">{t(pendingAction.kind === 'addStore' ? 'adminUsers.confirmAddStore' : 'adminUsers.confirmRemoveStore', { store: availableStores.find(store => store.id === pendingAction.storeId)?.name ?? '' })}</p>}
+          {pendingAction.kind === 'account' && <p className="mt-2 text-sm">{t(pendingAction.active ? 'adminUsers.confirmReactivateAccount' : 'adminUsers.confirmDeactivateAccount')}</p>}
+          {(pendingAction.kind === 'addStore' || pendingAction.kind === 'removeStore') && <p className="mt-2 text-sm">{t(pendingAction.kind === 'addStore' ? 'adminUsers.confirmAddStore' : 'adminUsers.confirmRemoveStore', { store: availableStores.find(store => store.id === pendingAction.storeId)?.name ?? '' })}</p>}
           <div className="mt-6 flex justify-end gap-3"><button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-semibold" type="button" disabled={saving} onClick={() => setPendingAction(null)}>{t('adminUsers.cancel')}</button><button className="rounded-lg bg-(--pickaroo-coral) px-4 py-2 font-semibold text-white disabled:opacity-50" type="button" disabled={saving} onClick={() => void confirmAction()}>{saving ? t('adminUsers.saving') : t('adminUsers.confirm')}</button></div>
         </section>
       </div>}

@@ -633,6 +633,14 @@
     "created": "Registro",
     "active": "Activa",
     "inactive": "Inactiva",
+    "deactivateAccount": "Desactivar cuenta",
+    "reactivateAccount": "Reactivar cuenta",
+    "selfAccountBlocked": "No puedes desactivar tu propia cuenta.",
+    "inactiveAccess": "Esta cuenta no puede iniciar sesión. Reactívala para volver a administrar su rol o sucursales.",
+    "confirmDeactivateAccount": "La cuenta no podrá iniciar sesión. Se revocarán todas sus sesiones y se conservarán sus pedidos e historial.",
+    "confirmReactivateAccount": "La cuenta podrá volver a iniciar sesión, pero tendrá que hacerlo de nuevo en cada dispositivo.",
+    "accountDeactivated": "Se desactivó la cuenta de {{name}} y se cerraron sus sesiones.",
+    "accountReactivated": "Se reactivó la cuenta de {{name}}. Debe iniciar sesión de nuevo.",
     "accessTitle": "Acceso de la cuenta",
     "selectTitle": "Selecciona una cuenta",
     "selectText": "Elige a una persona del directorio para consultar sus permisos efectivos y sucursales asignadas.",
@@ -760,7 +768,9 @@
     "FORBIDDEN_ORDER_CANCEL_DENIED": "No puedes cancelar este pedido.",
     "FORBIDDEN_STORE_NOT_ASSIGNED": "Esa sucursal no está asignada a tu cuenta.",
     "FORBIDDEN_OWN_ORDERS_ONLY": "Solo puedes consultar tus propios pedidos.",
-    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "No puedes cambiar tu propio rol."
+    "FORBIDDEN_CANNOT_CHANGE_OWN_ROLE": "No puedes cambiar tu propio rol.",
+    "FORBIDDEN_CANNOT_DEACTIVATE_OWN_ACCOUNT": "No puedes desactivar tu propia cuenta.",
+    "LAST_ACTIVE_ADMIN": "No se puede desactivar ni cambiar el rol del último administrador activo."
   },
   "roles": {
     "CUSTOMER": "Cliente",
