@@ -113,7 +113,8 @@ describe('storefront', () => {
     expect(screen.queryByText('Leche Entera')).not.toBeInTheDocument()
     await user.clear(box)
     await user.type(box, 'zzz')
-    expect(screen.getByText('No encontramos productos con esa búsqueda.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'No encontramos coincidencias' })).toBeInTheDocument()
+    expect(screen.getByText('Prueba otra búsqueda o limpia los filtros para ver más productos.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
   })
@@ -157,7 +158,8 @@ describe('storefront', () => {
     )
     renderApp('/')
     expect(await screen.findByText('Cargando productos...')).toBeInTheDocument()
-    expect(await screen.findByText('La tienda todavía no tiene productos disponibles.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Esta sucursal aún no tiene productos' })).toBeInTheDocument()
+    expect(screen.getByText('La tienda todavía no tiene productos disponibles.')).toBeInTheDocument()
   })
 
   it('shows a friendly error with retry when the backend is down, and recovers', async () => {
