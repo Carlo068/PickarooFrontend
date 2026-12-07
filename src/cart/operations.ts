@@ -4,7 +4,7 @@ export const CartDetails = graphql(`
   fragment ShopperCartDetails on Cart {
     store { id name deliveryFee freeDeliveryThreshold }
     itemCount
-    items { available quantity product { id name } package { id name } }
+    items { available quantity product { id name imageUrl } package { id name imageUrl } }
     unavailable { productId packageId name quantity reason availableQuantity }
     quoteError
     quote { total subtotal deliveryFee mode quoteId }

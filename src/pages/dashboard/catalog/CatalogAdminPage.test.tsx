@@ -68,6 +68,54 @@ it('saves an uploaded one-image banner with a selected product CTA', async () =>
   }))
 })
 
+it('stores the media service URL when an admin replaces a product image', async () => {
+  const user = userEvent.setup()
+  let uploaded: Record<string, unknown> | undefined
+  let updated: Record<string, unknown> | undefined
+  const adminProduct = {
+    ...products[0],
+    description: '',
+    unit: 'UNIDAD',
+    isActive: true,
+    discounts: [],
+    store: allStores[0],
+    category: categories[0],
+  }
+
+  server.use(
+    sessionHandler('admin'),
+    gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } })),
+    gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories } })),
+    gateway.query('AdminCatalogContent', () => HttpResponse.json({ data: { products: [adminProduct], packages: [], categories, commercialCollections: [], portfolios: [], homeBanners: [] } })),
+    gateway.mutation('UploadCatalogImage', ({ variables }) => {
+      uploaded = variables as Record<string, unknown>
+      return HttpResponse.json({ data: { uploadCatalogImage: { url: 'https://media.test/products/apples.webp', publicId: 'pickaroo/products/apples' } } })
+    }),
+    gateway.mutation('UpdateProduct', ({ variables }) => {
+      updated = variables as Record<string, unknown>
+      return HttpResponse.json({ data: { updateProduct: { ...adminProduct, imageUrl: 'https://media.test/products/apples.webp' } } })
+    }),
+  )
+
+  renderApp('/app/admin/catalogo')
+  await screen.findByRole('heading', { name: 'Contenido de tienda' })
+  await user.click(await screen.findByRole('button', { name: 'Editar' }))
+  const form = screen.getByRole('heading', { name: 'Editar producto' }).closest('form')!
+  await user.upload(form.querySelector<HTMLInputElement>('input[name="productImage"]')!, new File(['sample'], 'apples.png', { type: 'image/png' }))
+  await user.click(within(form).getByRole('button', { name: 'Guardar cambios' }))
+
+  await waitFor(() => expect(uploaded).toMatchObject({ storeId: 's1', dataUrl: expect.stringMatching(/^data:image\/png;base64,/) }))
+  await waitFor(() => expect(updated).toMatchObject({
+    id: 'p1',
+    input: {
+      name: 'Manzanas Rojas',
+      categoryId: 'c1',
+      imageUrl: 'https://media.test/products/apples.webp',
+    },
+  }))
+  expect(await screen.findByText('Los cambios se guardaron.')).toBeInTheDocument()
+})
+
 it('reactivates a product and manages its scheduled discount', async () => {
   const user = userEvent.setup()
   let productActive = false

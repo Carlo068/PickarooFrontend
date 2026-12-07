@@ -6,6 +6,7 @@ import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
 import { ShopperAddressesQuery } from '../graphql/operations'
 import type { useShopperCart } from './useShopperCart'
+import { CatalogImage } from '../components/CatalogImage'
 
 export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> }) {
   const { t, i18n } = useTranslation()
@@ -16,7 +17,9 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
   const addressId = selectedAddressId || addressesQuery.data?.me?.defaultAddress?.id || ''
   const lines = cart?.items.filter(line => line.available).map(line => ({
     productId: line.product?.id, packageId: line.package?.id,
-    name: line.product?.name ?? line.package?.name, quantity: line.quantity,
+    name: line.product?.name ?? line.package?.name ?? '',
+    imageUrl: line.product?.imageUrl ?? line.package?.imageUrl,
+    quantity: line.quantity,
   })) ?? []
   const ready = !!cart?.quote?.quoteId && !cart.unavailable.length && !cart.quoteError
   return (
@@ -27,7 +30,9 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       {cart?.itemCount === 0 && <p>{t('cart.empty')}</p>}
       <ul>{[...lines, ...(cart?.unavailable ?? [])].map(line => {
         const id = { productId: line.productId, packageId: line.packageId }
-        return <li key={line.productId ? 'product-' + line.productId : 'package-' + line.packageId} className="flex flex-wrap items-center gap-3 py-2">
+        const imageUrl = 'imageUrl' in line ? line.imageUrl : null
+        return <li key={line.productId ? 'product-' + line.productId : 'package-' + line.packageId} className="cart-line flex flex-wrap items-center gap-3 py-2">
+          <CatalogImage imageUrl={imageUrl} alt={line.name} className="cart-line-image" />
           <strong>{line.name}</strong>
           {'availableQuantity' in line && <span>{t('cart.reasons.' + line.reason)} {t('cart.unavailable', { count: line.availableQuantity })}</span>}
           {'availableQuantity' in line && line.availableQuantity > 0 && line.availableQuantity < line.quantity &&

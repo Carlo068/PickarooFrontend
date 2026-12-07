@@ -14,7 +14,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": typeof types.ShopperCartDetailsFragmentDoc,
+    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name imageUrl } package { id name imageUrl } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": typeof types.ShopperCartDetailsFragmentDoc,
     "\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n": typeof types.ShopperCartDocument,
     "\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n": typeof types.ReviewShopperCartDocument,
     "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": typeof types.AddCartProductDocument,
@@ -107,7 +107,7 @@ type Documents = {
     "\n  query DeliveryMapOrders($storeId: ID) {\n    orders(storeId: $storeId, status: IN_DELIVERY, limit: 100, offset: 0) {\n      id number mode status\n      store { id name }\n      driver { id name }\n      driverLocation { lat lng updatedAt ageSeconds }\n    }\n  }\n": typeof types.DeliveryMapOrdersDocument,
 };
 const documents: Documents = {
-    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
+    "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name imageUrl } package { id name imageUrl } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n": types.ShopperCartDetailsFragmentDoc,
     "\n  query ShopperCart($mode: OrderMode) {\n    cart(mode: $mode) { ...ShopperCartDetails }\n  }\n": types.ShopperCartDocument,
     "\n  query ReviewShopperCart($mode: OrderMode) {\n    cart(mode: $mode) {\n      quoteError\n      unavailable { productId packageId name quantity reason availableQuantity }\n      quote { quoteId }\n    }\n  }\n": types.ReviewShopperCartDocument,
     "\n  mutation AddCartProduct($productId: ID!) {\n    addToCart(productId: $productId) { ...ShopperCartDetails }\n  }\n": types.AddCartProductDocument,
@@ -217,7 +217,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"): (typeof documents)["\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name } package { id name } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"];
+export function graphql(source: "\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name imageUrl } package { id name imageUrl } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"): (typeof documents)["\n  fragment ShopperCartDetails on Cart {\n    store { id name deliveryFee freeDeliveryThreshold }\n    itemCount\n    items { available quantity product { id name imageUrl } package { id name imageUrl } }\n    unavailable { productId packageId name quantity reason availableQuantity }\n    quoteError\n    quote { total subtotal deliveryFee mode quoteId }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

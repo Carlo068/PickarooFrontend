@@ -21,8 +21,9 @@ describe('storefront', () => {
     // The delivery/pickup buttons are named by their label, not by the emoji.
     expect(screen.getByRole('button', { name: 'Domicilio' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Recoger en tienda' })).toBeInTheDocument()
-    // Products without imageUrl get a placeholder, products with one get an image.
-    expect(screen.getAllByRole('img', { name: 'Sin imagen' })).toHaveLength(2)
+    // Products without imageUrl get an accessible placeholder; available URLs render as images.
+    expect(screen.getByRole('img', { name: 'Leche Entera' })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Yogurt Natural' })).toBeVisible()
     expect(screen.getByRole('img', { name: 'Manzanas Rojas' })).toHaveAttribute('src', 'https://img.test/manzanas.jpg')
   })
 
