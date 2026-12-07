@@ -228,6 +228,12 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 :root[data-theme='dark'] .brand-logo { color: var(--pickaroo-white); }
 .state-note { margin-top: 1rem; color: var(--pickaroo-muted); text-align: center; }
+.catalog-empty-state { display: grid; justify-items: center; gap: .65rem; margin: 1.25rem auto; max-width: 34rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--pickaroo-border); border-radius: 1.25rem; background: var(--pickaroo-panel); color: var(--pickaroo-onyx); text-align: center; }
+.catalog-empty-state h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.catalog-empty-state p { margin: 0; max-width: 28rem; color: var(--pickaroo-muted); }
+.catalog-empty-state__icon { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--pickaroo-orange) 14%, transparent); color: var(--pickaroo-orange); }
+.catalog-empty-state__icon svg { width: 1.6rem; height: 1.6rem; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.catalog-empty-state button { min-height: 44px; margin-top: .35rem; padding: .65rem 1rem; border-radius: .7rem; background: var(--pickaroo-orange); color: var(--pickaroo-onyx); font-weight: 800; }
 
 /* Dashboard buttons */
 .btn-primary, .btn-secondary, .btn-danger { border-radius: .6rem; padding: .5rem .9rem; font-size: .875rem; font-weight: 700; border: 1px solid transparent; }

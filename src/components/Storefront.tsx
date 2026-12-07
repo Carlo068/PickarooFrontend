@@ -198,7 +198,14 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
         {loading && products && <p role="status" className="state-note">{t('catalog.updating')}</p>}
         {error && !loading && <div className="state-box" role="alert"><strong>{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
         {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)}  />)}</div>}
-        {products && products.length === 0 && <div className="empty-state state-note"><p role="status">{collection || category || search.trim() ? t('catalog.emptySearch') : t('catalog.emptyCatalog')}</p>{collection || category || search.trim() ? <button type="button" onClick={clearAllFilters}>{t('catalog.clear')}</button> : <button type="button" onClick={retry}>{t('catalog.refreshCatalog')}</button>}</div>}
+        {products && products.length === 0 && <section className="catalog-empty-state" role="status" aria-labelledby="catalog-empty-title">
+          <span className="catalog-empty-state__icon" aria-hidden="true">
+            {collection || category || search.trim() ? <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M8 10.8h5.6" /></svg> : <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5" /></svg>}
+          </span>
+          <h3 id="catalog-empty-title">{t(collection || category || search.trim() ? 'catalog.emptySearchTitle' : 'catalog.emptyCatalogTitle')}</h3>
+          <p>{t(collection || category || search.trim() ? 'catalog.emptySearch' : 'catalog.emptyCatalog')}</p>
+          {collection || category || search.trim() ? <button type="button" onClick={clearAllFilters}>{t('catalog.clear')}</button> : <button type="button" onClick={retry}>{t('catalog.refreshCatalog')}</button>}
+        </section>}
         {storesQuery.error && <div role="alert" className="state-note"><span>{t('catalog.storeError')}</span><button type="button" onClick={retryStores}>{t('catalog.retryStores')}</button></div>}
         {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="flex gap-4 py-4" aria-label={t('catalog.pages')}>
           <button disabled={page === 1} onClick={() => onFilter({ page: String(page - 1) })}>{t('catalog.previous')}</button>
