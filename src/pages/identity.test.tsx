@@ -11,6 +11,8 @@ describe('shared customer identity', () => {
     server.use(gateway.mutation('RegisterCustomer', () => HttpResponse.json({ data: { registerCustomer: { accepted: true } } })))
     const user = userEvent.setup()
     renderApp('/registro')
+    expect(screen.getByRole('link', { name: 'Pickaroo' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('presentation')).toHaveAttribute('src', '/pickaroo-auth-logo.png')
     await user.type(screen.getByLabelText('Nombre'), 'Ana Pérez')
     await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.test')
     await user.type(screen.getByLabelText('Contraseña'), 'long-password-123')

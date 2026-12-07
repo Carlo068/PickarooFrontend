@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitch from '../components/LanguageSwitch'
+import PickarooAuthBrand from '../components/PickarooAuthBrand'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 import { RequestPasswordRecoveryMutation, ResetPasswordMutation } from '../graphql/operations'
 
@@ -75,6 +76,7 @@ export default function PasswordRecoveryPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
       <section className="w-full max-w-md rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm">
+        <PickarooAuthBrand />
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-2xl font-semibold">{hasToken ? t('identity.resetTitle') : t('identity.recoveryTitle')}</h1>
           <LanguageSwitch />
