@@ -412,6 +412,8 @@
     "confirmNew": "Empty and start a new cart",
     "switchFailed": "The cart change could not be confirmed. Check your cart before trying again.",
     "empty": "Your cart is empty.",
+    "emptyHint": "Add products to start your order.",
+    "emptyAction": "Explore the store",
     "less": "Decrease quantity of {{name}}",
     "more": "Increase quantity of {{name}}",
     "removeNamed": "Remove {{name}}",

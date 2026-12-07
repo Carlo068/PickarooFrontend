@@ -8,6 +8,23 @@ import { renderApp } from '../test/render'
 import { server } from '../test/server'
 import { setToken } from '../auth/tokenStorage'
 
+it('shows a localized empty-cart state and keeps the selected store when returning to the catalog', async () => {
+  storeSession()
+  server.use(...catalogHandlers, sessionHandler('customer'),
+    gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: {
+      __typename: 'Cart', itemCount: 0, store: null, quoteError: null,
+      items: [], unavailable: [], quote: null,
+    } } })),
+  )
+
+  renderApp('/?store=s1')
+
+  const cartRegion = await screen.findByRole('region', { name: 'Carrito' })
+  expect(await within(cartRegion).findByRole('heading', { name: 'Tu carrito está vacío.' })).toBeVisible()
+  expect(within(cartRegion).getByText('Agrega productos para empezar tu pedido.')).toBeVisible()
+  expect(within(cartRegion).getByRole('link', { name: 'Explorar la tienda' })).toHaveAttribute('href', '/?store=s1#catalogo')
+})
+
 it('restores the server cart, isolates shoppers, and recovers from a failed write', async () => {
   const counts = new Map<string, number>()
   const user = userEvent.setup()

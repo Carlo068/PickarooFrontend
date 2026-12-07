@@ -412,6 +412,8 @@
     "confirmNew": "Vaciar e iniciar otro carrito",
     "switchFailed": "No pudimos confirmar el cambio de carrito. Revisa tu carrito antes de reintentar.",
     "empty": "Tu carrito está vacío.",
+    "emptyHint": "Agrega productos para empezar tu pedido.",
+    "emptyAction": "Explorar la tienda",
     "less": "Reducir cantidad de {{name}}",
     "more": "Aumentar cantidad de {{name}}",
     "removeNamed": "Quitar {{name}}",
