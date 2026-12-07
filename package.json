@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-translations.mjs && tsc -b && vite build",
+    "build": "node scripts/check-translations.mjs && tsc -b && vite build && node scripts/generate-assetlinks.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/generate-assetlinks.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:e2e:browser": "playwright test --config playwright.config.ts",
