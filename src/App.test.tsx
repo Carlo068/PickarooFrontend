@@ -283,6 +283,7 @@ describe('routes', () => {
   it('renders the not-found page for unknown routes', () => {
     renderApp('/nope')
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pickaroo' })).toHaveAttribute('src', '/pickaroo-wordmark.png')
   })
 
   it('renders not-found for unknown dashboard paths too', async () => {
