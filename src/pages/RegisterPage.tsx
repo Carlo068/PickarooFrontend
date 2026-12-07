@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import PickarooAuthBrand from '../components/PickarooAuthBrand'
 import { RegisterCustomerMutation, ResendCustomerVerificationMutation } from '../graphql/operations'
 
 const input = 'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 outline-none focus:border-(--pickaroo-orange)'
@@ -25,6 +26,7 @@ export default function RegisterPage() {
   }
   return <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
     <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={submit}>
+      <PickarooAuthBrand />
       <h1 className="text-2xl font-semibold">{t('identity.registerTitle')}</h1>
       {done ? <><p role="status">{t('identity.registered')}</p>
         {resent && <p role="status">{t('identity.resendNotice')}</p>}

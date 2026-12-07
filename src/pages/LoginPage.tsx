@@ -5,6 +5,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
+import PickarooAuthBrand from '../components/PickarooAuthBrand'
 import { errorKey } from '../graphql/errors'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
@@ -56,6 +57,7 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
       <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={handleSubmit} aria-busy={submitting}>
+        <PickarooAuthBrand />
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
           <LanguageSwitch />
