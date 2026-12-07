@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@apollo/client/react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
 import { ShopperAddressesQuery } from '../graphql/operations'
@@ -10,6 +10,7 @@ import { CatalogImage } from '../components/CatalogImage'
 
 export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> }) {
   const { t, i18n } = useTranslation()
+  const location = useLocation()
   const { cart, busy, error } = state
   const [selectedAddressId, setSelectedAddressId] = useState('')
   const addressesQuery = useQuery(ShopperAddressesQuery, { skip: state.mode !== 'DELIVERY' })
@@ -27,8 +28,17 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       <h2 id="cart-heading" className="text-2xl font-bold">{t('navbar.cart')}</h2>
       {busy && <p role="status">{t('auth.loading')}</p>}
       {error && <div role="alert">{errorMessage(error)} <button type="button" disabled={busy} onClick={state.retry}>{t('catalog.retry')}</button></div>}
-      {cart?.itemCount === 0 && <p>{t('cart.empty')}</p>}
-      <ul>{[...lines, ...(cart?.unavailable ?? [])].map(line => {
+      {cart?.itemCount === 0 && <section className="mx-auto mt-6 grid max-w-xl justify-items-center rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) px-6 py-10 text-center" role="status" aria-labelledby="cart-empty-title">
+        <span className="grid size-20 place-items-center rounded-full bg-(--pickaroo-surface) text-(--pickaroo-orange)">
+          <svg viewBox="0 0 24 24" className="size-10" fill="currentColor" aria-hidden="true">
+            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2ZM7.17 14.75l.03-.12.9-1.63h7.45c.75 0 1.4-.41 1.75-1.03l3.86-7.01A1 1 0 0 0 20.29 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 7 16h12v-2H7.42c-.14 0-.25-.11-.25-.25ZM6.16 5h12.43l-2.76 5H8.53L6.16 5Z" />
+          </svg>
+        </span>
+        <h3 id="cart-empty-title" className="mt-5 text-xl font-bold">{t('cart.empty')}</h3>
+        <p className="mt-2 max-w-sm text-(--pickaroo-muted)">{t('cart.emptyHint')}</p>
+        <Link className="btn-brand mt-5 inline-flex min-h-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--pickaroo-orange)" to={{ pathname: '/', search: location.search, hash: 'catalogo' }}>{t('cart.emptyAction')}</Link>
+      </section>}
+      {cart?.itemCount !== 0 && <ul>{[...lines, ...(cart?.unavailable ?? [])].map(line => {
         const id = { productId: line.productId, packageId: line.packageId }
         const imageUrl = 'imageUrl' in line ? line.imageUrl : null
         return <li key={line.productId ? 'product-' + line.productId : 'package-' + line.packageId} className="cart-line flex flex-wrap items-center gap-3 py-2">
@@ -42,7 +52,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
           <button type="button" disabled={busy || 'availableQuantity' in line} aria-label={t('cart.more', { name: line.name })} onClick={() => state.change(id, line.quantity + 1)}>+</button>
           <button type="button" disabled={busy} aria-label={t('cart.removeNamed', { name: line.name })} onClick={() => state.remove(id)}>{t('cart.remove')}</button>
         </li>
-      })}</ul>
+      })}</ul>}
       {cart?.store && <p>{cart.store.name} · {state.mode === 'DELIVERY' ? t('cart.deliveryRequirements', { fee: formatMoney(cart.store.deliveryFee, i18n.language), threshold: cart.store.freeDeliveryThreshold == null ? t('cart.noFreeDelivery') : formatMoney(cart.store.freeDeliveryThreshold, i18n.language) }) : t('cart.pickupRequirements')}</p>}
       {cart?.quoteError && <p role="alert">{t('cart.quoteFailed')}</p>}
       {!!cart?.itemCount && <fieldset className="my-4 flex gap-4"><legend>{t('cart.fulfillment')}</legend>
