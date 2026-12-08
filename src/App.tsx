@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
@@ -56,6 +56,7 @@ function App() {
         <Route path="/" element={<StorefrontPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/register" element={<Navigate to="/registro" replace />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/password-recovery" element={<PasswordRecoveryPage />} />
         <Route path="/reset-password" element={<PasswordRecoveryPage />} />

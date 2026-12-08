@@ -1,3 +1,4 @@
+import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +7,8 @@ import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
 import PickarooAuthBrand from '../components/PickarooAuthBrand'
-import { errorKey } from '../graphql/errors'
+import { errorKey, hasErrorCode } from '../graphql/errors'
+import { ResendCustomerVerificationMutation } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
 const inputClass =
@@ -24,6 +26,9 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null)
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
+  const [resend, setResend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'failed'; errorKey?: string }>({ status: 'idle' })
+  const client = useApolloClient()
 
   useEffect(() => {
     if (expired) clearSessionExpired()
@@ -46,11 +51,25 @@ export function LoginPage() {
     setPassword('')
     setSubmitting(true)
     setErrorMessageKey(null)
+    setUnverifiedEmail(null)
+    setResend({ status: 'idle' })
     try {
       await signIn(submittedEmail, submittedPassword)
     } catch (error) {
       setErrorMessageKey(errorKey(error))
+      if (hasErrorCode(error, 'EMAIL_NOT_VERIFIED')) setUnverifiedEmail(submittedEmail)
       setSubmitting(false)
+    }
+  }
+
+  async function resendVerification() {
+    if (!unverifiedEmail || resend.status === 'sending') return
+    setResend({ status: 'sending' })
+    try {
+      await client.mutate({ mutation: ResendCustomerVerificationMutation, variables: { email: unverifiedEmail }, fetchPolicy: 'no-cache' })
+      setResend({ status: 'sent' })
+    } catch (error) {
+      setResend({ status: 'failed', errorKey: errorKey(error) })
     }
   }
 
@@ -68,6 +87,15 @@ export function LoginPage() {
         )}
         {errorMessageKey && (
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(errorMessageKey)}</p>
+        )}
+        {unverifiedEmail && (
+          <div className="flex flex-col gap-2">
+            <button className="text-sm text-(--pickaroo-orange) hover:underline disabled:opacity-60" type="button" aria-disabled={resend.status === 'sending'} onClick={() => void resendVerification()}>
+              {resend.status === 'sending' ? t('identity.resendingVerification') : t('identity.resend')}
+            </button>
+            {resend.status === 'sent' && <p className="text-sm" role="status">{t('identity.resendNotice')}</p>}
+            {resend.status === 'failed' && resend.errorKey && <p className="text-sm text-red-700" role="alert">{t(resend.errorKey)}</p>}
+          </div>
         )}
 
         <fieldset className="flex flex-col gap-4" disabled={submitting}>

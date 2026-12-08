@@ -2,6 +2,7 @@
   "meta": {
     "title": "Pickaroo | Your store, at your pace",
     "loginTitle": "Pickaroo | Sign in",
+    "registerTitle": "Pickaroo | Create account",
     "dashboardTitle": "Pickaroo | Dashboard",
     "notFoundTitle": "Pickaroo | Page not found",
     "noAccessTitle": "Pickaroo | No dashboard access"
@@ -32,6 +33,12 @@
     "recoveryInvalidLink": "This recovery link is invalid or expired. Request a new one.",
     "passwordMismatch": "The passwords do not match.",
     "passwordMinimum": "Use at least 10 characters.",
+    "passwordMaximum": "Use 1024 characters at most.",
+    "confirmPassword": "Confirm password",
+    "showPassword": "Show password",
+    "checkEmailTitle": "Check your email",
+    "checkEmailSpam": "If you do not see it in a few minutes, check your spam folder.",
+    "resendingVerification": "Resending…",
     "recoveryUnavailable": "We couldn’t complete the request. Check your connection and try again.",
     "changePassword": "Change password",
     "currentPassword": "Current password",
@@ -777,6 +784,9 @@
   },
   "errors": {
     "INVALID_CREDENTIALS": "Wrong email or password.",
+    "INVALID_EMAIL": "Enter a valid email address.",
+    "WEAK_PASSWORD": "That password is too weak. Pick one that is harder to guess.",
+    "EMAIL_NOT_VERIFIED": "Verify your email before signing in.",
     "PASSWORD_TOO_SHORT": "The password must be at least {{minLength}} characters long.",
     "PASSWORD_TOO_LONG": "Password must be {{maxLength}} characters or fewer.",
     "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
