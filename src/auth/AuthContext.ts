@@ -20,7 +20,7 @@ export interface AuthContextValue {
   clearSessionExpired: () => void
   /** Updates the in-memory session after the API confirms a profile edit. */
   updateUserProfile: (profile: Pick<AuthUser, 'id' | 'name' | 'email' | 'role'>) => void
-  signIn: (email: string, password: string) => Promise<void>
+  signIn: (email: string, password: string, signal?: AbortSignal) => Promise<void>
   signOut: () => Promise<void>
   /** Repeats the session restore after `unreachable`. */
   retry: () => void
