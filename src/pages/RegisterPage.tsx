@@ -1,48 +1,126 @@
 import { useApolloClient } from '@apollo/client/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import LanguageSwitch from '../components/LanguageSwitch'
 import PickarooAuthBrand from '../components/PickarooAuthBrand'
+import { errorMessage } from '../graphql/errors'
 import { RegisterCustomerMutation, ResendCustomerVerificationMutation } from '../graphql/operations'
+import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
-const input = 'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 outline-none focus:border-(--pickaroo-orange)'
+const input = 'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 outline-none focus:border-(--pickaroo-orange) aria-invalid:border-red-700'
+const PASSWORD_MIN = 10
+const PASSWORD_MAX = 1024
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+type Field = 'name' | 'email' | 'password' | 'confirm'
+type FieldErrors = Partial<Record<Field, string>>
+const ORDER: Field[] = ['name', 'email', 'password', 'confirm']
+
+function validate(form: Record<Field, string>): FieldErrors {
+  const errors: FieldErrors = {}
+  if (form.name.trim().length < 2) errors.name = 'errors.INVALID_NAME'
+  if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = 'errors.INVALID_EMAIL'
+  if (form.password.length < PASSWORD_MIN) errors.password = 'identity.passwordMinimum'
+  else if (form.password.length > PASSWORD_MAX) errors.password = 'identity.passwordMaximum'
+  if (form.confirm !== form.password) errors.confirm = 'identity.passwordMismatch'
+  return errors
+}
 
 export default function RegisterPage() {
   const { t } = useTranslation()
+  useDocumentTitle('meta.registerTitle')
   const client = useApolloClient()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState<Record<Field, string>>({ name: '', email: '', password: '', confirm: '' })
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [showPassword, setShowPassword] = useState(false)
   const [done, setDone] = useState(false)
-  const [resent, setResent] = useState(false)
-  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [resend, setResend] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [apiError, setApiError] = useState<{ cause: unknown } | null>(null)
+  const refs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({})
+  const successRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (done) successRef.current?.focus()
+  }, [done])
+
   async function submit(event: FormEvent) {
-    event.preventDefault(); setError('')
+    event.preventDefault()
+    setApiError(null)
+    const errors = validate(form)
+    setFieldErrors(errors)
+    const firstInvalid = ORDER.find(field => errors[field])
+    if (firstInvalid) { refs.current[firstInvalid]?.focus(); return }
     const password = form.password
-    setForm(current => ({ ...current, password: '' }))
+    setSubmitting(true)
+    setForm(current => ({ ...current, password: '', confirm: '' }))
     try {
-      await client.mutate({ mutation: RegisterCustomerMutation, variables: { input: { ...form, password } }, fetchPolicy: 'no-cache' })
+      await client.mutate({ mutation: RegisterCustomerMutation, variables: { input: { name: form.name.trim(), email: form.email.trim(), password } }, fetchPolicy: 'no-cache' })
       setDone(true)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Registration failed') }
+    } catch (cause) { setApiError({ cause }); refs.current.password?.focus() }
+    setSubmitting(false)
   }
+
+  async function resendVerification() {
+    if (resend === 'sending') return
+    setApiError(null); setResend('sending')
+    try {
+      await client.mutate({ mutation: ResendCustomerVerificationMutation, variables: { email: form.email.trim() }, fetchPolicy: 'no-cache' })
+      setResend('sent')
+    } catch (cause) { setApiError({ cause }); setResend('idle') }
+  }
+
+  const card = 'flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm'
+  const header = <>
+    <PickarooAuthBrand />
+    <div className="flex items-center justify-between">
+      <h1 className="text-2xl font-semibold">{t(done ? 'identity.checkEmailTitle' : 'identity.registerTitle')}</h1>
+      <LanguageSwitch />
+    </div>
+  </>
+  const backToLogin = <Link className="text-center text-sm text-(--pickaroo-orange)" to="/login">{t('identity.backToLogin')}</Link>
+
+  if (done) return <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
+    <div className={card}>
+      {header}
+      <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col gap-2 outline-none">
+        <p>{t('identity.registered')}</p>
+        <p className="text-sm text-(--pickaroo-muted)">{t('identity.checkEmailSpam')}</p>
+        {resend === 'sent' && <p>{t('identity.resendNotice')}</p>}
+      </div>
+      {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
+      <button className="text-sm text-(--pickaroo-orange)" type="button" disabled={resend === 'sending'} onClick={() => void resendVerification()}>{t(resend === 'sending' ? 'identity.resendingVerification' : 'identity.resend')}</button>
+      {backToLogin}
+    </div>
+  </main>
+
+  const passwordType = showPassword ? 'text' : 'password'
   return <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
-    <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={submit}>
-      <PickarooAuthBrand />
-      <h1 className="text-2xl font-semibold">{t('identity.registerTitle')}</h1>
-      {done ? <><p role="status">{t('identity.registered')}</p>
-        {resent && <p role="status">{t('identity.resendNotice')}</p>}
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        <button className="text-sm text-(--pickaroo-orange)" type="button" onClick={() => void client.mutate({ mutation: ResendCustomerVerificationMutation, variables: { email: form.email }, fetchPolicy: 'no-cache' }).then(() => setResent(true)).catch(cause => setError(cause instanceof Error ? cause.message : 'Could not resend'))}>{t('identity.resend')}</button>
-      </> : <>
-        {(['name', 'email', 'password'] as const).map(field => <div key={field} className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1"><span>{t(`identity.${field}`)}</span>
-            <input className={input} type={field === 'password' ? 'password' : field === 'email' ? 'email' : 'text'} autoComplete={field === 'password' ? 'new-password' : field} value={form[field]} required minLength={field === 'password' ? 10 : undefined} maxLength={field === 'password' ? 1024 : undefined} onChange={e => setForm(current => ({ ...current, [field]: e.target.value }))} />
-          </label>
-          {field === 'password' && <small className="text-(--pickaroo-muted)">{t('identity.passwordHint')}</small>}
-        </div>)}
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold" type="submit">{t('identity.register')}</button>
-      </>}
-      <Link className="text-center text-sm text-(--pickaroo-orange)" to="/login">{t('identity.backToLogin')}</Link>
+    <form className={card} onSubmit={submit} noValidate aria-busy={submitting}>
+      {header}
+      {ORDER.map(field => {
+        const isPassword = field === 'password' || field === 'confirm'
+        const error = fieldErrors[field]
+        const errorId = `register-${field}-error`
+        const describedBy = [field === 'password' ? 'register-password-hint' : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
+        const label = t(field === 'confirm' ? 'identity.confirmPassword' : `identity.${field}`)
+        return <div key={field} className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1" htmlFor={`register-${field}`}><span>{label}</span></label>
+          <div className="flex gap-2">
+            <input id={`register-${field}`} ref={node => { refs.current[field] = node }} className={`${input} min-w-0 flex-1`} type={isPassword ? passwordType : field === 'email' ? 'email' : 'text'}
+              autoComplete={field === 'password' || field === 'confirm' ? 'new-password' : field} value={form[field]} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
+              onChange={e => { setForm(current => ({ ...current, [field]: e.target.value })); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
+            {field === 'password' && <button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
+          </div>
+          {field === 'password' && <small id="register-password-hint" className="text-(--pickaroo-muted)">{t('identity.passwordHint')}</small>}
+          {error && <small id={errorId} className="text-red-700">{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</small>}
+        </div>
+      })}
+      {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
+      <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold disabled:opacity-60" type="submit" disabled={submitting}>{t('identity.register')}</button>
+      {backToLogin}
     </form>
   </main>
 }
