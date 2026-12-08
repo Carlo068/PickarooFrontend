@@ -256,9 +256,13 @@ describe('expired session during use', () => {
 
   it('keeps the public storefront open and quiet when a background request finds an expired token', async () => {
     storeSession()
-    server.use(sessionHandler('staff'), ...catalogHandlers)
+    server.use(
+      sessionHandler('staff'),
+      ...catalogHandlers,
+      gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: { store: null, itemCount: 0, items: [], unavailable: [], quoteError: null, quote: null } } })),
+    )
     const { client, router } = renderApp('/')
-    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+    expect((await screen.findAllByText('Manzanas Rojas')).length).toBeGreaterThan(0)
 
     server.use(gateway.query('StorefrontProducts', () => errorResponse('UNAUTHENTICATED')))
     await client.query({ query: ProductsQuery, variables: { storeId: null, categoryId: null, search: null, offset: 0, limit: 100 } }).catch(() => undefined)
