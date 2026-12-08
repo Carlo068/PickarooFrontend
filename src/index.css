@@ -214,6 +214,12 @@ body { background: var(--pickaroo-page); color: var(--pickaroo-onyx); transition
 .lang-switch button { padding: .35rem .6rem; background: var(--pickaroo-panel); color: var(--pickaroo-muted); font-size: .72rem; font-weight: 800; }
 .lang-switch button[aria-pressed='true'] { background: var(--pickaroo-orange); color: var(--pickaroo-onyx); }
 .header-search button { min-width: 44px; min-height: 44px; }
+.header-actions a { display: inline-flex; align-items: center; justify-content: center; }
+.header-search > span { display: flex; align-items: center; justify-content: center; }
+.delivery-switch button > svg { margin-bottom: .15rem; color: var(--pickaroo-coral); }
+.category-pills button > span, .personal-actions b { display: inline-flex; align-items: center; justify-content: center; }
+.store-nav .categories-link { gap: .55rem; }
+.store-nav .categories-link svg:last-child { margin-left: auto; }
 .lang-switch button { min-height: 44px; }
 .banner-arrow, .product-favorite, .add-button { min-width: 44px; min-height: 44px; }
 .product-favorite { width: 44px; height: 44px; }
