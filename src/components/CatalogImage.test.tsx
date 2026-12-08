@@ -7,9 +7,9 @@ function renderImage(imageUrl: string | null) {
 }
 
 it('shows the accessible image placeholder when the product has no image URL', () => {
-  renderImage(null)
+  const { container } = renderImage(null)
   expect(screen.getByRole('img', { name: 'Manzanas rojas' })).toBeVisible()
-  expect(screen.queryByRole('img', { name: '🛒' })).not.toBeInTheDocument()
+  expect(container.querySelector('.catalog-image svg')).toBeInTheDocument()
 })
 
 it('replaces a failed remote image with the accessible placeholder', () => {

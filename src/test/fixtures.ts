@@ -4,7 +4,7 @@ import { graphql } from 'msw/graphql'
 export const gateway = graphql.link('http://localhost:4000/')
 
 export const categories = [
-  { __typename: 'Category', id: 'c1', name: 'Frutas', icon: '🍎', sortOrder: 1 },
+  { __typename: 'Category', id: 'c1', name: 'Frutas', icon: 'apple', sortOrder: 1 },
   { __typename: 'Category', id: 'c2', name: 'Lácteos', icon: null, sortOrder: 2 },
 ]
 

@@ -18,7 +18,7 @@ describe('storefront', () => {
     expect(screen.getByText(/90\.00/)).toBeInTheDocument()
     expect(screen.getByText(/25\.50/)).toBeInTheDocument()
     expect(screen.getByText('3 disponibles')).toBeInTheDocument()
-    // The delivery/pickup buttons are named by their label, not by the emoji.
+    // The delivery/pickup buttons are named by their label; icons are decorative.
     expect(screen.getByRole('button', { name: 'Domicilio' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Recoger en tienda' })).toBeInTheDocument()
     // Products without imageUrl get an accessible placeholder; available URLs render as images.
@@ -83,7 +83,7 @@ describe('storefront', () => {
     expect(allCategories).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('shows an emoji for known icon names and a fallback for unknown or empty ones, never the raw name', async () => {
+  it('shows consistent vector icons for known and fallback categories, never the raw icon name', async () => {
     server.use(
       gateway.query('StorefrontCategories', () => HttpResponse.json({ data: { categories: [
         { __typename: 'Category', id: 'k1', name: 'Carnes', icon: 'beef', sortOrder: 1 },
@@ -95,10 +95,10 @@ describe('storefront', () => {
     renderApp('/')
     const pill = async (name: RegExp) => (await screen.findByRole('button', { name })).querySelector('span') as HTMLElement
     const known = await pill(/Carnes/)
-    expect(known).toHaveTextContent('🥩')
+    expect(known.querySelector('svg')).toHaveAttribute('data-icon', 'beef')
     expect(known).toHaveAttribute('aria-hidden', 'true')
-    expect(await pill(/Rarezas/)).toHaveTextContent('✦')
-    expect(await pill(/Vacia/)).toHaveTextContent('✦')
+    expect((await pill(/Rarezas/)).querySelector('svg')).toHaveAttribute('data-icon', 'package')
+    expect((await pill(/Vacia/)).querySelector('svg')).toHaveAttribute('data-icon', 'package')
     expect(screen.queryByText(/beef|mystery-icon/)).not.toBeInTheDocument()
   })
 
