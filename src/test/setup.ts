@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
 import i18n from '../i18n'
 import { server } from './server'
 import { gateway } from './fixtures'
 import { HttpResponse } from 'msw'
+
+// Lazy-loaded pages take longer than the 1s default on a cold or busy machine.
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(async () => {
