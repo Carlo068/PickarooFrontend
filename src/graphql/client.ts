@@ -4,6 +4,7 @@ import { ErrorLink } from '@apollo/client/link/error'
 import { clearTokenIfMatches, getRefreshToken, getToken, saveSessionToken } from '../auth/tokenStorage'
 import { emitSessionExpired } from '../auth/sessionEvents'
 import { hasErrorCode } from './errors'
+import { STORE_APPLICATION_OPERATIONS } from '../storeApplication/operations'
 import { LOCALLY_HANDLED_OPERATIONS } from './operations'
 import { resolveGraphqlUrl } from './url'
 
@@ -13,8 +14,11 @@ export function graphqlUrl(): string {
   return resolveGraphqlUrl(import.meta.env.VITE_GRAPHQL_URL, import.meta.env.PROD)
 }
 
-/** Adds `Authorization: Bearer <token>` only when a token is stored. */
-export const authLink = new SetContextLink(({ headers }) => {
+const isAnonymous = (operationName: string | undefined) => STORE_APPLICATION_OPERATIONS.includes(operationName ?? '')
+
+/** Adds `Authorization: Bearer <token>` only when a token is stored, never to the public store application operations. */
+export const authLink = new SetContextLink(({ headers }, operation) => {
+  if (isAnonymous(operation.operationName)) return { headers }
   const token = getToken()
   return { headers: token ? { ...headers, authorization: `Bearer ${token}` } : headers }
 })
@@ -72,7 +76,7 @@ function retryWithToken(operation: ApolloLink.Operation, forward: ApolloLink.For
 }
 
 export const sessionErrorLink = new ErrorLink(({ error, operation, forward }) => {
-  if (LOCALLY_HANDLED_OPERATIONS.includes(operation.operationName ?? '')) return
+  if (LOCALLY_HANDLED_OPERATIONS.includes(operation.operationName ?? '') || isAnonymous(operation.operationName)) return
   if (!hasErrorCode(error, 'UNAUTHENTICATED')) return
 
   const currentToken = getToken()

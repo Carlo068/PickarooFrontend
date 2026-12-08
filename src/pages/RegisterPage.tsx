@@ -72,17 +72,18 @@ export default function RegisterPage() {
     } catch (cause) { setApiError({ cause }); setResend('idle') }
   }
 
-  const card = 'flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm'
+  // A flex (not grid) page and a min-w-0 card: the inputs' intrinsic width never pushes the card past a 375 px screen.
+  const card = 'flex w-full min-w-0 max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm'
   const header = <>
     <PickarooAuthBrand />
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-2xl font-semibold">{t(done ? 'identity.checkEmailTitle' : 'identity.registerTitle')}</h1>
       <LanguageSwitch />
     </div>
   </>
   const backToLogin = <Link className="text-center text-sm text-(--pickaroo-orange)" to="/login">{t('identity.backToLogin')}</Link>
 
-  if (done) return <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
+  if (done) return <main className="flex min-h-screen items-center justify-center bg-(--pickaroo-page) p-4">
     <div className={card}>
       {header}
       <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col gap-2 outline-none">
@@ -97,7 +98,7 @@ export default function RegisterPage() {
   </main>
 
   const passwordType = showPassword ? 'text' : 'password'
-  return <main className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
+  return <main className="flex min-h-screen items-center justify-center bg-(--pickaroo-page) p-4">
     <form className={card} onSubmit={submit} noValidate aria-busy={submitting}>
       {header}
       {ORDER.map(field => {
@@ -109,10 +110,10 @@ export default function RegisterPage() {
         return <div key={field} className="flex flex-col gap-1">
           <label className="flex flex-col gap-1" htmlFor={`register-${field}`}><span>{label}</span></label>
           <div className="flex gap-2">
-            <input id={`register-${field}`} ref={node => { refs.current[field] = node }} className={`${input} min-w-0 flex-1`} type={isPassword ? passwordType : field === 'email' ? 'email' : 'text'}
+            <input id={`register-${field}`} ref={node => { refs.current[field] = node }} className={`${input} w-full min-w-0 flex-1`} type={isPassword ? passwordType : field === 'email' ? 'email' : 'text'}
               autoComplete={field === 'password' || field === 'confirm' ? 'new-password' : field} value={form[field]} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
               onChange={e => { setForm(current => ({ ...current, [field]: e.target.value })); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
-            {field === 'password' && <button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
+            {field === 'password' && <button type="button" className="shrink-0 rounded-lg border border-(--pickaroo-border) px-3 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
           </div>
           {field === 'password' && <small id="register-password-hint" className="text-(--pickaroo-muted)">{t('identity.passwordHint')}</small>}
           {error && <small id={errorId} className="text-red-700">{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</small>}
@@ -121,6 +122,7 @@ export default function RegisterPage() {
       {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
       <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold disabled:opacity-60" type="submit" disabled={submitting}>{t('identity.register')}</button>
       {backToLogin}
+      <Link className="text-center text-sm text-(--pickaroo-orange)" to="/registrar-tienda">{t('identity.registerStore')}</Link>
     </form>
   </main>
 }
