@@ -440,7 +440,9 @@
     "submit": "Entrar",
     "backToStore": "← Volver a la tienda",
     "submitting": "Entrando...",
-    "sessionExpired": "Tu sesión expiró, inicia sesión de nuevo."
+    "sessionExpired": "Tu sesión expiró, inicia sesión de nuevo.",
+    "takingLonger": "El servidor está tardando más de lo habitual. Espera un momento.",
+    "requestTimedOut": "El servidor tardó demasiado en responder. Vuelve a intentar en un momento."
   },
   "adminReports": {
     "kicker": "RENDIMIENTO DE TIENDA",

@@ -140,13 +140,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [dropCache, navigate, restore])
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, signal?: AbortSignal) => {
       // no-cache: the Apollo cache would otherwise keep the password inside the mutation field key.
       const { data } = await client.mutate({
         mutation: LoginMutation,
         variables: { input: { email, password } },
+        context: signal ? { fetchOptions: { signal } } : undefined,
         fetchPolicy: 'no-cache',
       })
+      // A response racing an aborted request must never create a client session.
+      if (signal?.aborted) throw new Error('Login request was aborted')
       if (!data) throw new Error('Empty login response')
       const { token, expiresIn, refreshToken, user, access, menu } = data.login
       generation.current++

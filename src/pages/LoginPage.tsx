@@ -1,5 +1,5 @@
 import { useApolloClient } from '@apollo/client/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useSearchParams } from 'react-router'
@@ -14,6 +14,9 @@ import { useDocumentTitle } from '../i18n/useDocumentTitle'
 const inputClass =
   'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 text-(--pickaroo-onyx) outline-none focus:border-(--pickaroo-orange) focus:ring-2 focus:ring-(--pickaroo-orange)/30 disabled:opacity-60'
 
+const LOGIN_REQUEST_TIMEOUT_MS = 90_000
+const LOGIN_SLOW_NOTICE_MS = 12_000
+
 export function LoginPage() {
   const { t } = useTranslation()
   useDocumentTitle('meta.loginTitle')
@@ -25,10 +28,17 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [slowLogin, setSlowLogin] = useState(false)
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null)
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
   const [resend, setResend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'failed'; errorKey?: string }>({ status: 'idle' })
   const client = useApolloClient()
+  const pendingLogin = useRef<AbortController | null>(null)
+
+  useEffect(() => () => {
+    pendingLogin.current?.abort()
+    pendingLogin.current = null
+  }, [])
 
   useEffect(() => {
     if (expired) clearSessionExpired()
@@ -50,15 +60,31 @@ export function LoginPage() {
     // The password is not kept in component state after submit, whatever the outcome.
     setPassword('')
     setSubmitting(true)
+    setSlowLogin(false)
     setErrorMessageKey(null)
     setUnverifiedEmail(null)
     setResend({ status: 'idle' })
+    const controller = new AbortController()
+    pendingLogin.current = controller
+    const requestTimeout = window.setTimeout(() => controller.abort(), LOGIN_REQUEST_TIMEOUT_MS)
+    const slowNotice = window.setTimeout(() => {
+      if (pendingLogin.current === controller) setSlowLogin(true)
+    }, LOGIN_SLOW_NOTICE_MS)
     try {
-      await signIn(submittedEmail, submittedPassword)
+      await signIn(submittedEmail, submittedPassword, controller.signal)
     } catch (error) {
-      setErrorMessageKey(errorKey(error))
-      if (hasErrorCode(error, 'EMAIL_NOT_VERIFIED')) setUnverifiedEmail(submittedEmail)
-      setSubmitting(false)
+      if (pendingLogin.current === controller) {
+        setErrorMessageKey(controller.signal.aborted ? 'login.requestTimedOut' : errorKey(error))
+        if (hasErrorCode(error, 'EMAIL_NOT_VERIFIED')) setUnverifiedEmail(submittedEmail)
+      }
+    } finally {
+      window.clearTimeout(requestTimeout)
+      window.clearTimeout(slowNotice)
+      if (pendingLogin.current === controller) {
+        pendingLogin.current = null
+        setSubmitting(false)
+        setSlowLogin(false)
+      }
     }
   }
 
@@ -87,6 +113,9 @@ export function LoginPage() {
         )}
         {errorMessageKey && (
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(errorMessageKey)}</p>
+        )}
+        {slowLogin && submitting && (
+          <p className="text-sm text-(--pickaroo-muted)" role="status">{t('login.takingLonger')}</p>
         )}
         {unverifiedEmail && (
           <div className="flex flex-col gap-2">

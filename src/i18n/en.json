@@ -440,7 +440,9 @@
     "submit": "Sign in",
     "backToStore": "← Back to the store",
     "submitting": "Signing in...",
-    "sessionExpired": "Your session expired, sign in again."
+    "sessionExpired": "Your session expired, sign in again.",
+    "takingLonger": "The server is taking longer than usual. Please wait a moment.",
+    "requestTimedOut": "The server took too long to respond. Please try again shortly."
   },
   "adminReports": {
     "kicker": "STORE PERFORMANCE",
