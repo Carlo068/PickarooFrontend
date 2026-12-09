@@ -71,9 +71,9 @@ function OrdersPage() {
   if (scope.kind === 'none' && !scopeLoading) {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{t('menu.pedidos-sucursal')}</h1>
+        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
         <div className="state-box" role="status">
-          <h2 className="text-xl font-bold text-(--pickaroo-onyx)">{t('orders.noStoreTitle')}</h2>
+          <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('orders.noStoreTitle')}</h2>
           <p>{t('orders.noStoreText')}</p>
         </div>
       </div>
@@ -92,7 +92,7 @@ function OrdersPage() {
   const listArea = (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('menu.pedidos-sucursal')}</h1>
+        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
         <div className="flex items-center gap-3">
           {list.updatedAt !== null && <UpdatedAgo updatedAt={list.updatedAt} />}
           <button className="btn-secondary" type="button" disabled={!ready || list.refreshing} onClick={() => void list.refresh()}>
@@ -109,7 +109,7 @@ function OrdersPage() {
             aria-pressed={filters.status === status}
             className={`rounded-full border px-3 py-1 text-sm ${
               filters.status === status
-                ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-bold text-(--pickaroo-onyx)'
+                ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-medium text-(--pickaroo-onyx)'
                 : 'border-(--pickaroo-border) bg-(--pickaroo-panel) hover:border-(--pickaroo-orange)'
             }`}
             onClick={() => filters.setStatus(status)}

@@ -62,7 +62,7 @@ export function DocumentList({ application }: { application: Review }) {
 
   return (
     <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-documents">
-      <h3 id="review-documents" className="mb-1 text-base font-bold">{t('applicationReview.sections.DOCUMENTS')}</h3>
+      <h3 id="review-documents" className="mb-1 text-base font-semibold">{t('applicationReview.sections.DOCUMENTS')}</h3>
       <p className="mb-3 text-xs text-(--pickaroo-muted)">{t('applicationReview.documents.help')}</p>
       {error && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
       {application.documents.length === 0 && <p className="text-sm text-(--pickaroo-muted)">{t('applicationReview.none')}</p>}
@@ -73,7 +73,7 @@ export function DocumentList({ application }: { application: Review }) {
           return (
             <li key={key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--pickaroo-border) p-3 text-sm">
               <div className="min-w-0">
-                <p className="font-semibold">{name}</p>
+                <p className="font-medium">{name}</p>
                 <p className="text-xs text-(--pickaroo-muted)">
                   {doc.status === 'UPLOADED'
                     ? [formatBytes(doc.bytes), doc.contentType, formatDateTime(doc.uploadedAt, i18n.language)].filter(Boolean).join(' · ')
@@ -84,7 +84,7 @@ export function DocumentList({ application }: { application: Review }) {
               </div>
               {doc.status === 'UPLOADED' && (
                 <button
-                  className="rounded-lg border border-(--pickaroo-border) px-3 py-1.5 font-semibold disabled:opacity-50"
+                  className="rounded-lg border border-(--pickaroo-border) px-3 py-2 font-medium disabled:opacity-50"
                   type="button"
                   aria-label={t('applicationReview.documents.viewLabel', { document: name })}
                   disabled={opening !== null}
@@ -121,13 +121,13 @@ export function ReviewChecklist({ application }: { application: Review }) {
   })
   return (
     <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-checklist">
-      <h3 id="review-checklist" className="mb-1 text-base font-bold">{t('applicationReview.checklist.title')}</h3>
+      <h3 id="review-checklist" className="mb-1 text-base font-semibold">{t('applicationReview.checklist.title')}</h3>
       <p className="mb-3 text-xs text-(--pickaroo-muted)">{t('applicationReview.checklist.help')}</p>
       <ul className="flex flex-col gap-2">
         {items.map(item => (
           <li key={item.key}>
             <label className="flex items-start gap-2 text-sm">
-              <input className="mt-0.5" type="checkbox" checked={checked.has(item.key)} onChange={() => toggle(item.key)} />
+              <input className="mt-1" type="checkbox" checked={checked.has(item.key)} onChange={() => toggle(item.key)} />
               <span>{item.label}</span>
             </label>
           </li>
@@ -143,7 +143,7 @@ export function StatusHistory({ application }: { application: Review }) {
   const entries = [...application.statusHistory].reverse()
   return (
     <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-history">
-      <h3 id="review-history" className="mb-3 text-base font-bold">{t('applicationReview.history.title')}</h3>
+      <h3 id="review-history" className="mb-3 text-base font-semibold">{t('applicationReview.history.title')}</h3>
       <ol className="flex flex-col gap-3">
         {entries.map((entry, index) => (
           <li key={`${entry.at}-${index}`} className="text-sm">
@@ -156,7 +156,7 @@ export function StatusHistory({ application }: { application: Review }) {
             {entry.reasons.length > 0 && (
               <ul className="mt-1 list-disc pl-5">
                 {entry.reasons.map((reason, reasonIndex) => (
-                  <li key={reasonIndex}><span className="font-semibold">{t(`applicationReview.sections.${reason.section}`)}</span>{reason.field ? ` (${reason.field})` : ''}: {reason.message}</li>
+                  <li key={reasonIndex}><span className="font-medium">{t(`applicationReview.sections.${reason.section}`)}</span>{reason.field ? ` (${reason.field})` : ''}: {reason.message}</li>
                 ))}
               </ul>
             )}

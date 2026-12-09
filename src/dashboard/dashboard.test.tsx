@@ -270,7 +270,7 @@ describe('dashboard home', () => {
 
   it('greets the user, describes each card and links to its route', async () => {
     await open('/app', 'delivery')
-    expect(screen.getByRole('heading', { name: 'Hola, Dani Ruiz' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Panel de Dani Ruiz' })).toBeInTheDocument()
     const card = within(screen.getByRole('main')).getByRole('link', { name: /Entregas/ })
     expect(card).toHaveAttribute('href', '/app/reparto/entregas')
     expect(card).toHaveTextContent('Revisa y completa tus entregas a domicilio.')

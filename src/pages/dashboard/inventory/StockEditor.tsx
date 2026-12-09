@@ -17,7 +17,7 @@ export interface StockEditorProps {
 }
 
 // 44px square below the table breakpoint (xl, as in InventoryPage) so a thumb can hit it.
-const STEP = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2.5 py-1 text-base font-bold xl:min-h-0 xl:min-w-0 hover:border-(--pickaroo-orange) disabled:cursor-not-allowed disabled:opacity-55'
+const STEP = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-1 text-base font-medium xl:min-h-0 xl:min-w-0 hover:border-(--pickaroo-orange) disabled:cursor-not-allowed disabled:opacity-55'
 
 /**
  * One product's stock editor: a number input with - / + steppers and "Save". Save enables only for a changed, valid
@@ -49,7 +49,7 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         }
       }}
     >
-      <fieldset className="flex min-w-0 flex-wrap items-center gap-1.5" disabled={status.saving}>
+      <fieldset className="flex min-w-0 flex-wrap items-center gap-2" disabled={status.saving}>
         <button
           className={STEP}
           type="button"
@@ -87,7 +87,7 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-amber-900">
           <span>{t('inventory.serverChanged', { stock: row.stock })}</span>
           <button
-            className="font-semibold underline disabled:opacity-55"
+            className="font-medium underline disabled:opacity-55"
             type="button"
             aria-label={t('inventory.useServerFor', { name: row.name })}
             disabled={status.saving}
@@ -100,7 +100,7 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
       {status.error != null && (
         <p role="alert" className="text-xs text-red-700">{t('inventory.saveError')}: {errorMessage(status.error)}</p>
       )}
-      <span role="status" className="min-h-4 text-xs font-semibold text-green-800">{status.saved ? t('inventory.saved') : ''}</span>
+      <span role="status" className="min-h-4 text-xs font-medium text-emerald-800">{status.saved ? t('inventory.saved') : ''}</span>
     </form>
   )
 }

@@ -43,7 +43,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               to={detailPath(row.id, search)}
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="font-bold">{row.number}</span>
+                <span className="font-medium">{row.number}</span>
                 <StatusBadge status={row.status} />
               </span>
               <span className="text-sm">{row.user.name}</span>
@@ -58,7 +58,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               </span>
               <span className="flex items-center justify-between gap-2 text-sm text-(--pickaroo-muted)">
                 {placed(row)}
-                <span className="font-semibold text-(--pickaroo-onyx)">{formatMoney(row.total, language)}</span>
+                <span className="font-medium text-(--pickaroo-onyx)">{formatMoney(row.total, language)}</span>
               </span>
             </Link>
           </li>
@@ -69,17 +69,17 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel)">
-      <table className="w-full min-w-[40rem] text-left text-sm" aria-label={t('orders.table')}>
-        <thead className="border-b border-(--pickaroo-border) text-xs tracking-wide text-(--pickaroo-muted) uppercase">
+      <table className="w-full min-w-160 text-left text-sm" aria-label={t('orders.table')}>
+        <thead className="border-b border-(--pickaroo-border) text-xs text-(--pickaroo-muted)">
           <tr>
-            <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.number')}</th>
-            <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.placed')}</th>
-            <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.customer')}</th>
-            {showStore && <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.store')}</th>}
-            <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.mode')}</th>
-            <th className="px-3 py-2 font-semibold" scope="col">{t('orders.columns.status')}</th>
-            <th className="px-3 py-2 text-right font-semibold" scope="col">{t('orders.columns.items')}</th>
-            <th className="px-3 py-2 text-right font-semibold" scope="col">{t('orders.columns.total')}</th>
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.number')}</th>
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.placed')}</th>
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.customer')}</th>
+            {showStore && <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.store')}</th>}
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.mode')}</th>
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.status')}</th>
+            <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.items')}</th>
+            <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.total')}</th>
           </tr>
         </thead>
         <tbody>
@@ -88,7 +88,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               key={row.id}
               className={`border-b border-(--pickaroo-border) last:border-0 ${row.id === selectedId ? 'bg-(--pickaroo-surface)' : ''}`}
             >
-              <td className="px-3 py-2 font-semibold whitespace-nowrap">
+              <td className="px-3 py-2 font-medium whitespace-nowrap">
                 <Link
                   className="hover:text-(--pickaroo-coral)"
                   to={detailPath(row.id, search)}
@@ -103,7 +103,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               <td className="px-3 py-2 whitespace-nowrap">{t(`orders.mode.${row.mode}`)}</td>
               <td className="px-3 py-2"><StatusBadge status={row.status} /></td>
               <td className="px-3 py-2 text-right whitespace-nowrap">{t('orders.itemCount', { count: row.items.length })}</td>
-              <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatMoney(row.total, language)}</td>
+              <td className="px-3 py-2 text-right font-medium whitespace-nowrap">{formatMoney(row.total, language)}</td>
             </tr>
           ))}
         </tbody>

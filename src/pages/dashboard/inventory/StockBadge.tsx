@@ -8,7 +8,7 @@ function StockBadge({ stock }: { stock: number }) {
   const out = isOutOfStock(stock)
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+      className={`inline-block rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${
         out ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-900'
       }`}
     >

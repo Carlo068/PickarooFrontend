@@ -120,7 +120,7 @@ export default function RegisterPage() {
         </div>
       })}
       {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
-      <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold disabled:opacity-60" type="submit" disabled={submitting}>{t('identity.register')}</button>
+      <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium disabled:opacity-60" type="submit" disabled={submitting}>{t('identity.register')}</button>
       {backToLogin}
       <Link className="text-center text-sm text-(--pickaroo-orange)" to="/registrar-tienda">{t('identity.registerStore')}</Link>
     </form>

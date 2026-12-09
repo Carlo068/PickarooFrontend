@@ -20,7 +20,7 @@ export const SEARCH_DEBOUNCE_MS = 300
 
 function Title() {
   const { t } = useTranslation()
-  return <h1 className="text-2xl font-bold">{t('menu.inventario')}</h1>
+  return <h1 className="text-2xl font-semibold">{t('menu.inventario')}</h1>
 }
 
 /** The inventory of one store: filters, the product list with inline stock editing, and the read-only packages. */
@@ -147,7 +147,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
             {hidden > 0 && (
               <>
                 <span>{t('inventory.unsavedHidden', { count: hidden })}</span>
-                <button className="font-semibold underline" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
+                <button className="font-medium underline" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
               </>
             )}
           </div>
@@ -207,7 +207,7 @@ function InventoryPage() {
       <div className="flex flex-col gap-2">
         <Title />
         <div className="state-box" role="status">
-          <h2 className="text-xl font-bold text-(--pickaroo-onyx)">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
+          <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
           <p>{t(none ? 'inventory.noStoreText' : 'inventory.pickStoreText')}</p>
         </div>
       </div>

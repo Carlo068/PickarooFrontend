@@ -15,7 +15,7 @@ const byOrder = (a: MenuNode, b: MenuNode) => a.order - b.order
 
 function itemClass({ isActive }: { isActive: boolean }) {
   return `block rounded-lg px-3 py-2 text-sm hover:bg-(--pickaroo-surface) hover:text-(--pickaroo-orange) ${
-    isActive ? 'bg-(--pickaroo-surface) font-bold text-(--pickaroo-coral)' : ''
+    isActive ? 'bg-(--pickaroo-surface) font-medium text-(--pickaroo-coral)' : ''
   }`
 }
 
@@ -41,7 +41,7 @@ function PendingCount() {
   const count = data?.pendingStoreApplicationsCount ?? 0
   if (count <= 0) return null
   return (
-    <span className="ml-2 inline-block min-w-5 rounded-full bg-(--pickaroo-coral) px-1.5 py-0.5 text-center text-[10px] font-bold text-white" aria-label={t('applicationReview.pendingBadge', { count })}>
+    <span className="ml-2 inline-block min-w-5 rounded-full bg-(--pickaroo-coral) px-2 py-1 text-center text-xs font-medium text-white" aria-label={t('applicationReview.pendingBadge', { count })}>
       {count}
     </span>
   )
@@ -59,7 +59,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
           if (supportedChildren.length === 0) return null
           return (
             <li key={item.id}>
-              <h2 className="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-(--pickaroo-muted) uppercase">{menuTitle(t, item)}</h2>
+              <h2 className="px-3 pt-3 pb-1 text-xs font-semibold text-(--pickaroo-muted)">{menuTitle(t, item)}</h2>
               <MenuItems items={supportedChildren} />
             </li>
           )
@@ -71,7 +71,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
             <NavLink className={itemClass} to={screenRoute(screen)}>
               <span>{menuTitle(t, item)}</span>
               {item.id === PENDING_APPLICATIONS_ITEM && <PendingCount />}
-              {!screen.implemented && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">{t('dashboard.comingSoon')}</span>}
+              {!screen.implemented && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">{t('dashboard.comingSoon')}</span>}
             </NavLink>
           </li>
         )

@@ -82,19 +82,19 @@ export default function PasswordRecoveryPage() {
           <LanguageSwitch />
         </div>
 
-        {completed ? <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900" role="status">{t('identity.passwordResetComplete')}</p>
+        {completed ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{t('identity.passwordResetComplete')}</p>
           : isResetRoute && !hasToken ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm" role="alert">{error ?? t('identity.recoveryInvalidLink')}</p>
           : hasToken ? <form className="grid gap-4" onSubmit={handleReset} aria-busy={submitting}>
             <label className="grid gap-1"><span>{t('identity.resetNewPassword')}</span><input className={inputClass} type="password" autoComplete="new-password" required minLength={10} maxLength={1024} value={password} onChange={event => setPassword(event.target.value)} disabled={submitting} /></label>
             <label className="grid gap-1"><span>{t('identity.resetConfirmPassword')}</span><input className={inputClass} type="password" autoComplete="new-password" required minLength={10} maxLength={1024} value={confirmation} onChange={event => setConfirmation(event.target.value)} disabled={submitting} /></label>
             {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-            <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold text-black disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? t('identity.resettingPassword') : t('identity.resetPassword')}</button>
-          </form> : sent ? <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900" role="status">{t('identity.recoveryEmailSent')}</p>
+            <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium text-black disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? t('identity.resettingPassword') : t('identity.resetPassword')}</button>
+          </form> : sent ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{t('identity.recoveryEmailSent')}</p>
             : <form className="grid gap-4" onSubmit={handleRequest} aria-busy={submitting}>
               <p className="text-sm text-(--pickaroo-muted)">{t('identity.recoveryDescription')}</p>
               <label className="grid gap-1"><span>{t('identity.email')}</span><input className={inputClass} type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} disabled={submitting} /></label>
               {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-              <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold text-black disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? t('identity.sendingRecoveryLink') : t('identity.sendRecoveryLink')}</button>
+              <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium text-black disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? t('identity.sendingRecoveryLink') : t('identity.sendRecoveryLink')}</button>
             </form>}
 
         <Link className="mt-5 block text-center text-sm text-(--pickaroo-orange) hover:underline" to="/login">{t('identity.backToLogin')}</Link>

@@ -10,7 +10,7 @@ type Address = { street?: string | null; exteriorNumber?: string | null; interio
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby={id}>
-      <h3 id={id} className="mb-3 text-base font-bold">{title}</h3>
+      <h3 id={id} className="mb-3 text-base font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -139,7 +139,7 @@ function ApplicationSections({ application }: { application: Review }) {
         <ul className="flex flex-col gap-1 text-sm">
           {application.consents.map(consent => (
             <li key={consent.kind}>
-              <span className="font-semibold">{t(`storeApplication.legal.${consentKey(consent.kind)}`)}</span>
+              <span className="font-medium">{t(`storeApplication.legal.${consentKey(consent.kind)}`)}</span>
               {': '}
               {consent.acceptedVersion
                 ? t(consent.upToDate ? 'applicationReview.consentAccepted' : 'applicationReview.consentOutdated', { version: consent.acceptedVersion, date: formatDateTime(consent.acceptedAt, lang) })

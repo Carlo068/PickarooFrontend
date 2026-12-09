@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Outlet } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
 import LanguageSwitch from '../../components/LanguageSwitch'
+import { StoreIcon } from '../../components/StoreIcon'
 import SidebarNav from '../../dashboard/SidebarNav'
 import { StoreProvider } from '../../dashboard/StoreProvider'
 import StoreSelector from '../../dashboard/StoreSelector'
@@ -88,12 +89,12 @@ function DashboardLayout() {
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <span className="font-bold">{t('dashboard.title')}</span>
+            <span className="font-medium">{t('dashboard.title')}</span>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             {user && (
               <span className="min-w-0 truncate text-sm">
-                <span className="font-semibold">{user.name}</span>
+                <span className="font-medium">{user.name}</span>
                 {role && <span className="ml-2 text-(--pickaroo-muted)">{t(`roles.${role}`, { defaultValue: role })}</span>}
               </span>
             )}
@@ -140,7 +141,7 @@ function DashboardLayout() {
                 aria-label={t('dashboard.closeMenu')}
                 onClick={closeDrawer}
               >
-                <span aria-hidden="true">✕</span>
+                <StoreIcon name="x" size={18} />
               </button>
             </div>
             <SidebarNav />

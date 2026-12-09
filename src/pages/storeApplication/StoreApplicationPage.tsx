@@ -264,7 +264,7 @@ export default function StoreApplicationPage() {
       <ol className="flex flex-wrap gap-2">
         {STEPS.map((id, i) => <li key={id}>
           <button type="button" aria-current={id === step ? 'step' : undefined} disabled={navigationBlocked} onClick={() => void goTo(id, false)}
-            className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-(--pickaroo-orange) ${id === step ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-bold text-(--pickaroo-onyx)' : 'border-(--pickaroo-border)'}`}>
+            className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-(--pickaroo-orange) ${id === step ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-medium text-(--pickaroo-onyx)' : 'border-(--pickaroo-border)'}`}>
             <span className="sr-only">{t('storeApplication.stepNumber', { number: i + 1, total: STEPS.length })} </span>
             <span aria-hidden="true">{i + 1}. </span>{t(`storeApplication.steps.${id}.short`)}
           </button>
@@ -289,7 +289,7 @@ export default function StoreApplicationPage() {
     {(stepErrorPaths.length > 0 || apiError) && <div id="sa-error-summary" tabIndex={-1} className="rounded-lg border border-red-700 p-3 text-sm outline-none">
       {apiError && <p className="text-red-700">{apiError}</p>}
       {stepErrorPaths.length > 0 && <>
-        <p className="font-semibold">{t('storeApplication.errorSummary', { count: stepErrorPaths.length })}</p>
+        <p className="font-medium">{t('storeApplication.errorSummary', { count: stepErrorPaths.length })}</p>
         <ul className="list-disc pl-5">
           {stepErrorPaths.map(path => <li key={path}><a className="underline" href={`#${fieldId(path)}`}
             onClick={event => { const target = document.getElementById(fieldId(path)); if (target) { event.preventDefault(); target.focus() } }}>

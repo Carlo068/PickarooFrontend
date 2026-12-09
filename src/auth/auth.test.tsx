@@ -47,7 +47,7 @@ describe('login', () => {
     const user = userEvent.setup()
     renderApp(`/login?next=${encodeURIComponent(next)}`)
     await signInWith(user)
-    expect(await screen.findByRole('heading', { name: 'Hola, Ana Gómez' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Panel de Ana Gómez' })).toBeInTheDocument()
   })
 
   it('sends a customer to the storefront', async () => {

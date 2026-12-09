@@ -41,13 +41,13 @@ export default function StoreInvitationsSection({ storeId }: { storeId: string }
 
   return (
     <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="store-invitations-heading">
-      <h2 id="store-invitations-heading" className="text-lg font-bold">{t('storeInvitations.title')}</h2>
+      <h2 id="store-invitations-heading" className="text-lg font-semibold">{t('storeInvitations.title')}</h2>
       <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('storeInvitations.description')}</p>
       {error && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
       {notice && <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900" role="status">{notice}</p>}
       {invitations.loading && !invitations.data ? <p className="mt-4 text-sm text-(--pickaroo-muted)" role="status">{t('storeInvitations.loading')}</p>
         : invitations.error && !invitations.data ? <p className="mt-4 text-sm text-red-900" role="alert">{errorMessage(invitations.error)}{' '}
-          <button className="font-semibold underline" type="button" onClick={() => void invitations.refetch()}>{t('storeInvitations.retry')}</button></p>
+          <button className="font-medium underline" type="button" onClick={() => void invitations.refetch()}>{t('storeInvitations.retry')}</button></p>
         : pending.length === 0 ? <p className="mt-4 text-sm text-(--pickaroo-muted)">{t('storeInvitations.empty')}</p>
         : <ul className="mt-4 flex flex-col gap-3" aria-label={t('storeInvitations.title')}>
           {pending.map(invitation => <li key={invitation.id} className="flex flex-col gap-3 rounded-xl border border-(--pickaroo-border) p-4 md:flex-row md:items-center md:justify-between">
@@ -56,7 +56,7 @@ export default function StoreInvitationsSection({ storeId }: { storeId: string }
               <p className="text-sm text-(--pickaroo-muted)">
                 {t(`invitation.roles.${invitation.role}`)} · {t(invitation.expired ? 'storeInvitations.expired' : 'storeInvitations.expires', { date: formatDateTime(invitation.expiresAt, i18n.language) })}
               </p>
-              {invitation.emailStatus === 'FAILED' && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{t('storeInvitations.emailFailed')}</span>}
+              {invitation.emailStatus === 'FAILED' && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">{t('storeInvitations.emailFailed')}</span>}
             </div>
             <button className="btn-secondary" type="button" disabled={resendingId !== null} onClick={() => void resend(invitation.id, invitation.email)}>
               {t(resendingId === invitation.id ? 'storeInvitations.resending' : 'storeInvitations.resend')}

@@ -459,7 +459,7 @@ describe('detail', () => {
       expect(await screen.findByRole('heading', { name: 'Pedido PK-0007' })).toBeInTheDocument()
       expect(screen.queryByRole('complementary', { name: 'Detalle del pedido' })).not.toBeInTheDocument()
       expect(screen.queryByRole('group', { name: 'Pedidos a mostrar' })).not.toBeInTheDocument()
-      await user.click(screen.getByRole('link', { name: '← Volver a los pedidos' }))
+      await user.click(screen.getByRole('link', { name: 'Volver a los pedidos' }))
       expect(location()).toBe(LIST)
       expect(await screen.findByRole('link', { name: /PK-0001/ })).toBeInTheDocument()
     })
