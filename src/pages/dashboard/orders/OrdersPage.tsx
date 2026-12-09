@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { EmptyState } from '../../../components/EmptyState'
+import { ErrorNotice } from '../../../components/ErrorNotice'
+import { RowsSkeleton, TableSkeleton } from '../../../components/Skeleton'
 import { useCurrentStore } from '../../../dashboard/useCurrentStore'
 import { useMediaQuery } from '../../../dashboard/orders/useMediaQuery'
 import { STATUS_FILTERS, useOrderFilters } from '../../../dashboard/orders/orderFilters'
 import type { ModeFilter } from '../../../dashboard/orders/orderFilters'
 import { useOrderList } from '../../../dashboard/orders/useOrderList'
 import { RELATIVE_TICK_MS, usePolling, useNow } from '../../../dashboard/orders/usePolling'
-import { errorMessage } from '../../../graphql/errors'
 import { formatRelativeTime } from '../../../format'
 import { useDocumentTitle } from '../../../i18n/useDocumentTitle'
 import OrderDetail from './OrderDetail'
@@ -24,7 +26,7 @@ function UpdatedAgo({ updatedAt }: { updatedAt: number }) {
   const { t, i18n } = useTranslation()
   const now = useNow(RELATIVE_TICK_MS)
   return (
-    <span className="text-xs text-(--pickaroo-muted)">
+    <span className="text-xs text-body">
       {t('orders.updated', { time: formatRelativeTime(new Date(updatedAt).toISOString(), now, i18n.language) })}
     </span>
   )
@@ -70,12 +72,9 @@ function OrdersPage() {
 
   if (scope.kind === 'none' && !scopeLoading) {
     return (
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
-        <div className="state-box" role="status">
-          <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('orders.noStoreTitle')}</h2>
-          <p>{t('orders.noStoreText')}</p>
-        </div>
+      <div className="flex flex-col gap-6">
+        <h1 className="page-title">{t('menu.pedidos-sucursal')}</h1>
+        <EmptyState level="h2" title={t('orders.noStoreTitle')} text={t('orders.noStoreText')} />
       </div>
     )
   }
@@ -92,7 +91,7 @@ function OrdersPage() {
   const listArea = (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
+        <h1 className="page-title">{t('menu.pedidos-sucursal')}</h1>
         <div className="flex items-center gap-3">
           {list.updatedAt !== null && <UpdatedAgo updatedAt={list.updatedAt} />}
           <button className="btn-secondary" type="button" disabled={!ready || list.refreshing} onClick={() => void list.refresh()}>
@@ -107,11 +106,7 @@ function OrdersPage() {
             key={status}
             type="button"
             aria-pressed={filters.status === status}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              filters.status === status
-                ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-medium text-(--pickaroo-onyx)'
-                : 'border-(--pickaroo-border) bg-(--pickaroo-panel) hover:border-(--pickaroo-orange)'
-            }`}
+            className="chip"
             onClick={() => filters.setStatus(status)}
           >
             {status === 'active' || status === 'all' ? t(`orders.filters.${status}`) : t(`orders.status.${status}`)}
@@ -119,10 +114,10 @@ function OrdersPage() {
         ))}
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="grid w-full max-w-xs gap-2 text-sm font-medium">
         {t('orders.filters.mode')}
         <select
-          className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1"
+          className="form-control"
           value={filters.mode}
           onChange={(event) => filters.setMode(event.target.value as ModeFilter)}
         >
@@ -133,16 +128,19 @@ function OrdersPage() {
       </label>
 
       {list.error != null && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          <span>{t('orders.loadError')}: {errorMessage(list.error)}</span>
-          <button className="btn-secondary" type="button" onClick={() => void list.refresh()}>{t('orders.retry')}</button>
-        </div>
+        <ErrorNotice error={list.error} operation="BranchOrders" title={t('orders.loadError')} onRetry={() => void list.refresh()} />
       )}
 
       {scopeLoading || list.loading ? (
-        <p className="text-(--pickaroo-muted)">{t('orders.loading')}</p>
+        asTable ? <TableSkeleton label={t('orders.loading')} /> : <RowsSkeleton label={t('orders.loading')} heading={false} />
       ) : rows.length === 0 ? (
-        !list.error && <p className="text-(--pickaroo-muted)">{t('orders.empty')}</p>
+        !list.error && (
+          <EmptyState level="h2" title={t('orders.emptyTitle')} text={t('orders.empty')}>
+            {(filters.status !== 'all' || filters.mode !== 'all') && (
+              <button className="btn-secondary" type="button" onClick={filters.showAll}>{t('orders.showAll')}</button>
+            )}
+          </EmptyState>
+        )
       ) : (
         <OrdersList rows={rows} showStore={scope.kind === 'all'} asTable={asTable} selectedId={id} search={filters.search} />
       )}
@@ -153,7 +151,7 @@ function OrdersPage() {
             {list.loadingMore ? t('orders.loadingMore') : t('orders.loadMore')}
           </button>
           {emptyForMode && gaveUpOn === scopeKey && !list.loadingMore && (
-            <p className="text-sm text-(--pickaroo-muted)">{t('orders.modeHint')}</p>
+            <p className="text-sm text-body">{t('orders.modeHint')}</p>
           )}
         </div>
       )}
@@ -165,7 +163,7 @@ function OrdersPage() {
     <div className="flex items-start gap-4">
       {listArea}
       {detail && (
-        <aside className="sticky top-4 max-h-[calc(100vh-2rem)] w-96 shrink-0 overflow-y-auto rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 shadow-sm" aria-label={t('orders.detail.panel')}>
+        <aside className="sticky top-24 max-h-[calc(100vh-7rem)] w-96 shrink-0 overflow-y-auto rounded-2xl border border-line bg-canvas p-4" aria-label={t('orders.detail.panel')}>
           {detail}
         </aside>
       )}

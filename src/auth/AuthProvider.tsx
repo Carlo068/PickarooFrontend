@@ -2,6 +2,7 @@ import { useApolloClient } from '@apollo/client/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { clearCartDraft, dropForeignCartDraft } from '../cart/draft'
 import { hasErrorCode } from '../graphql/errors'
 import { LoginMutation, LogoutMutation, SessionQuery } from '../graphql/operations'
 import { AuthContext } from './AuthContext'
@@ -25,6 +26,7 @@ const LOADING: AuthState = { ...SIGNED_OUT, status: 'loading' }
 function isProtectedPath(pathname: string): boolean {
   return pathname === '/app' || pathname.startsWith('/app/')
     || pathname === '/cuenta' || pathname.startsWith('/cuenta/')
+    || pathname === '/carrito'
     || pathname === '/mis-pedidos' || pathname.startsWith('/mis-pedidos/')
 }
 
@@ -59,6 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 0)
     return () => window.clearTimeout(timeout)
   }, [location.pathname])
+
+  // The checkout choices kept in this tab belong to one user: they go with the session.
+  const userId = state.user?.id
+  useEffect(() => {
+    if (state.status === 'signedOut') clearCartDraft()
+    else if (userId) dropForeignCartDraft(userId)
+  }, [state.status, userId])
 
   const dropCache = useCallback(() => {
     return client.clearStore().catch(() => undefined)

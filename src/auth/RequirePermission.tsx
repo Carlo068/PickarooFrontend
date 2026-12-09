@@ -18,7 +18,7 @@ function RequirePermission({ permission, anyOf = [], children }: RequirePermissi
   if (hasPermission(access, permission) || hasAnyPermission(access, anyOf)) return <>{children}</>
   return (
     <div className="state-box" role="alert">
-      <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('auth.noPermissionTitle')}</h2>
+      <h1 className="text-title-small font-bold text-text">{t('auth.noPermissionTitle')}</h1>
       <p>{t('auth.noPermissionText')}</p>
     </div>
   )

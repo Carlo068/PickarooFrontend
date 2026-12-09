@@ -12,6 +12,7 @@ export type StoreIconName =
   | 'list'
   | 'map-pin'
   | 'menu'
+  | 'minus'
   | 'moon'
   | 'package'
   | 'plus'
@@ -34,6 +35,7 @@ const paths: Record<StoreIconName, ReactNode> = {
   list: <><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></>,
   'map-pin': <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
   menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
+  minus: <path d="M5 12h14"/>,
   moon: <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>,
   package: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></>,
   plus: <path d="M12 5v14M5 12h14"/>,

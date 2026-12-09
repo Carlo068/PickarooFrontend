@@ -2,6 +2,8 @@ import { useApolloClient, useQuery } from '@apollo/client/react'
 import { useEffect, useRef, useState } from 'react'
 import { errorExtensions, hasErrorCode } from '../graphql/errors'
 import { externalUrl, redirectToExternal } from '../payments/redirect'
+import { clearCartDraft, readCartDraft, writeCartDraft } from './draft'
+import type { CartDraft } from './draft'
 import type { PaymentChoice } from './PaymentMethodSelector'
 import { useFragment } from '../gql'
 import type { ShopperCartQuery } from '../gql/graphql'
@@ -13,7 +15,8 @@ function cartIsReady(data: { quoteError: string | null; unavailable: unknown[]; 
   return !!data?.quote?.quoteId && !data.unavailable.length && !data.quoteError
 }
 
-export function useShopperCart(signedIn: boolean) {
+/** `draftOwner`: the user whose checkout choices are kept for this tab (the cart page); without it nothing is stored. */
+export function useShopperCart(signedIn: boolean, draftOwner?: string) {
   const client = useApolloClient()
   const query = useQuery(ReadCart, {
     skip: !signedIn,
@@ -24,10 +27,12 @@ export function useShopperCart(signedIn: boolean) {
   const [failure, setFailure] = useState<Error>()
   const [pending, setPending] = useState(false)
   const [reviewed, setReviewed] = useState(false)
-  const [mode, setMode] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
+  const [draft] = useState(() => draftOwner ? readCartDraft(draftOwner) : undefined)
+  const [mode, setMode] = useState<'PICKUP' | 'DELIVERY'>(draft?.mode ?? 'PICKUP')
+  const [addressId, setAddressId] = useState(draft?.addressId ?? '')
   const [checkoutError, setCheckoutError] = useState<Error>()
   const [completedOrder, setCompletedOrder] = useState<{ id: string; number: string; total: number; awaitingPayment?: boolean }>()
-  const [chosenPayment, setChosenPayment] = useState<PaymentChoice>('CASH')
+  const [chosenPayment, setChosenPayment] = useState<PaymentChoice>(draft?.payment ?? 'CASH')
   const [redirecting, setRedirecting] = useState(false)
   const idempotencyKey = useRef(crypto.randomUUID())
   // What the current key was issued for (mode, address, quote, method): another purchase needs another key.
@@ -49,6 +54,10 @@ export function useShopperCart(signedIn: boolean) {
   const cart = useFragment(CartDetails, snapshot ?? query.data?.cart)
   // Card only counts while the store takes it; if that changes under the shopper the choice falls back to cash.
   const paymentMethod: PaymentChoice = chosenPayment === 'CARD' && cart?.store?.acceptsCardPayments ? 'CARD' : 'CASH'
+
+  function saveDraft(change: Partial<CartDraft>) {
+    if (draftOwner) writeCartDraft(draftOwner, { mode, addressId, payment: chosenPayment, ...change })
+  }
 
   async function update(operation: () => Promise<Snapshot | undefined | null>) {
     if (!signedIn || lock.current || query.loading) return
@@ -79,10 +88,11 @@ export function useShopperCart(signedIn: boolean) {
   }
 
   return {
-    cart, reviewed, mode, checkoutError, completedOrder, paymentMethod, redirecting,
+    cart, reviewed, mode, addressId, checkoutError, completedOrder, paymentMethod, redirecting,
     // A new method is a different purchase, so it gets its own idempotency key.
-    setPaymentMethod(value: PaymentChoice) { setChosenPayment(value); newKey(); setCheckoutError(undefined) },
-    setMode(value: 'PICKUP' | 'DELIVERY') { setMode(value); newKey(); setReviewed(false); setCheckoutError(undefined); setCompletedOrder(undefined) }, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
+    setPaymentMethod(value: PaymentChoice) { setChosenPayment(value); saveDraft({ payment: value }); newKey(); setCheckoutError(undefined) },
+    setAddressId(value: string) { setAddressId(value); saveDraft({ addressId: value }) },
+    setMode(value: 'PICKUP' | 'DELIVERY') { setMode(value); saveDraft({ mode: value }); newKey(); setReviewed(false); setCheckoutError(undefined); setCompletedOrder(undefined) }, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
     retry: () => update(readCurrent),
     async review() {
       let ready = false
@@ -125,6 +135,7 @@ export function useShopperCart(signedIn: boolean) {
         }
         setCompletedOrder({ id: data.checkoutCart.id, number: data.checkoutCart.number, total: data.checkoutCart.total })
         newKey()
+        if (draftOwner) clearCartDraft()
         setSnapshot(await readCurrent())
       } catch (error) {
         setCheckoutError(error instanceof Error ? error : new Error('Checkout failed'))
@@ -146,9 +157,9 @@ export function useShopperCart(signedIn: boolean) {
       if (!cleared.data?.clearCart) throw new Error('Cart was not cleared')
       return readCurrent()
     }),
-    async add(productId: string) {
+    async add(productId: string): Promise<'added' | 'mismatch' | 'failed'> {
       let mismatch = false
-      await update(async () => {
+      const result = await update(async () => {
         try {
           return (await client.mutate({ mutation: AddProduct, variables: { productId }, fetchPolicy: 'no-cache' })).data?.addToCart
         } catch (error) {
@@ -158,7 +169,8 @@ export function useShopperCart(signedIn: boolean) {
           return current
         }
       })
-      return mismatch
+      if (mismatch) return 'mismatch'
+      return result ? 'added' : 'failed'
     },
     async addShoppingList(listId: string, storeId: string) {
       let added = false

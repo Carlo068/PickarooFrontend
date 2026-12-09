@@ -2,6 +2,7 @@
   "meta": {
     "title": "Pickaroo | Your store, at your pace",
     "loginTitle": "Pickaroo | Sign in",
+    "cartTitle": "Pickaroo | Cart",
     "registerTitle": "Pickaroo | Create account",
     "dashboardTitle": "Pickaroo | Dashboard",
     "notFoundTitle": "Pickaroo | Page not found",
@@ -10,6 +11,14 @@
     "storeApplicationStatusTitle": "Pickaroo | Application status",
     "legalTitle": "Pickaroo | {{document}}",
     "invitationTitle": "Pickaroo | Your invitation"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "copyError": "Copy error details",
+    "copied": "Error details copied.",
+    "copyFailed": "We could not copy the details."
   },
   "language": {
     "label": "Language",
@@ -35,6 +44,7 @@
     "resettingPassword": "Updating…",
     "passwordResetComplete": "Your password was updated. Sign in again on your devices.",
     "recoveryInvalidLink": "This recovery link is invalid or expired. Request a new one.",
+    "requestNewLink": "Request a new link",
     "passwordMismatch": "The passwords do not match.",
     "passwordMinimum": "Use at least 10 characters.",
     "passwordMaximum": "Use 1024 characters at most.",
@@ -45,13 +55,16 @@
     "resendingVerification": "Resending…",
     "recoveryUnavailable": "We couldn’t complete the request. Check your connection and try again.",
     "changePassword": "Change password",
+    "changePasswordText": "You will sign in again on your devices.",
     "currentPassword": "Current password",
+    "currentPasswordRequired": "Enter your current password.",
     "newPassword": "New password",
     "passwordChanged": "Password updated. Sign in again on your devices.",
     "register": "Create account",
     "registered": "If an account can be created for this email, we’ll send a verification message. If you already have an account, sign in.",
     "resend": "Resend verification email",
     "resendNotice": "If there is a pending account for that email, another link will be sent.",
+    "verifyTitle": "Verify your email",
     "backToLogin": "Back to sign in",
     "verifying": "Verifying your email…",
     "verified": "Email verified. You can sign in now.",
@@ -64,7 +77,11 @@
     "profileEmailUnchanged": "Enter a different email address to request a change.",
     "saveEmail": "Request email change",
     "emailPending": "Verify the new email from your inbox before it becomes your login email.",
-    "registerStore": "Have a store? Register it"
+    "registerStore": "Have a store? Register it",
+    "profileTitle": "Profile",
+    "profileText": "The name on your orders.",
+    "emailTitle": "Sign-in email",
+    "emailText": "We will send a link to the new address to confirm it."
   },
   "invitation": {
     "title": "You are invited to Pickaroo",
@@ -130,6 +147,7 @@
     "profile": "Profile",
     "cart": "Cart",
     "storeNav": "Store navigation",
+    "menu": "Menu",
     "categories": "Categories",
     "home": "Home",
     "shop": "Shop",
@@ -143,11 +161,18 @@
   "footer": {
     "tagline": "freshness that inspires",
     "slogan": "Shop easy. Live better.",
-    "registerStore": "Have a store? Register it"
+    "registerStore": "Have a store? Register it",
+    "shopTitle": "Shop",
+    "accountTitle": "Your account",
+    "businessTitle": "For businesses",
+    "applicationStatus": "Application status",
+    "teamSignIn": "Store team sign-in",
+    "copyright": "© {{year}} Pickaroo"
   },
   "shopper": {
     "accountTitle": "My account",
     "accountKicker": "Your profile",
+    "accountSections": "Account sections",
     "orderTitle": "Order details | Pickaroo",
     "ordersTitle": "My orders",
     "backToStore": "Back to store",
@@ -191,7 +216,7 @@
     "cancelOrder": "Cancel order",
     "confirmCancelTitle": "Cancel order {{number}}?",
     "confirmCancelText": "You can cancel only before the store accepts it. This action cannot be undone.",
-    "confirmCancel": "Yes, cancel order",
+    "confirmCancel": "Cancel order",
     "keepOrder": "Keep order",
     "cancelling": "Cancelling…",
     "cancelUnavailable": "The store has accepted this order, so it can no longer be cancelled."
@@ -206,28 +231,29 @@
     "label": "Label (Home, Work…)",
     "street": "Street and number",
     "city": "City",
-    "state": "State",
-    "zip": "Postal code",
+    "state": "State (optional)",
+    "zip": "Postal code (optional)",
     "setDefault": "Use as my default address",
     "default": "Default",
     "makeDefault": "Make default",
     "edit": "Edit",
     "delete": "Delete",
-    "confirmDeleteTitle": "Confirm address removal",
-    "confirmDelete": "Remove {{label}} from your saved addresses?",
-    "confirmDeleteAction": "Remove address",
+    "confirmDeleteTitle": "Delete the address {{label}}?",
+    "confirmDelete": "You will no longer be able to choose it for your orders. This cannot be undone.",
+    "confirmDeleteAction": "Delete address",
     "cancel": "Cancel",
     "save": "Save address",
     "loading": "Loading saved addresses…",
     "retry": "Retry",
     "emptyTitle": "No saved addresses yet",
     "emptyBody": "Add an address to make delivery checkout faster.",
-    "required": "Enter a label, street, and city.",
-    "limit": "You can save up to 25 addresses.",
+    "labelRequired": "Enter a label for the address.",
+    "streetRequired": "Enter the street and number.",
+    "cityRequired": "Enter the city.",
     "saved": "Address saved.",
     "updated": "Address updated.",
     "defaultSaved": "Default address updated.",
-    "removed": "Address removed."
+    "removed": "Address deleted."
   },
   "banners": {
     "ariaLabel": "Pickaroo promotions",
@@ -391,7 +417,8 @@
   "storefrontContent": {
     "loading": "Loading collections and portfolios...",
     "error": "We could not load store content.",
-    "emptyPortfolios": "New collections will be here soon."
+    "emptyPortfolios": "New collections are on the way",
+    "emptyPortfoliosText": "Meanwhile, explore everything in the catalog."
   },
   "categories": {
     "kicker": "Explore Pickaroo",
@@ -403,7 +430,7 @@
   },
   "catalog": {
     "filters": "Active filters",
-    "clear": "Clear filters",
+    "clear": "Clear all filters",
     "collections": {
       "fresh": "Fresh essentials",
       "pantry": "Pantry",
@@ -419,7 +446,7 @@
     "page": "Page {{page}}",
     "kicker": "Pickaroo selection",
     "title": "New favorites",
-    "searchPlaceholder": "Search the catalog...",
+    "searchPlaceholder": "whole milk",
     "searchLabel": "Search the catalog",
     "themeToggle": "Toggle theme",
     "loading": "Loading products...",
@@ -441,9 +468,11 @@
   },
   "product": {
     "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
     "addNamedToFavorites": "Add {{name}} to favorites",
     "removeNamedFromFavorites": "Remove {{name}} from favorites",
     "addToCart": "Add {{name}} to cart",
+    "addToCartShort": "Add to cart",
     "inStock": "{{count}} available",
     "noImage": "No image"
   },
@@ -468,7 +497,8 @@
     "listsHint": "Organize your shopping",
     "orders": "My orders",
     "ordersHint": "Check your history",
-    "favoritesEmpty": "You have no saved favorites yet."
+    "favoritesEmpty": "You have no saved favorites yet",
+    "favoritesEmptyText": "Tap the heart on a product to find it here."
   },
   "cart": {
     "reasons": {
@@ -511,19 +541,35 @@
     "subtotal": "Subtotal",
     "deliveryFeeLabel": "Delivery fee",
     "requoteForMode": "Recheck price and availability to see costs for this option.",
-    "switchStore": "Start a cart at {{name}}?",
-    "switchWarning": "Your cart belongs to {{name}}. Confirm to empty it and shop at the new store.",
+    "switchStore": "Empty your cart from {{name}}?",
+    "switchWarning": "Your items will be removed so you can shop at {{name}}.",
     "return": "Return to my store",
-    "confirmNew": "Empty and start a new cart",
+    "confirmNew": "Empty cart from {{name}}",
     "switchFailed": "The cart change could not be confirmed. Check your cart before trying again.",
     "empty": "Your cart is empty.",
     "emptyHint": "Add products to start your order.",
-    "emptyAction": "Explore the store",
+    "emptyAction": "Browse products",
     "less": "Decrease quantity of {{name}}",
     "more": "Increase quantity of {{name}}",
     "removeNamed": "Remove {{name}}",
     "remove": "Remove",
-    "count": "Cart ({{count}})"
+    "count": "Cart ({{count}})",
+    "itemsTitle": "Your items",
+    "summaryTitle": "Order summary",
+    "updating": "Updating your cart…",
+    "loading": "Loading your cart…",
+    "addOne": "Add one",
+    "removeOne": "Remove one",
+    "added": "Product added to your cart.",
+    "viewCart": "View cart",
+    "closeNotice": "Close",
+    "missing": {
+      "items": "Some products are not available in that quantity. Adjust or remove them to continue.",
+      "quote": "The total is not up to date. Recheck price and availability to continue.",
+      "address": "Your delivery address is missing. Add one to your account to continue.",
+      "addressesFailed": "We could not load your addresses. Retry to choose one.",
+      "addressesLoading": "Your addresses are still loading. Try again in a moment."
+    }
   },
   "cartToast": {
     "text": "products added"
@@ -533,6 +579,8 @@
     "email": "Email address",
     "createAccount": "Create a customer account",
     "password": "Password",
+    "emailRequired": "Enter your email address.",
+    "passwordRequired": "Enter your password.",
     "submit": "Sign in",
     "backToStore": "Back to the store",
     "submitting": "Signing in...",
@@ -553,7 +601,6 @@
     "noStoreTitle": "No store is available for reports",
     "noStoreText": "Ask an administrator to assign a store or report access.",
     "loading": "Loading report data…",
-    "retry": "Retry",
     "salesTitle": "Sales by product and bundle",
     "salesDescription": "Revenue and quantities from delivered orders in the selected period.",
     "totalRevenue": "Delivered revenue",
@@ -611,7 +658,6 @@
     "count_other": "{{count}} branches",
     "loading": "Loading branches…",
     "staleData": "Branches could not be refreshed. Showing the most recently available data.",
-    "retry": "Retry",
     "emptyTitle": "No branches yet",
     "emptyText": "Add a branch to enable store operations.",
     "address": "Address",
@@ -625,8 +671,15 @@
     "updated": "Branch changes have been saved.",
     "activated": "{{name}} is active.",
     "deactivated": "{{name}} was deactivated and its history is preserved.",
-    "invalidAmounts": "Enter valid fees of zero or more.",
-    "invalidCoordinates": "Latitude must be between -90 and 90 and longitude between -180 and 180."
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateText": "Customers will no longer be able to buy at this branch. Its order history is kept and you can activate it again.",
+    "deactivateConfirm": "Deactivate branch",
+    "nameRequired": "Enter the branch name.",
+    "streetRequired": "Enter the street and number.",
+    "cityRequired": "Enter the city.",
+    "invalidAmount": "Enter an amount of zero or more.",
+    "invalidLatitude": "Enter a latitude between -90 and 90.",
+    "invalidLongitude": "Enter a longitude between -180 and 180."
   },
   "pickupConfig": {
     "title": "Branch pickup",
@@ -637,7 +690,6 @@
     "selectStoreTitle": "Select a branch",
     "selectStoreText": "Choose a branch from the selector above to manage its pickup schedule.",
     "loading": "Loading pickup configuration…",
-    "retry": "Retry",
     "staleData": "The configuration could not be refreshed. Showing the latest available data.",
     "storeUnavailable": "The selected branch is not available to your account.",
     "settingsTitle": "Hours and capacity",
@@ -648,6 +700,7 @@
     "slotMinutes": "Slot length",
     "capacity": "Orders per slot",
     "capacityHint": "Pickup orders the branch can prepare during each slot (1–500).",
+    "invalidCapacity": "Enter a whole number from 1 to 500.",
     "leadTime": "Minimum lead time",
     "minutes": "{{count}} min",
     "hoursTitle": "Weekly pickup hours",
@@ -655,7 +708,15 @@
     "opens": "Opens",
     "closes": "Closes",
     "closed": "Closed for pickup",
-    "days": { "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", "7": "Sunday" },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
     "save": "Save configuration",
     "saving": "Saving…",
     "saved": "Pickup configuration saved successfully.",
@@ -667,8 +728,8 @@
     "title": "Invitations",
     "description": "Pending invitations for this branch. Resending creates a new link with 7 more days and the previous one stops working.",
     "loading": "Loading invitations…",
-    "retry": "Try again",
     "empty": "There are no pending invitations.",
+    "emptyText": "Invitations that have not been accepted yet appear here.",
     "expires": "Expires {{date}}",
     "expired": "Expired on {{date}}",
     "emailFailed": "The email could not be sent",
@@ -700,7 +761,6 @@
     "search": "Search staff",
     "searchPlaceholder": "Name or email",
     "loading": "Loading staff…",
-    "retry": "Retry",
     "staleData": "The list could not be refreshed. The latest available data is shown.",
     "emptyTitle": "No staff are assigned to this branch yet",
     "emptyText": "Add a Pickaroo account to start organizing the team.",
@@ -715,12 +775,12 @@
     "remove": "Remove from branch",
     "roleUpdated": "{{name}}'s role was updated. They will need to sign in again.",
     "removed": "{{name}} was removed from this branch.",
-    "confirmTitle": "Confirm access change",
-    "confirmText": "You are about to change {{name}}'s access at {{store}}.",
-    "confirmRole": "New role: {{role}}.",
     "confirmRemoveHint": "Only the assignment to this branch will be removed. If they work at another branch, they will keep their role and access there.",
-    "cancel": "Cancel",
-    "confirm": "Confirm"
+    "emailRequired": "Enter the account email.",
+    "clearSearch": "Clear search",
+    "confirmRoleTitle": "Change {{name}}'s role to {{role}}?",
+    "confirmRoleText": "Their open sessions are closed and they will need to sign in again.",
+    "confirmRemoveTitle": "Remove {{name}} from {{store}}?"
   },
   "deliveryMap": {
     "kicker": "Delivery operations",
@@ -736,7 +796,6 @@
     "loading": "Loading deliveries…",
     "refreshing": "Refreshing locations…",
     "loadFailed": "We couldn't load deliveries.",
-    "retry": "Retry",
     "staleData": "We couldn't refresh the list. The last available results are shown.",
     "emptyTitle": "No active deliveries",
     "emptyText": "Orders appear here after their status changes to In delivery.",
@@ -764,7 +823,6 @@
     "day": "Date",
     "loading": "Loading audit log…",
     "loadFailed": "We couldn't load the audit log.",
-    "retry": "Retry",
     "staleData": "We couldn't refresh the data. The last available results are shown.",
     "noSummaryTitle": "No activity recorded",
     "noSummaryText": "There are no events for this date.",
@@ -782,7 +840,15 @@
     "actorHistory": "Events by {{id}}",
     "targetHistory": "Events for {{type}} · {{id}}",
     "close": "Close",
-    "values": { "SECURITY": "Security", "ADMIN": "Administration", "CATALOG": "Catalog", "ORDER": "Orders", "ADMINISTRATOR": "Administrator", "STAFF": "Staff", "DELIVERY": "Delivery" }
+    "values": {
+      "SECURITY": "Security",
+      "ADMIN": "Administration",
+      "CATALOG": "Catalog",
+      "ORDER": "Orders",
+      "ADMINISTRATOR": "Administrator",
+      "STAFF": "Staff",
+      "DELIVERY": "Delivery"
+    }
   },
   "applicationReview": {
     "kicker": "Store onboarding",
@@ -978,7 +1044,6 @@
     "page": "Page {{page}}",
     "loading": "Loading accounts…",
     "loadFailed": "We couldn't load the user directory.",
-    "retry": "Retry",
     "staleData": "The list could not be refreshed. Showing the previously available data.",
     "emptyTitle": "No accounts on this page",
     "emptyText": "Try another page or come back later.",
@@ -1006,7 +1071,8 @@
     "degraded": "The role service reports degraded access. Do not assign permissions until it recovers.",
     "saveRole": "Change role",
     "selfRoleBlocked": "You can't change your own role. The backend also blocks this operation.",
-    "roleDetails": "{{count}} account(s) with this role",
+    "roleDetails_one": "{{count}} account with this role",
+    "roleDetails_other": "{{count}} accounts with this role",
     "effectivePermissions": "Effective permissions",
     "storesTitle": "Assigned branches",
     "storesDescription": "The API uses these assignments to limit the scope of branch operations.",
@@ -1016,18 +1082,19 @@
     "addStore": "Assign branch",
     "chooseStore": "Choose a branch",
     "selfStoreBlocked": "Your own account's branch assignments can't be edited here, to avoid signing yourself out by accident.",
-    "confirmTitle": "Confirm access change",
     "staleAction": "The selected account changed. Review the user and try again.",
     "sessionWarning": "This change revokes {{name}}'s sessions and refresh tokens on every device. They will need to sign in again.",
-    "confirmRole": "New role: {{role}}.",
     "confirmAddStore": "Branch {{store}} will be assigned.",
     "confirmRemoveStore": "Branch {{store}} will be removed.",
-    "cancel": "Cancel",
-    "confirm": "Confirm change",
-    "saving": "Updating…",
     "roleUpdated": "Updated {{name}}'s role.",
     "storeAdded": "Branch assigned.",
-    "storeRemoved": "Branch assignment removed."
+    "storeRemoved": "Branch assignment removed.",
+    "confirmRoleTitle": "Change {{name}}'s role to {{role}}?",
+    "confirmDeactivateTitle": "Deactivate {{name}}'s account?",
+    "confirmReactivateTitle": "Reactivate {{name}}'s account?",
+    "confirmAddTitle": "Assign {{store}} to {{name}}?",
+    "confirmRemoveTitle": "Remove {{store}} from {{name}}?",
+    "removeStoreConfirm": "Remove branch"
   },
   "dashboard": {
     "title": "Pickaroo dashboard",
@@ -1039,7 +1106,6 @@
     "open": "Open",
     "comingSoon": "Coming soon.",
     "comingSoonText": "This section is not available yet.",
-    "available": "Available",
     "preview": "View status",
     "backToDashboard": "Back to dashboard",
     "openMenu": "Open menu",
@@ -1055,7 +1121,8 @@
       "sucursales": "Create and edit stores.",
       "usuarios": "Assign roles and stores to users.",
       "auditoria": "Review the change log.",
-      "solicitudes-tiendas": "Review, approve or reject store sign-up applications."
+      "solicitudes-tiendas": "Review, approve or reject store sign-up applications.",
+      "sucursales-owner": "Set pickup hours and capacity for your branches."
     }
   },
   "leaveGuard": {
@@ -1245,7 +1312,9 @@
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items",
     "loading": "Loading orders...",
+    "emptyTitle": "No orders to show",
     "empty": "No orders match these filters.",
+    "showAll": "Show all orders",
     "loadError": "We couldn't load the orders",
     "retry": "Retry",
     "table": "Orders",
@@ -1362,7 +1431,10 @@
     "showHidden": "Show",
     "table": "Products",
     "loading": "Loading inventory...",
+    "emptyTitle": "No products to show",
     "empty": "No products match these filters.",
+    "noProducts": "This store has no products yet.",
+    "clearFilters": "Clear filters",
     "loadError": "We couldn't load the inventory",
     "retry": "Retry",
     "loadMore": "Load more",
@@ -1385,13 +1457,19 @@
   },
   "lists": {
     "title": "Shopping lists",
-    "empty": "Create your first list.",
+    "loading": "Loading your lists…",
+    "empty": "Create your first list",
+    "emptyText": "Name it and add the products you buy often.",
     "emptyItems": "No items in this list yet.",
     "name": "List name",
+    "nameRequired": "Enter a name for the list.",
     "create": "Create list",
     "remove": "Remove",
     "delete": "Delete list",
+    "confirmDeleteTitle": "Delete the list {{list}}?",
+    "confirmDelete": "The products saved in it will be lost. This cannot be undone.",
     "addProduct": "Add a product to {{list}}",
+    "chooseProduct": "Choose a product",
     "error": "Unable to load or save your lists.",
     "addAll": "Add this branch's items to cart",
     "chooseStore": "Choose a branch for the cart",
@@ -1547,6 +1625,9 @@
       "choose": "Choose file: {{document}}",
       "replace": "Replace file: {{document}}",
       "remove": "Remove {{document}}",
+      "confirmRemoveTitle": "Remove {{document}}?",
+      "confirmRemove": "The file will be deleted and you will have to upload it again.",
+      "confirmRemoveAction": "Delete file",
       "removing": "Removing…",
       "issuedOn": "Certificate issue date",
       "issuedOnHint": "It must be 90 days old or less.",
@@ -1879,6 +1960,20 @@
       "ZAC": "Zacatecas"
     }
   },
+  "hero": {
+    "title": "Groceries from the stores near you",
+    "text": "Order from your neighbourhood store and get it delivered, or pick it up when it suits you.",
+    "storeTitle": "Where do you want to shop?",
+    "cta": "Browse products"
+  },
+  "authShell": {
+    "title": "Your neighbourhood stores, one tap away",
+    "points": {
+      "delivery": "Delivery to your door or pickup at the store",
+      "fresh": "Fresh products from branches near you",
+      "orders": "Follow every order from your account"
+    }
+  },
   "payments": {
     "title": "Payments",
     "description": "Connect a Stripe account so customers can pay by card at this store. Pickaroo transfers the proceeds of each order to it.",
@@ -1888,7 +1983,6 @@
     "selectStoreTitle": "Select a store",
     "selectStoreText": "Choose a store in the selector above to see its payments account.",
     "loading": "Loading the payments account…",
-    "retry": "Retry",
     "statusTitle": "Account status",
     "notConnected": "This store doesn't have a payments account yet.",
     "cardPayments": "Card payments",

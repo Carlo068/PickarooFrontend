@@ -40,7 +40,7 @@ function ApplicationList() {
           <label htmlFor="application-status" className="mb-1 block text-sm font-medium">{t('applicationReview.list.status')}</label>
           <select
             id="application-status"
-            className="rounded-lg border border-(--pickaroo-border) bg-white px-3 py-2"
+            className="form-control"
             value={status}
             onChange={event => { setStatus(event.target.value as StoreApplicationStatus | ''); setOffset(0) }}
           >
@@ -52,7 +52,7 @@ function ApplicationList() {
           <label htmlFor="application-search" className="mb-1 block text-sm font-medium">{t('applicationReview.list.search')}</label>
           <input
             id="application-search"
-            className="w-full rounded-lg border border-(--pickaroo-border) bg-white px-3 py-2"
+            className="form-control"
             type="search"
             maxLength={100}
             placeholder={t('applicationReview.list.searchPlaceholder')}
@@ -60,10 +60,10 @@ function ApplicationList() {
             onChange={event => setSearchDraft(event.target.value)}
           />
         </div>
-        <button className="rounded-lg bg-(--pickaroo-coral) px-4 py-2 font-medium text-white" type="submit">{t('applicationReview.list.searchButton')}</button>
+        <button className="btn-primary" type="submit">{t('applicationReview.list.searchButton')}</button>
       </form>
 
-      {applications.loading && !page && <p role="status" className="py-8 text-center text-(--pickaroo-muted)">{t('applicationReview.list.loading')}</p>}
+      {applications.loading && !page && <p role="status" className="py-8 text-center text-body">{t('applicationReview.list.loading')}</p>}
       {applications.error && !page && (
         <div className="state-box" role="alert">
           <p>{errorMessage(applications.error)}</p>
@@ -72,10 +72,10 @@ function ApplicationList() {
       )}
       {page && page.items.length === 0 && <div className="state-box"><strong>{t('applicationReview.list.emptyTitle')}</strong><p>{t('applicationReview.list.emptyText')}</p></div>}
       {page && page.items.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-(--pickaroo-border) bg-(--pickaroo-panel)">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-canvas">
           <table className="w-full min-w-180 text-left text-sm">
             <thead>
-              <tr className="border-b border-(--pickaroo-border) bg-(--pickaroo-page)">
+              <tr className="border-b border-line bg-canvas-softer">
                 <th className="p-3">{t('applicationReview.list.business')}</th>
                 <th className="p-3">{t('applicationReview.list.rfc')}</th>
                 <th className="p-3">{t('applicationReview.list.applicant')}</th>
@@ -86,10 +86,10 @@ function ApplicationList() {
             </thead>
             <tbody>
               {page.items.map(item => (
-                <tr key={item.id} className="border-b border-(--pickaroo-border) last:border-0">
+                <tr key={item.id} className="border-b border-line last:border-0">
                   <td className="p-3">
-                    <Link className="font-medium underline decoration-transparent underline-offset-4 hover:decoration-current" to={`/app/admin/solicitudes/${item.id}`}>{applicationName(item)}</Link>
-                    <span className="block text-xs text-(--pickaroo-muted)">{t('applicationReview.list.counts', { branches: item.branchCount, employees: item.employeeCount })}</span>
+                    <Link className="font-medium underline underline-offset-4" to={`/app/admin/solicitudes/${item.id}`}>{applicationName(item)}</Link>
+                    <span className="block text-xs text-body">{t('applicationReview.list.counts', { branches: item.branchCount, employees: item.employeeCount })}</span>
                   </td>
                   <td className="p-3">{item.rfc ?? '—'}</td>
                   <td className="p-3">{item.applicantEmail}</td>
@@ -102,12 +102,12 @@ function ApplicationList() {
           </table>
         </div>
       )}
-      {applications.error && page && <p className="text-sm text-amber-800" role="status">{t('applicationReview.list.staleData')}</p>}
+      {applications.error && page && <p className="text-sm text-text" role="status">{t('applicationReview.list.staleData')}</p>}
       {page && (
         <div className="flex items-center justify-between gap-3">
-          <button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-medium disabled:opacity-50" type="button" disabled={offset === 0 || applications.loading} onClick={() => setOffset(value => Math.max(0, value - PAGE_SIZE))}>{t('applicationReview.list.previous')}</button>
-          <span className="text-sm text-(--pickaroo-muted)">{t('applicationReview.list.total', { count: page.total })}</span>
-          <button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-medium disabled:opacity-50" type="button" disabled={offset + PAGE_SIZE >= page.total || applications.loading} onClick={() => setOffset(value => value + PAGE_SIZE)}>{t('applicationReview.list.next')}</button>
+          <button className="btn-secondary" type="button" disabled={offset === 0 || applications.loading} onClick={() => setOffset(value => Math.max(0, value - PAGE_SIZE))}>{t('applicationReview.list.previous')}</button>
+          <span className="text-sm text-body">{t('applicationReview.list.total', { count: page.total })}</span>
+          <button className="btn-secondary" type="button" disabled={offset + PAGE_SIZE >= page.total || applications.loading} onClick={() => setOffset(value => value + PAGE_SIZE)}>{t('applicationReview.list.next')}</button>
         </div>
       )}
     </div>

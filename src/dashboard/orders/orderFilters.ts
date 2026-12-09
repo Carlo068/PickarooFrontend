@@ -53,6 +53,11 @@ export function useOrderFilters() {
     (next: ModeFilter) => setParams((prev) => withParam(prev, 'mode', next, 'all'), { replace: true }),
     [setParams],
   )
+  /** Every order: no status and no mode. */
+  const showAll = useCallback(
+    () => setParams((prev) => withParam(withParam(prev, 'status', 'all', DEFAULT_STATUS_FILTER), 'mode', 'all', 'all'), { replace: true }),
+    [setParams],
+  )
   const query = params.toString()
-  return { status, mode, statuses, setStatus, setMode, search: query ? `?${query}` : '' }
+  return { status, mode, statuses, setStatus, setMode, showAll, search: query ? `?${query}` : '' }
 }

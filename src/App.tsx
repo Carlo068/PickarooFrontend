@@ -5,12 +5,15 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
+import { RowsSkeleton } from './components/Skeleton'
+import { SkipLink } from './components/SkipLink'
 import { DASHBOARD_SCREENS } from './dashboard/screens'
 import ComingSoon from './pages/dashboard/ComingSoon'
 import DashboardHome from './pages/dashboard/DashboardHome'
 import DashboardLayout from './pages/dashboard/DashboardLayout'
 import InventoryPage from './pages/dashboard/inventory/InventoryPage'
 import OrdersPage from './pages/dashboard/orders/OrdersPage'
+import CartPage from './pages/CartPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -38,13 +41,13 @@ const LegalTextPage = lazy(() => import('./pages/storeApplication/LegalTextPage'
 
 function DashboardLoading() {
   const { t } = useTranslation()
-  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('adminContent.loading')}</div>
+  return <RowsSkeleton label={t('adminContent.loading')} />
 }
 
 /** Fallback of the public lazy pages (the store application): neutral text, not the dashboard's. */
 function PublicLoading() {
   const { t } = useTranslation()
-  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('storeApplication.pageLoading')}</div>
+  return <RowsSkeleton className="page-container py-10" label={t('storeApplication.pageLoading')} />
 }
 
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
@@ -72,6 +75,7 @@ function PaymentsReturnRedirect() {
 function App() {
   return (
     <AuthProvider>
+      <SkipLink />
       <Routes>
         <Route path="/" element={<StorefrontPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -86,6 +90,7 @@ function App() {
         <Route path="/sucursal/pagos" element={<PaymentsReturnRedirect />} />
         <Route path="/invitacion/:token" element={<InvitationPage />} />
         <Route path="/legal/:kind" element={<Suspense fallback={<PublicLoading />}><LegalTextPage /></Suspense>} />
+        <Route path="/carrito" element={<RequireShopperAuth><CartPage /></RequireShopperAuth>} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
         <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
@@ -102,7 +107,7 @@ function App() {
           })}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<main><NotFoundPage /></main>} />
       </Routes>
     </AuthProvider>
   )

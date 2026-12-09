@@ -8,9 +8,7 @@ function StockBadge({ stock }: { stock: number }) {
   const out = isOutOfStock(stock)
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${
-        out ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-900'
-      }`}
+      className={`badge ${out ? 'badge-negative' : 'badge-warning'}`}
     >
       {out ? t('inventory.outOfStock') : t('inventory.lowStock')}
     </span>

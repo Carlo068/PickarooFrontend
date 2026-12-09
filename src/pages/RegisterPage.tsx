@@ -4,12 +4,14 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitch from '../components/LanguageSwitch'
-import PickarooAuthBrand from '../components/PickarooAuthBrand'
-import { errorMessage } from '../graphql/errors'
+import AuthShell from '../components/AuthShell'
+import { ErrorNotice } from '../components/ErrorNotice'
+import { validatesOnBlur } from '../forms/blur'
+import { FieldError } from '../forms/FieldError'
 import { RegisterCustomerMutation, ResendCustomerVerificationMutation } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
-const input = 'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 outline-none focus:border-(--pickaroo-orange) aria-invalid:border-red-700'
+const input = 'form-control'
 const PASSWORD_MIN = 10
 const PASSWORD_MAX = 1024
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -72,33 +74,32 @@ export default function RegisterPage() {
     } catch (cause) { setApiError({ cause }); setResend('idle') }
   }
 
-  // A flex (not grid) page and a min-w-0 card: the inputs' intrinsic width never pushes the card past a 375 px screen.
-  const card = 'flex w-full min-w-0 max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm'
+  // A flex (not grid) column and a min-w-0 form: the inputs' intrinsic width never pushes it past a 375 px screen.
+  const card = 'flex w-full min-w-0 max-w-sm flex-col gap-5'
   const header = <>
-    <PickarooAuthBrand />
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h1 className="text-2xl font-semibold">{t(done ? 'identity.checkEmailTitle' : 'identity.registerTitle')}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-title-card font-bold md:text-display-promo">{t(done ? 'identity.checkEmailTitle' : 'identity.registerTitle')}</h1>
       <LanguageSwitch />
     </div>
   </>
-  const backToLogin = <Link className="text-center text-sm text-(--pickaroo-orange)" to="/login">{t('identity.backToLogin')}</Link>
+  const backToLogin = <Link className="btn-text self-center" to="/login">{t('identity.backToLogin')}</Link>
 
-  if (done) return <main className="flex min-h-screen items-center justify-center bg-(--pickaroo-page) p-4">
+  if (done) return <AuthShell>
     <div className={card}>
       {header}
       <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col gap-2 outline-none">
         <p>{t('identity.registered')}</p>
-        <p className="text-sm text-(--pickaroo-muted)">{t('identity.checkEmailSpam')}</p>
-        {resend === 'sent' && <p>{t('identity.resendNotice')}</p>}
+        <p className="text-sm text-body">{t('identity.checkEmailSpam')}</p>
+        {resend === 'sent' && <p className="notice notice-positive">{t('identity.resendNotice')}</p>}
       </div>
-      {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
-      <button className="text-sm text-(--pickaroo-orange)" type="button" disabled={resend === 'sending'} onClick={() => void resendVerification()}>{t(resend === 'sending' ? 'identity.resendingVerification' : 'identity.resend')}</button>
+      {apiError && <ErrorNotice error={apiError.cause} operation="ResendCustomerVerification" />}
+      <button className="btn-secondary" type="button" disabled={resend === 'sending'} onClick={() => void resendVerification()}>{t(resend === 'sending' ? 'identity.resendingVerification' : 'identity.resend')}</button>
       {backToLogin}
     </div>
-  </main>
+  </AuthShell>
 
   const passwordType = showPassword ? 'text' : 'password'
-  return <main className="flex min-h-screen items-center justify-center bg-(--pickaroo-page) p-4">
+  return <AuthShell>
     <form className={card} onSubmit={submit} noValidate aria-busy={submitting}>
       {header}
       {ORDER.map(field => {
@@ -107,22 +108,23 @@ export default function RegisterPage() {
         const errorId = `register-${field}-error`
         const describedBy = [field === 'password' ? 'register-password-hint' : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
         const label = t(field === 'confirm' ? 'identity.confirmPassword' : `identity.${field}`)
-        return <div key={field} className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1" htmlFor={`register-${field}`}><span>{label}</span></label>
+        return <div key={field} className="flex flex-col gap-2">
+          <label className="text-sm font-medium" htmlFor={`register-${field}`}>{label}</label>
           <div className="flex gap-2">
             <input id={`register-${field}`} ref={node => { refs.current[field] = node }} className={`${input} w-full min-w-0 flex-1`} type={isPassword ? passwordType : field === 'email' ? 'email' : 'text'}
               autoComplete={field === 'password' || field === 'confirm' ? 'new-password' : field} value={form[field]} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
+              onBlur={event => { if (!submitting && validatesOnBlur(event)) setFieldErrors(current => ({ ...current, [field]: validate(form)[field] })) }}
               onChange={e => { setForm(current => ({ ...current, [field]: e.target.value })); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
-            {field === 'password' && <button type="button" className="shrink-0 rounded-lg border border-(--pickaroo-border) px-3 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
+            {field === 'password' && <button type="button" className="btn-secondary shrink-0 px-4 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
           </div>
-          {field === 'password' && <small id="register-password-hint" className="text-(--pickaroo-muted)">{t('identity.passwordHint')}</small>}
-          {error && <small id={errorId} className="text-red-700">{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</small>}
+          {field === 'password' && <small id="register-password-hint" className="text-sm text-body">{t('identity.passwordHint')}</small>}
+          {error && <FieldError id={errorId}>{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</FieldError>}
         </div>
       })}
-      {apiError && <p role="alert" className="text-red-700">{errorMessage(apiError.cause)}</p>}
-      <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium disabled:opacity-60" type="submit" disabled={submitting}>{t('identity.register')}</button>
+      {apiError && <ErrorNotice error={apiError.cause} operation="RegisterCustomer" />}
+      <button className="btn-primary btn-lg" type="submit" disabled={submitting}>{t('identity.register')}</button>
       {backToLogin}
-      <Link className="text-center text-sm text-(--pickaroo-orange)" to="/registrar-tienda">{t('identity.registerStore')}</Link>
+      <Link className="btn-secondary" to="/registrar-tienda">{t('identity.registerStore')}</Link>
     </form>
-  </main>
+  </AuthShell>
 }

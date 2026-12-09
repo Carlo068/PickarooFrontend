@@ -5,6 +5,7 @@ import { Link, Outlet } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
 import LanguageSwitch from '../../components/LanguageSwitch'
 import { StoreIcon } from '../../components/StoreIcon'
+import { Tooltip } from '../../components/Tooltip'
 import SidebarNav from '../../dashboard/SidebarNav'
 import { StoreProvider } from '../../dashboard/StoreProvider'
 import StoreSelector from '../../dashboard/StoreSelector'
@@ -73,36 +74,39 @@ function DashboardLayout() {
 
   return (
     <StoreProvider key={user?.id}>
-      <div className="min-h-screen bg-(--pickaroo-page) text-(--pickaroo-onyx)">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-(--pickaroo-border) bg-(--pickaroo-panel) px-4 py-3">
-          <div className="flex items-center gap-2">
-            <button
-              ref={menuButton}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-(--pickaroo-border) md:hidden"
-              type="button"
-              aria-label={t('dashboard.openMenu')}
-              aria-expanded={drawerOpen}
-              aria-controls={DRAWER_ID}
-              onClick={() => setDrawerOpen((open) => !open)}
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+      <div className="min-h-screen bg-canvas-softer text-text">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-canvas px-4 py-3 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <Tooltip text={t('dashboard.openMenu')} below className="md:hidden">
+              <button
+                ref={menuButton}
+                className="icon-btn"
+                type="button"
+                aria-label={t('dashboard.openMenu')}
+                aria-expanded={drawerOpen}
+                aria-controls={DRAWER_ID}
+                onClick={() => setDrawerOpen((open) => !open)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </Tooltip>
+            <img src="/pickaroo-wordmark.png" alt="" width="128" height="32" className="hidden h-7 w-28 object-contain object-left sm:block" />
             <span className="font-medium">{t('dashboard.title')}</span>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             {user && (
-              <span className="min-w-0 truncate text-sm">
+              <span className="min-w-0 truncate text-sm lg:mr-2">
                 <span className="font-medium">{user.name}</span>
-                {role && <span className="ml-2 text-(--pickaroo-muted)">{t(`roles.${role}`, { defaultValue: role })}</span>}
+                {role && <span className="ml-2 text-body">{t(`roles.${role}`, { defaultValue: role })}</span>}
               </span>
             )}
             <StoreSelector />
-            <Link className="text-sm whitespace-nowrap text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('dashboard.backToStore')}</Link>
+            <Link className="btn-secondary whitespace-nowrap" to="/">{t('dashboard.backToStore')}</Link>
             <LanguageSwitch />
             <button
-              className="text-sm whitespace-nowrap text-(--pickaroo-muted) hover:text-(--pickaroo-orange) disabled:opacity-60"
+              className="btn-text whitespace-nowrap"
               type="button"
               disabled={signingOut}
               onClick={() => {
@@ -115,7 +119,7 @@ function DashboardLayout() {
           </div>
         </header>
         {access?.degraded && (
-          <div className="border-b border-(--pickaroo-amber) bg-amber-50 px-4 py-2 text-sm" role="alert">
+          <div className="notice notice-warning rounded-none px-4 md:px-8" role="alert">
             {t('auth.degradedWarning')}
           </div>
         )}
@@ -131,28 +135,30 @@ function DashboardLayout() {
           hidden={!drawerOpen}
           onKeyDown={trapTab}
         >
-          <div className="absolute inset-0 bg-black/40" aria-hidden="true" onClick={closeDrawer} />
-          <div className="absolute inset-y-0 left-0 w-64 max-w-[80vw] overflow-y-auto bg-(--pickaroo-panel) shadow-xl" onClick={onDrawerClick}>
+          <div className="absolute inset-0 bg-scrim/40" aria-hidden="true" onClick={closeDrawer} />
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-canvas shadow-l2" onClick={onDrawerClick}>
             <div className="flex justify-end p-2">
-              <button
-                ref={closeButton}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-(--pickaroo-border)"
-                type="button"
-                aria-label={t('dashboard.closeMenu')}
-                onClick={closeDrawer}
-              >
-                <StoreIcon name="x" size={18} />
-              </button>
+              <Tooltip text={t('dashboard.closeMenu')} below end>
+                <button
+                  ref={closeButton}
+                  className="icon-btn"
+                  type="button"
+                  aria-label={t('dashboard.closeMenu')}
+                  onClick={closeDrawer}
+                >
+                  <StoreIcon name="x" size={18} />
+                </button>
+              </Tooltip>
             </div>
             <SidebarNav />
           </div>
         </div>
 
         <div className="flex">
-          <aside className="hidden w-60 shrink-0 border-r border-(--pickaroo-border) bg-(--pickaroo-panel) md:block">
+          <aside className="hidden w-64 shrink-0 border-r border-line bg-canvas md:sticky md:top-16 md:block md:h-[calc(100vh-4rem)] md:overflow-y-auto">
             <SidebarNav />
           </aside>
-          <main className="min-w-0 flex-1 p-6"><Outlet /></main>
+          <main className="min-w-0 flex-1 p-4 md:p-8"><Outlet /></main>
         </div>
       </div>
     </StoreProvider>

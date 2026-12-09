@@ -2,6 +2,7 @@
   "meta": {
     "title": "Pickaroo | Tu tienda, a tu ritmo",
     "loginTitle": "Pickaroo | Iniciar sesión",
+    "cartTitle": "Pickaroo | Carrito",
     "registerTitle": "Pickaroo | Crear cuenta",
     "dashboardTitle": "Pickaroo | Panel",
     "notFoundTitle": "Pickaroo | Página no encontrada",
@@ -10,6 +11,14 @@
     "storeApplicationStatusTitle": "Pickaroo | Estado de tu solicitud",
     "legalTitle": "Pickaroo | {{document}}",
     "invitationTitle": "Pickaroo | Tu invitación"
+  },
+  "common": {
+    "skipToContent": "Saltar al contenido",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "copyError": "Copiar detalles del error",
+    "copied": "Detalles del error copiados.",
+    "copyFailed": "No pudimos copiar los detalles."
   },
   "language": {
     "label": "Idioma",
@@ -35,6 +44,7 @@
     "resettingPassword": "Actualizando…",
     "passwordResetComplete": "Tu contraseña se actualizó. Inicia sesión de nuevo en tus dispositivos.",
     "recoveryInvalidLink": "El enlace de recuperación no es válido o venció. Solicita uno nuevo.",
+    "requestNewLink": "Solicitar un enlace nuevo",
     "passwordMismatch": "Las contraseñas no coinciden.",
     "passwordMinimum": "Usa al menos 10 caracteres.",
     "passwordMaximum": "Usa 1024 caracteres como máximo.",
@@ -45,13 +55,16 @@
     "resendingVerification": "Reenviando…",
     "recoveryUnavailable": "No pudimos completar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
     "changePassword": "Cambiar contraseña",
+    "changePasswordText": "Iniciarás sesión de nuevo en tus dispositivos.",
     "currentPassword": "Contraseña actual",
+    "currentPasswordRequired": "Escribe tu contraseña actual.",
     "newPassword": "Contraseña nueva",
     "passwordChanged": "Contraseña actualizada. Inicia sesión de nuevo en tus dispositivos.",
     "register": "Crear cuenta",
     "registered": "Si se puede crear una cuenta para este correo, enviaremos un mensaje de verificación. Si ya tienes una cuenta, inicia sesión.",
     "resend": "Reenviar correo de verificación",
     "resendNotice": "Si hay una cuenta pendiente con ese correo, se enviará otro enlace.",
+    "verifyTitle": "Verifica tu correo",
     "backToLogin": "Volver a iniciar sesión",
     "verifying": "Verificando tu correo…",
     "verified": "Correo verificado. Ya puedes iniciar sesión.",
@@ -64,7 +77,11 @@
     "profileEmailUnchanged": "Escribe un correo distinto para solicitar el cambio.",
     "saveEmail": "Solicitar cambio de correo",
     "emailPending": "Confirma el nuevo correo desde tu bandeja antes de usarlo para iniciar sesión.",
-    "registerStore": "¿Tienes una tienda? Regístrala"
+    "registerStore": "¿Tienes una tienda? Regístrala",
+    "profileTitle": "Perfil",
+    "profileText": "El nombre que aparece en tus pedidos.",
+    "emailTitle": "Correo de acceso",
+    "emailText": "Enviaremos un enlace a la dirección nueva para confirmarla."
   },
   "invitation": {
     "title": "Te invitaron a Pickaroo",
@@ -130,6 +147,7 @@
     "profile": "Perfil",
     "cart": "Carrito",
     "storeNav": "Navegación de tienda",
+    "menu": "Menú",
     "categories": "Categorías",
     "home": "Inicio",
     "shop": "Tienda",
@@ -143,11 +161,18 @@
   "footer": {
     "tagline": "frescura que inspira",
     "slogan": "Compra fácil. Vive mejor.",
-    "registerStore": "¿Tienes una tienda? Regístrala"
+    "registerStore": "¿Tienes una tienda? Regístrala",
+    "shopTitle": "Tienda",
+    "accountTitle": "Tu cuenta",
+    "businessTitle": "Para negocios",
+    "applicationStatus": "Estado de mi solicitud",
+    "teamSignIn": "Acceso para equipos de tienda",
+    "copyright": "© {{year}} Pickaroo"
   },
   "shopper": {
     "accountTitle": "Mi cuenta",
     "accountKicker": "Tu perfil",
+    "accountSections": "Secciones de tu cuenta",
     "orderTitle": "Detalle de pedido | Pickaroo",
     "ordersTitle": "Mis pedidos",
     "backToStore": "Volver a la tienda",
@@ -191,7 +216,7 @@
     "cancelOrder": "Cancelar pedido",
     "confirmCancelTitle": "¿Cancelar el pedido {{number}}?",
     "confirmCancelText": "Solo puedes cancelarlo antes de que la tienda lo acepte. Esta acción no se puede deshacer.",
-    "confirmCancel": "Sí, cancelar pedido",
+    "confirmCancel": "Cancelar pedido",
     "keepOrder": "Conservar pedido",
     "cancelling": "Cancelando…",
     "cancelUnavailable": "La tienda ya aceptó este pedido y ya no se puede cancelar."
@@ -206,15 +231,15 @@
     "label": "Etiqueta (Casa, Trabajo…)",
     "street": "Calle y número",
     "city": "Ciudad",
-    "state": "Estado",
-    "zip": "Código postal",
+    "state": "Estado (opcional)",
+    "zip": "Código postal (opcional)",
     "setDefault": "Usar como dirección predeterminada",
     "default": "Predeterminada",
     "makeDefault": "Hacer predeterminada",
     "edit": "Editar",
     "delete": "Eliminar",
-    "confirmDeleteTitle": "Confirmar eliminación de dirección",
-    "confirmDelete": "¿Quitar {{label}} de tus direcciones guardadas?",
+    "confirmDeleteTitle": "¿Eliminar la dirección {{label}}?",
+    "confirmDelete": "Ya no podrás elegirla en tus pedidos. Esta acción no se puede deshacer.",
     "confirmDeleteAction": "Eliminar dirección",
     "cancel": "Cancelar",
     "save": "Guardar dirección",
@@ -222,8 +247,9 @@
     "retry": "Reintentar",
     "emptyTitle": "Aún no tienes direcciones guardadas",
     "emptyBody": "Agrega una dirección para agilizar tus pedidos a domicilio.",
-    "required": "Escribe una etiqueta, calle y ciudad.",
-    "limit": "Puedes guardar hasta 25 direcciones.",
+    "labelRequired": "Escribe una etiqueta para la dirección.",
+    "streetRequired": "Escribe la calle y el número.",
+    "cityRequired": "Escribe la ciudad.",
     "saved": "Dirección guardada.",
     "updated": "Dirección actualizada.",
     "defaultSaved": "Se actualizó la dirección predeterminada.",
@@ -391,7 +417,8 @@
   "storefrontContent": {
     "loading": "Cargando colecciones y portafolios...",
     "error": "No pudimos cargar el contenido de la tienda.",
-    "emptyPortfolios": "Pronto encontrarás nuevas colecciones para explorar."
+    "emptyPortfolios": "Pronto habrá colecciones nuevas",
+    "emptyPortfoliosText": "Mientras tanto, explora todo el catálogo."
   },
   "categories": {
     "kicker": "Explora Pickaroo",
@@ -403,7 +430,7 @@
   },
   "catalog": {
     "filters": "Filtros activos",
-    "clear": "Limpiar filtros",
+    "clear": "Limpiar todos los filtros",
     "collections": {
       "fresh": "Frescura esencial",
       "pantry": "Despensa",
@@ -419,7 +446,7 @@
     "page": "Página {{page}}",
     "kicker": "Selección Pickaroo",
     "title": "Nuevos favoritos",
-    "searchPlaceholder": "Buscar en catálogo...",
+    "searchPlaceholder": "leche entera",
     "searchLabel": "Buscar en catálogo",
     "themeToggle": "Cambiar tema",
     "loading": "Cargando productos...",
@@ -441,9 +468,11 @@
   },
   "product": {
     "addToFavorites": "Agregar a favoritos",
+    "removeFromFavorites": "Quitar de favoritos",
     "addNamedToFavorites": "Agregar {{name}} a favoritos",
     "removeNamedFromFavorites": "Quitar {{name}} de favoritos",
     "addToCart": "Agregar {{name}} al carrito",
+    "addToCartShort": "Agregar al carrito",
     "inStock": "{{count}} disponibles",
     "noImage": "Sin imagen"
   },
@@ -468,7 +497,8 @@
     "listsHint": "Organiza tu compra",
     "orders": "Mis pedidos",
     "ordersHint": "Consulta tu historial",
-    "favoritesEmpty": "Todavía no guardas favoritos."
+    "favoritesEmpty": "Todavía no guardas favoritos",
+    "favoritesEmptyText": "Toca el corazón de un producto para encontrarlo aquí."
   },
   "cart": {
     "reasons": {
@@ -511,19 +541,35 @@
     "subtotal": "Subtotal",
     "deliveryFeeLabel": "Costo de envío",
     "requoteForMode": "Revalida precio y disponibilidad para consultar el costo de esta opción.",
-    "switchStore": "¿Iniciar un carrito en {{name}}?",
-    "switchWarning": "Tu carrito es de {{name}}. Al confirmar se vaciará para comprar en la nueva sucursal.",
+    "switchStore": "¿Vaciar tu carrito de {{name}}?",
+    "switchWarning": "Se quitarán tus productos para que puedas comprar en {{name}}.",
     "return": "Volver a mi sucursal",
-    "confirmNew": "Vaciar e iniciar otro carrito",
+    "confirmNew": "Vaciar carrito de {{name}}",
     "switchFailed": "No pudimos confirmar el cambio de carrito. Revisa tu carrito antes de reintentar.",
     "empty": "Tu carrito está vacío.",
     "emptyHint": "Agrega productos para empezar tu pedido.",
-    "emptyAction": "Explorar la tienda",
+    "emptyAction": "Ver productos",
     "less": "Reducir cantidad de {{name}}",
     "more": "Aumentar cantidad de {{name}}",
     "removeNamed": "Quitar {{name}}",
     "remove": "Quitar",
-    "count": "Carrito ({{count}})"
+    "count": "Carrito ({{count}})",
+    "itemsTitle": "Tus productos",
+    "summaryTitle": "Resumen del pedido",
+    "updating": "Actualizando tu carrito…",
+    "loading": "Cargando tu carrito…",
+    "addOne": "Agregar uno",
+    "removeOne": "Quitar uno",
+    "added": "Producto agregado a tu carrito.",
+    "viewCart": "Ver carrito",
+    "closeNotice": "Cerrar",
+    "missing": {
+      "items": "Hay productos que no están disponibles en esa cantidad. Ajústalos o quítalos para continuar.",
+      "quote": "El total no está actualizado. Revalida precio y disponibilidad para continuar.",
+      "address": "Falta tu domicilio de entrega. Agrega uno a tu cuenta para continuar.",
+      "addressesFailed": "No pudimos cargar tus domicilios. Reintenta para elegir uno.",
+      "addressesLoading": "Tus domicilios aún se están cargando. Intenta de nuevo en un momento."
+    }
   },
   "cartToast": {
     "text": "productos agregados"
@@ -533,6 +579,8 @@
     "email": "Correo electrónico",
     "createAccount": "Crear cuenta de cliente",
     "password": "Contraseña",
+    "emailRequired": "Escribe tu correo electrónico.",
+    "passwordRequired": "Escribe tu contraseña.",
     "submit": "Entrar",
     "backToStore": "Volver a la tienda",
     "submitting": "Entrando...",
@@ -553,7 +601,6 @@
     "noStoreTitle": "No hay sucursales disponibles para consultar",
     "noStoreText": "Pide a un administrador que te asigne una sucursal o acceso a reportes.",
     "loading": "Cargando datos del reporte…",
-    "retry": "Reintentar",
     "salesTitle": "Ventas por producto y paquete",
     "salesDescription": "Ingresos y cantidades de pedidos entregados durante el periodo seleccionado.",
     "totalRevenue": "Ingresos entregados",
@@ -611,7 +658,6 @@
     "count_other": "{{count}} sucursales",
     "loading": "Cargando sucursales…",
     "staleData": "No se pudieron actualizar las sucursales. Se muestran los últimos datos disponibles.",
-    "retry": "Reintentar",
     "emptyTitle": "Aún no hay sucursales",
     "emptyText": "Agrega una sucursal para habilitar la operación de tienda.",
     "address": "Dirección",
@@ -625,8 +671,15 @@
     "updated": "Los cambios de la sucursal se guardaron.",
     "activated": "{{name}} está activa.",
     "deactivated": "{{name}} se desactivó y se conserva su historial.",
-    "invalidAmounts": "Ingresa tarifas válidas de cero o más.",
-    "invalidCoordinates": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180."
+    "deactivateTitle": "¿Desactivar {{name}}?",
+    "deactivateText": "Los clientes ya no podrán comprar en esta sucursal. Su historial de pedidos se conserva y puedes volver a activarla.",
+    "deactivateConfirm": "Desactivar sucursal",
+    "nameRequired": "Escribe el nombre de la sucursal.",
+    "streetRequired": "Escribe la calle y el número.",
+    "cityRequired": "Escribe la ciudad.",
+    "invalidAmount": "Escribe un monto de cero o más.",
+    "invalidLatitude": "Escribe una latitud entre -90 y 90.",
+    "invalidLongitude": "Escribe una longitud entre -180 y 180."
   },
   "pickupConfig": {
     "title": "Pickup por sucursal",
@@ -637,7 +690,6 @@
     "selectStoreTitle": "Selecciona una sucursal",
     "selectStoreText": "Elige una sucursal en el selector superior para administrar su pickup.",
     "loading": "Cargando configuración de pickup…",
-    "retry": "Reintentar",
     "staleData": "No se pudo actualizar la configuración. Se muestran los últimos datos disponibles.",
     "storeUnavailable": "La sucursal seleccionada no está disponible para tu cuenta.",
     "settingsTitle": "Horarios y capacidad",
@@ -648,6 +700,7 @@
     "slotMinutes": "Duración de cada turno",
     "capacity": "Pedidos por turno",
     "capacityHint": "Número de pedidos pickup que la sucursal puede preparar en cada turno (1–500).",
+    "invalidCapacity": "Escribe un número entero de 1 a 500.",
     "leadTime": "Anticipación mínima",
     "minutes": "{{count}} min",
     "hoursTitle": "Horario semanal de pickup",
@@ -655,7 +708,15 @@
     "opens": "Abre",
     "closes": "Cierra",
     "closed": "Cerrado para pickup",
-    "days": { "1": "Lunes", "2": "Martes", "3": "Miércoles", "4": "Jueves", "5": "Viernes", "6": "Sábado", "7": "Domingo" },
+    "days": {
+      "1": "Lunes",
+      "2": "Martes",
+      "3": "Miércoles",
+      "4": "Jueves",
+      "5": "Viernes",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
     "save": "Guardar configuración",
     "saving": "Guardando…",
     "saved": "La configuración de pickup se guardó correctamente.",
@@ -667,8 +728,8 @@
     "title": "Invitaciones",
     "description": "Invitaciones pendientes de esta sucursal. Al reenviar se genera un enlace nuevo con 7 días más y el anterior deja de servir.",
     "loading": "Cargando invitaciones…",
-    "retry": "Reintentar",
     "empty": "No hay invitaciones pendientes.",
+    "emptyText": "Aquí aparecen las invitaciones que aún no se aceptan.",
     "expires": "Vence {{date}}",
     "expired": "Venció el {{date}}",
     "emailFailed": "No se pudo enviar el correo",
@@ -700,7 +761,6 @@
     "search": "Buscar personal",
     "searchPlaceholder": "Nombre o correo",
     "loading": "Cargando personal…",
-    "retry": "Reintentar",
     "staleData": "No se pudo actualizar la lista. Se muestran los últimos datos disponibles.",
     "emptyTitle": "Esta sucursal aún no tiene personal asignado",
     "emptyText": "Agrega una cuenta Pickaroo para empezar a organizar el equipo.",
@@ -715,12 +775,12 @@
     "remove": "Retirar de sucursal",
     "roleUpdated": "Se actualizó el rol de {{name}}. La cuenta deberá iniciar sesión de nuevo.",
     "removed": "Se retiró a {{name}} de esta sucursal.",
-    "confirmTitle": "Confirmar cambio de acceso",
-    "confirmText": "Vas a cambiar el acceso de {{name}} en {{store}}.",
-    "confirmRole": "Nuevo rol: {{role}}.",
     "confirmRemoveHint": "Solo se quitará su asignación a esta sucursal. Si trabaja en otra, conservará su rol y acceso ahí.",
-    "cancel": "Cancelar",
-    "confirm": "Confirmar"
+    "emailRequired": "Escribe el correo de la cuenta.",
+    "clearSearch": "Borrar la búsqueda",
+    "confirmRoleTitle": "¿Cambiar el rol de {{name}} a {{role}}?",
+    "confirmRoleText": "Se cierran sus sesiones abiertas y deberá iniciar sesión de nuevo.",
+    "confirmRemoveTitle": "¿Retirar a {{name}} de {{store}}?"
   },
   "deliveryMap": {
     "kicker": "Operación de reparto",
@@ -736,7 +796,6 @@
     "loading": "Cargando entregas…",
     "refreshing": "Actualizando ubicaciones…",
     "loadFailed": "No pudimos cargar las entregas.",
-    "retry": "Reintentar",
     "staleData": "No se pudo actualizar la lista. Se muestran los últimos datos disponibles.",
     "emptyTitle": "No hay entregas en curso",
     "emptyText": "Las órdenes aparecerán aquí cuando su estado cambie a En reparto.",
@@ -764,7 +823,6 @@
     "day": "Fecha",
     "loading": "Cargando bitácora…",
     "loadFailed": "No pudimos cargar la bitácora.",
-    "retry": "Reintentar",
     "staleData": "No se pudo actualizar. Se muestran los últimos datos disponibles.",
     "noSummaryTitle": "Sin actividad registrada",
     "noSummaryText": "No hay eventos para esta fecha.",
@@ -782,7 +840,15 @@
     "actorHistory": "Eventos de la persona {{id}}",
     "targetHistory": "Eventos de {{type}} · {{id}}",
     "close": "Cerrar",
-    "values": { "SECURITY": "Seguridad", "ADMIN": "Administración", "CATALOG": "Catálogo", "ORDER": "Pedidos", "ADMINISTRATOR": "Administrador", "STAFF": "Personal", "DELIVERY": "Reparto" }
+    "values": {
+      "SECURITY": "Seguridad",
+      "ADMIN": "Administración",
+      "CATALOG": "Catálogo",
+      "ORDER": "Pedidos",
+      "ADMINISTRATOR": "Administrador",
+      "STAFF": "Personal",
+      "DELIVERY": "Reparto"
+    }
   },
   "applicationReview": {
     "kicker": "Alta de tiendas",
@@ -978,7 +1044,6 @@
     "page": "Página {{page}}",
     "loading": "Cargando cuentas…",
     "loadFailed": "No pudimos cargar el directorio de usuarios.",
-    "retry": "Reintentar",
     "staleData": "No se pudo actualizar la lista. Se muestran los datos disponibles anteriormente.",
     "emptyTitle": "No hay cuentas en esta página",
     "emptyText": "Prueba con otra página o vuelve más tarde.",
@@ -1006,7 +1071,8 @@
     "degraded": "El servicio de roles reporta acceso degradado. No asignes permisos hasta que se recupere.",
     "saveRole": "Cambiar rol",
     "selfRoleBlocked": "No puedes cambiar tu propio rol. El backend también bloquea esta operación.",
-    "roleDetails": "{{count}} cuenta(s) con este rol",
+    "roleDetails_one": "{{count}} cuenta con este rol",
+    "roleDetails_other": "{{count}} cuentas con este rol",
     "effectivePermissions": "Permisos efectivos",
     "storesTitle": "Sucursales asignadas",
     "storesDescription": "La API aplica estas asignaciones para limitar el alcance de las operaciones de sucursal.",
@@ -1016,18 +1082,19 @@
     "addStore": "Asignar sucursal",
     "chooseStore": "Elige una sucursal",
     "selfStoreBlocked": "Las asignaciones de tu propia cuenta no se pueden editar aquí para evitar cerrar tu sesión por accidente.",
-    "confirmTitle": "Confirmar cambio de acceso",
     "staleAction": "La cuenta seleccionada cambió. Revisa el usuario e inténtalo de nuevo.",
     "sessionWarning": "Este cambio revocará las sesiones y tokens de actualización de {{name}} en todos sus dispositivos. Tendrá que iniciar sesión de nuevo.",
-    "confirmRole": "Nuevo rol: {{role}}.",
     "confirmAddStore": "Se asignará la sucursal {{store}}.",
     "confirmRemoveStore": "Se quitará la sucursal {{store}}.",
-    "cancel": "Cancelar",
-    "confirm": "Confirmar cambio",
-    "saving": "Actualizando…",
     "roleUpdated": "Se actualizó el rol de {{name}}.",
     "storeAdded": "Se asignó la sucursal.",
-    "storeRemoved": "Se quitó la asignación de sucursal."
+    "storeRemoved": "Se quitó la asignación de sucursal.",
+    "confirmRoleTitle": "¿Cambiar el rol de {{name}} a {{role}}?",
+    "confirmDeactivateTitle": "¿Desactivar la cuenta de {{name}}?",
+    "confirmReactivateTitle": "¿Reactivar la cuenta de {{name}}?",
+    "confirmAddTitle": "¿Asignar {{store}} a {{name}}?",
+    "confirmRemoveTitle": "¿Quitar {{store}} a {{name}}?",
+    "removeStoreConfirm": "Quitar sucursal"
   },
   "dashboard": {
     "title": "Panel de Pickaroo",
@@ -1039,7 +1106,6 @@
     "open": "Abrir",
     "comingSoon": "Próximamente.",
     "comingSoonText": "Esta sección todavía no está disponible.",
-    "available": "Disponible",
     "preview": "Ver estado",
     "backToDashboard": "Volver al panel",
     "openMenu": "Abrir menú",
@@ -1055,7 +1121,8 @@
       "sucursales": "Crea y edita las sucursales.",
       "usuarios": "Asigna roles y sucursales a los usuarios.",
       "auditoria": "Revisa la bitácora de cambios.",
-      "solicitudes-tiendas": "Revisa, aprueba o rechaza las solicitudes de alta de tienda."
+      "solicitudes-tiendas": "Revisa, aprueba o rechaza las solicitudes de alta de tienda.",
+      "sucursales-owner": "Define horarios y capacidad de pickup de tus sucursales."
     }
   },
   "leaveGuard": {
@@ -1245,7 +1312,9 @@
     "itemCount_one": "{{count}} artículo",
     "itemCount_other": "{{count}} artículos",
     "loading": "Cargando pedidos...",
+    "emptyTitle": "Sin pedidos por mostrar",
     "empty": "No hay pedidos con estos filtros.",
+    "showAll": "Ver todos los pedidos",
     "loadError": "No pudimos cargar los pedidos",
     "retry": "Reintentar",
     "table": "Pedidos",
@@ -1362,7 +1431,10 @@
     "showHidden": "Mostrar",
     "table": "Productos",
     "loading": "Cargando inventario...",
+    "emptyTitle": "Sin productos por mostrar",
     "empty": "Ningún producto coincide con estos filtros.",
+    "noProducts": "Esta sucursal aún no tiene productos.",
+    "clearFilters": "Quitar filtros",
     "loadError": "No pudimos cargar el inventario",
     "retry": "Reintentar",
     "loadMore": "Cargar más",
@@ -1385,13 +1457,19 @@
   },
   "lists": {
     "title": "Mis listas de compras",
-    "empty": "Crea tu primera lista.",
+    "loading": "Cargando tus listas…",
+    "empty": "Crea tu primera lista",
+    "emptyText": "Ponle un nombre y agrega los productos que compras seguido.",
     "emptyItems": "Sin artículos en esta lista.",
     "name": "Nombre de la lista",
+    "nameRequired": "Escribe un nombre para la lista.",
     "create": "Crear lista",
     "remove": "Quitar",
     "delete": "Eliminar lista",
+    "confirmDeleteTitle": "¿Eliminar la lista {{list}}?",
+    "confirmDelete": "Se perderán los productos que guardaste en ella. Esta acción no se puede deshacer.",
     "addProduct": "Agregar producto a {{list}}",
+    "chooseProduct": "Elige un producto",
     "error": "No pudimos cargar o guardar tus listas.",
     "addAll": "Agregar artículos de la sucursal al carrito",
     "chooseStore": "Elige una sucursal para el carrito",
@@ -1547,6 +1625,9 @@
       "choose": "Elegir archivo: {{document}}",
       "replace": "Reemplazar archivo: {{document}}",
       "remove": "Quitar {{document}}",
+      "confirmRemoveTitle": "¿Quitar {{document}}?",
+      "confirmRemove": "El archivo se eliminará y tendrás que subirlo de nuevo.",
+      "confirmRemoveAction": "Eliminar archivo",
       "removing": "Quitando…",
       "issuedOn": "Fecha de emisión de la constancia",
       "issuedOnHint": "Debe tener 90 días o menos.",
@@ -1879,6 +1960,20 @@
       "ZAC": "Zacatecas"
     }
   },
+  "hero": {
+    "title": "El súper de las tiendas cerca de ti",
+    "text": "Pide en la sucursal de tu colonia y recíbelo en casa, o recógelo cuando te quede mejor.",
+    "storeTitle": "¿Dónde quieres comprar?",
+    "cta": "Ver productos"
+  },
+  "authShell": {
+    "title": "Las tiendas de tu colonia, a un toque",
+    "points": {
+      "delivery": "Entrega a domicilio o recoge en tienda",
+      "fresh": "Productos frescos de sucursales cercanas",
+      "orders": "Sigue cada pedido desde tu cuenta"
+    }
+  },
   "payments": {
     "title": "Pagos",
     "description": "Conecta una cuenta de Stripe para que los clientes paguen con tarjeta en esta sucursal. Pickaroo le transfiere lo cobrado en cada pedido.",
@@ -1888,7 +1983,6 @@
     "selectStoreTitle": "Selecciona una sucursal",
     "selectStoreText": "Elige una sucursal en el selector superior para ver su cuenta de pagos.",
     "loading": "Cargando la cuenta de pagos…",
-    "retry": "Reintentar",
     "statusTitle": "Estado de la cuenta",
     "notConnected": "Esta sucursal aún no tiene cuenta de pagos.",
     "cardPayments": "Pagos con tarjeta",

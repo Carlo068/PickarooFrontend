@@ -169,9 +169,16 @@ describe('session restore', () => {
 
   it('restores a valid session on start', async () => {
     storeSession()
-    server.use(sessionHandler('staff'))
+    server.use(
+      gateway.query('Session', async () => {
+        await delay(300)
+        return HttpResponse.json({ data: { me: loginPayload('staff').user, myAccess: loginPayload('staff').access, myMenu: loginPayload('staff').menu } })
+      }),
+    )
     renderApp('/app')
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando...')
+    // The skeleton waits a moment: a quick answer never shows it.
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cargando...'))
     expect(await screen.findByText('Ana Gómez')).toBeInTheDocument()
     expect(getToken()).toBe('stored-token')
   })

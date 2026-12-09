@@ -46,8 +46,9 @@ it('lets the customer cancel a pending order after confirmation and updates its 
   renderApp('/mis-pedidos/order-1')
   await screen.findByRole('heading', { name: 'Pedido PK-0001' })
   await user.click(screen.getByRole('button', { name: 'Cancelar pedido' }))
-  const dialog = screen.getByRole('alertdialog')
-  await user.click(within(dialog).getByRole('button', { name: 'Sí, cancelar pedido' }))
+  const dialog = screen.getByRole('alertdialog', { name: '¿Cancelar el pedido PK-0001?' })
+  expect(within(dialog).getByRole('button', { name: 'Conservar pedido' })).toHaveFocus()
+  await user.click(within(dialog).getByRole('button', { name: 'Cancelar pedido' }))
 
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancelar pedido' })).not.toBeInTheDocument())
   expect(await screen.findByText('Cancelado')).toBeVisible()
@@ -81,7 +82,7 @@ it('refreshes an order and shows a translated error when the server rejects a st
   renderApp('/mis-pedidos/order-1')
   await screen.findByRole('heading', { name: 'Pedido PK-0001' })
   await user.click(screen.getByRole('button', { name: 'Cancelar pedido' }))
-  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sí, cancelar pedido' }))
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancelar pedido' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent('La tienda ya aceptó este pedido y ya no se puede cancelar.')
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancelar pedido' })).not.toBeInTheDocument())

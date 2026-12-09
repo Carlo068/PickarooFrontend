@@ -128,8 +128,15 @@ describe('list', () => {
   })
 
   it('says so when nothing matches', async () => {
-    await open('staff', [])
+    await open('staff', demo(), `${PAGE}?q=zzz`)
     expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Quitar filtros' }))
+    expect(await screen.findByRole('row', { name: /Arrachera/ })).toBeInTheDocument()
+  })
+
+  it('says so when the store has no products', async () => {
+    await open('staff', [])
+    expect(await screen.findByText('Esta sucursal aún no tiene productos.')).toBeInTheDocument()
   })
 
   it('translates a load error and retries', async () => {

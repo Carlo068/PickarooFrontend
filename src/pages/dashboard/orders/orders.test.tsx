@@ -1,5 +1,5 @@
 import { ApolloProvider } from '@apollo/client/react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
@@ -65,12 +65,12 @@ describe('list', () => {
     expect(within(row).getByText(formatMoney(349.5, 'es'))).toBeInTheDocument()
   })
 
-  it('shows the time placed as relative text with the exact time on hover', async () => {
+  it('shows the time placed as relative text with the exact time below it', async () => {
     await open('staff', [makeOrder(1)])
     const row = await screen.findByRole('row', { name: /PK-0001/ })
     const time = row.querySelector('time') as HTMLTimeElement
     expect(time).toHaveAttribute('datetime', makeOrder(1).createdAt)
-    expect(time.title).toBe(new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(makeOrder(1).createdAt)))
+    expect(time).toHaveTextContent(new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(makeOrder(1).createdAt)))
     expect(time.textContent).toMatch(/hace/)
   })
 
@@ -102,7 +102,7 @@ describe('list', () => {
     expect(alert).toHaveTextContent('El servidor tuvo un problema')
     expect(alert).not.toHaveTextContent('Mensaje interno del API')
     failing = false
-    await userEvent.setup().click(within(alert).getByRole('button', { name: 'Reintentar' }))
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })
@@ -937,7 +937,8 @@ describe('cancel dialog focus', () => {
     await open('staff', [makeOrder(1)], `${LIST}/o1`)
     const dialog = await openDialog(user)
     expect(within(dialog).getByRole('button', { name: 'No, conservarlo' })).toHaveFocus()
-    await user.keyboard('{Escape}')
+    // Escape: the browser turns it into a `cancel` event of the modal dialog.
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancelar pedido' })).toHaveFocus()
   })

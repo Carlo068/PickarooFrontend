@@ -65,18 +65,17 @@ function Modal({ titleId, title, busy, onClose, children }: { titleId: string; t
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="presentation">
-      <section ref={dialog} className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-(--pickaroo-panel) p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trapTab}>
-        <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-scrim/50 p-4" role="presentation">
+      <section ref={dialog} className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-canvas p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trapTab}>
+        <h2 id={titleId} className="text-title-small font-bold">{title}</h2>
         {children}
       </section>
     </div>
   )
 }
 
-const buttonClass = 'rounded-lg px-4 py-2 font-medium disabled:opacity-50'
-const primary = `${buttonClass} bg-(--pickaroo-coral) text-white`
-const secondary = `${buttonClass} border border-(--pickaroo-border)`
+const primary = 'btn-primary'
+const secondary = 'btn-secondary'
 
 interface Props {
   application: Review
@@ -206,34 +205,34 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
         {canStart && <button className={primary} type="button" disabled={busy} onClick={() => void takeReview()}>{starting.loading ? t('applicationReview.actions.starting') : t('applicationReview.actions.start')}</button>}
         {inReview && <>
           <button className={secondary} type="button" disabled={busy} onClick={() => openDialog('changes')}>{t('applicationReview.actions.requestChanges')}</button>
-          <button className={`${secondary} border-red-300 text-red-800`} type="button" disabled={busy} onClick={() => openDialog('reject')}>{t('applicationReview.actions.reject')}</button>
+          <button className={`${secondary} text-negative`} type="button" disabled={busy} onClick={() => openDialog('reject')}>{t('applicationReview.actions.reject')}</button>
         </>}
         {(inReview || canComplete) && <button className={primary} type="button" disabled={busy} onClick={() => openDialog('approve')}>{canComplete ? t('applicationReview.actions.completeApproval') : t('applicationReview.actions.approve')}</button>}
       </div>}
-      {error && !dialog && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
+      {error && !dialog && <p className="rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
 
       {hasActions && dialog === 'changes' && (
         <Modal titleId="changes-title" title={t('applicationReview.changes.title')} busy={busy} onClose={() => setDialog(null)}>
-          <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.changes.help')}</p>
+          <p className="mt-2 text-sm text-body">{t('applicationReview.changes.help')}</p>
           <div className="mt-4 flex flex-col gap-4">
             {reasons.map((item, index) => (
-              <fieldset key={item.id} className="rounded-xl border border-(--pickaroo-border) p-3">
+              <fieldset key={item.id} className="rounded-2xl border border-line p-3">
                 <legend className="px-1 text-sm font-medium">{t('applicationReview.changes.reasonN', { number: index + 1 })}</legend>
                 <label className="block text-sm font-medium" htmlFor={`reason-section-${item.id}`}>{t('applicationReview.changes.section')}</label>
-                <select id={`reason-section-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) bg-white px-3 py-2" value={item.section} onChange={event => patchReason(item.id, { section: event.target.value as StoreApplicationReviewSection })}>
+                <select id={`reason-section-${item.id}`} className="form-control mt-1" value={item.section} onChange={event => patchReason(item.id, { section: event.target.value as StoreApplicationReviewSection })}>
                   {SECTIONS.map(section => <option key={section} value={section}>{t(`applicationReview.sections.${section}`)}</option>)}
                 </select>
                 <label className="mt-3 block text-sm font-medium" htmlFor={`reason-field-${item.id}`}>{t('applicationReview.changes.field')}</label>
-                <input id={`reason-field-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" maxLength={MAX_FIELD} placeholder="company.rfc" value={item.field} onChange={event => patchReason(item.id, { field: event.target.value })} />
+                <input id={`reason-field-${item.id}`} className="form-control mt-1" maxLength={MAX_FIELD} placeholder="company.rfc" value={item.field} onChange={event => patchReason(item.id, { field: event.target.value })} />
                 <label className="mt-3 block text-sm font-medium" htmlFor={`reason-message-${item.id}`}>{t('applicationReview.changes.message')}</label>
-                <textarea id={`reason-message-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" rows={3} maxLength={MAX_MESSAGE} value={item.message} aria-invalid={invalid && !item.message.trim()} onChange={event => patchReason(item.id, { message: event.target.value })} />
-                {invalid && !item.message.trim() && <p className="mt-1 text-sm text-red-800" role="alert">{t('applicationReview.messageRequired')}</p>}
+                <textarea id={`reason-message-${item.id}`} className="form-control mt-1" rows={3} maxLength={MAX_MESSAGE} value={item.message} aria-invalid={invalid && !item.message.trim()} onChange={event => patchReason(item.id, { message: event.target.value })} />
+                {invalid && !item.message.trim() && <p className="mt-1 text-sm text-negative" role="alert">{t('applicationReview.messageRequired')}</p>}
                 {reasons.length > 1 && <button className="mt-2 text-sm font-medium underline" type="button" onClick={() => setReasons(list => list.filter(entry => entry.id !== item.id))}>{t('applicationReview.changes.remove', { number: index + 1 })}</button>}
               </fieldset>
             ))}
           </div>
           {reasons.length < MAX_REASONS && <button className="mt-3 text-sm font-medium underline" type="button" onClick={() => { setReasons(list => [...list, { id: nextId, section: 'COMPANY', field: '', message: '' }]); setNextId(value => value + 1) }}>{t('applicationReview.changes.add')}</button>}
-          {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
+          {error && <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className={secondary} type="button" disabled={busy} onClick={() => setDialog(null)}>{t('applicationReview.cancel')}</button>
             <button className={primary} type="button" disabled={busy} onClick={() => void sendChanges()}>{requesting.loading ? t('applicationReview.sending') : t('applicationReview.changes.send')}</button>
@@ -243,24 +242,24 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
 
       {hasActions && dialog === 'reject' && (
         <Modal titleId="reject-title" title={t('applicationReview.reject.title')} busy={busy} onClose={() => setDialog(null)}>
-          <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.reject.help')}</p>
+          <p className="mt-2 text-sm text-body">{t('applicationReview.reject.help')}</p>
           <label className="mt-4 block text-sm font-medium" htmlFor="reject-reason">{t('applicationReview.reject.reason')}</label>
-          <textarea id="reject-reason" className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" rows={4} maxLength={MAX_MESSAGE} value={reason} aria-invalid={invalid && !reason.trim()} onChange={event => setReason(event.target.value)} />
-          {invalid && !reason.trim() && <p className="mt-1 text-sm text-red-800" role="alert">{t('applicationReview.messageRequired')}</p>}
-          {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
+          <textarea id="reject-reason" className="form-control mt-1" rows={4} maxLength={MAX_MESSAGE} value={reason} aria-invalid={invalid && !reason.trim()} onChange={event => setReason(event.target.value)} />
+          {invalid && !reason.trim() && <p className="mt-1 text-sm text-negative" role="alert">{t('applicationReview.messageRequired')}</p>}
+          {error && <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className={secondary} type="button" disabled={busy} onClick={() => setDialog(null)}>{t('applicationReview.cancel')}</button>
-            <button className={`${buttonClass} bg-red-700 text-white`} type="button" disabled={busy} onClick={() => void sendRejection()}>{rejecting.loading ? t('applicationReview.sending') : t('applicationReview.reject.confirm')}</button>
+            <button className="btn-danger" type="button" disabled={busy} onClick={() => void sendRejection()}>{rejecting.loading ? t('applicationReview.sending') : t('applicationReview.reject.confirm')}</button>
           </div>
         </Modal>
       )}
 
       {hasActions && dialog === 'approve' && (
         <Modal titleId="approve-title" title={t('applicationReview.approve.title')} busy={busy} onClose={() => setDialog(null)}>
-          <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.approve.intro')}</p>
+          <p className="mt-2 text-sm text-body">{t('applicationReview.approve.intro')}</p>
           <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>{t('applicationReview.approve.stores', { count: application.branches.length })}
-              {application.branches.length > 0 && <ul className="list-[circle] pl-5 text-(--pickaroo-muted)">{application.branches.map((branch, index) => <li key={index}>{branch.name || t('applicationReview.branchN', { number: index + 1 })}</li>)}</ul>}
+              {application.branches.length > 0 && <ul className="list-[circle] pl-5 text-body">{application.branches.map((branch, index) => <li key={index}>{branch.name || t('applicationReview.branchN', { number: index + 1 })}</li>)}</ul>}
             </li>
             <li>{t('applicationReview.approve.owner', { name: ownerName || application.applicantEmail, email: application.legalRepresentative?.email ?? application.applicantEmail })}{hasWarning('APPLICANT_HAS_ACCOUNT') && ` ${t('applicationReview.approve.ownerExisting')}`}</li>
             <li>{t('applicationReview.approve.invitations', { count: invitedEmployees })}
@@ -268,8 +267,8 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
             </li>
           </ul>
           <p className="mt-4 text-sm">{t('applicationReview.approve.inactive')}</p>
-          {application.warnings.length > 0 && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t('applicationReview.approve.hasWarnings', { count: application.warnings.length })}</p>}
-          {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
+          {application.warnings.length > 0 && <p className="mt-3 rounded-lg bg-warning/25 p-3 text-sm text-text">{t('applicationReview.approve.hasWarnings', { count: application.warnings.length })}</p>}
+          {error && <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className={secondary} type="button" disabled={busy} onClick={() => setDialog(null)}>{t('applicationReview.cancel')}</button>
             <button className={primary} type="button" disabled={busy} onClick={() => void confirmApproval()}>{approving.loading ? t('applicationReview.sending') : t('applicationReview.approve.confirm')}</button>

@@ -2,6 +2,9 @@ import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CopyErrorDetails } from '../../components/ErrorNotice'
+import { FieldError } from '../../forms/FieldError'
+import { validatesOnBlur } from '../../forms/blur'
 import { hasErrorCode } from '../../graphql/errors'
 import { RESEND_COOLDOWN_SECONDS } from '../../storeApplication/catalogs'
 import { applicationErrorMessage } from '../../storeApplication/errors'
@@ -17,7 +20,7 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [fieldError, setFieldError] = useState<string | null>(null)
-  const [apiError, setApiError] = useState<string | null>(null)
+  const [apiError, setApiError] = useState<{ text: string; cause: unknown; operation: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [cooldown, setCooldown] = useState(0)
   const [resent, setResent] = useState(false)
@@ -42,7 +45,7 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
       setCooldown(RESEND_COOLDOWN_SECONDS)
       return true
     } catch (cause) {
-      setApiError(applicationErrorMessage(cause))
+      setApiError({ text: applicationErrorMessage(cause), cause, operation: 'StartStoreApplication' })
       return false
     } finally {
       setBusy(false)
@@ -72,9 +75,9 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
       const result = await client.mutate({ mutation: VerifyStoreApplicationEmailMutation, variables: { email: email.trim(), code: clean }, fetchPolicy: 'no-cache' })
       const token = result.data?.verifyStoreApplicationEmail.token
       if (token) onVerified(token)
-      else setApiError(t('errors.UNKNOWN'))
+      else setApiError({ text: t('errors.UNKNOWN'), cause: undefined, operation: 'VerifyStoreApplicationEmail' })
     } catch (cause) {
-      setApiError(applicationErrorMessage(cause))
+      setApiError({ text: applicationErrorMessage(cause), cause, operation: 'VerifyStoreApplicationEmail' })
       // An expired code needs a new one: let the applicant ask for it right away.
       if (hasErrorCode(cause, 'VERIFICATION_CODE_EXPIRED')) setCooldown(0)
       setCode('')
@@ -86,31 +89,33 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
 
   const fieldErrorId = 'sa-verify-error'
   if (phase === 'email') return <form className="flex flex-col gap-4" onSubmit={submitEmail} noValidate aria-busy={busy}>
-    {notice && <p role="status" className="rounded-lg bg-(--pickaroo-page) p-3 text-sm">{notice}</p>}
-    <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.verify.why')}</p>
-    <div className="flex flex-col gap-1">
-      <label htmlFor="sa-email">{t('storeApplication.verify.email')}</label>
+    {notice && <p role="status" className="notice bg-canvas-softer">{notice}</p>}
+    <p className="text-sm text-body">{t('storeApplication.verify.why')}</p>
+    <div className="flex flex-col gap-2">
+      <label className="text-sm font-medium" htmlFor="sa-email">{t('storeApplication.verify.email')}</label>
       <input ref={emailRef} id="sa-email" className={inputClass} type="email" inputMode="email" autoComplete="email" value={email}
         aria-invalid={fieldError ? true : undefined} aria-describedby={fieldError ? fieldErrorId : undefined}
+        onBlur={e => { if (!busy && validatesOnBlur(e) && !isEmail(email)) setFieldError('storeApplication.rules.INVALID_EMAIL') }}
         onChange={e => { setEmail(e.target.value); setFieldError(null) }} />
-      {fieldError && <small id={fieldErrorId} className="text-red-700">{t(fieldError)}</small>}
+      {fieldError && <FieldError id={fieldErrorId}>{t(fieldError)}</FieldError>}
     </div>
-    {apiError && <p role="alert" className="text-red-700">{apiError}</p>}
+    {apiError && <div className="notice notice-negative"><p role="alert">{apiError.text}</p><CopyErrorDetails error={apiError.cause} operation={apiError.operation} /></div>}
     <button type="submit" className={primaryButtonClass} disabled={busy}>{t(busy ? 'storeApplication.verify.sending' : 'storeApplication.verify.sendCode')}</button>
-    <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.verify.resumeHint')}</p>
+    <p className="text-sm text-body">{t('storeApplication.verify.resumeHint')}</p>
   </form>
 
   return <form className="flex flex-col gap-4" onSubmit={submitCode} noValidate aria-busy={busy}>
     <p role="status">{t(resent ? 'storeApplication.verify.codeResent' : 'storeApplication.verify.codeSent', { email: email.trim() })}</p>
-    <div className="flex flex-col gap-1">
-      <label htmlFor="sa-code">{t('storeApplication.verify.code')}</label>
-      <input ref={codeRef} id="sa-code" className={`${inputClass} tracking-widest`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+    <div className="flex flex-col gap-2">
+      <label className="text-sm font-medium" htmlFor="sa-code">{t('storeApplication.verify.code')}</label>
+      <input ref={codeRef} id="sa-code" className={inputClass} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
         aria-invalid={fieldError ? true : undefined} aria-describedby={['sa-code-hint', fieldError ? fieldErrorId : null].filter(Boolean).join(' ')}
+        onBlur={e => { if (!busy && validatesOnBlur(e) && !/^\d{6}$/.test(code)) setFieldError('storeApplication.verify.codeFormat') }}
         onChange={e => { setCode(e.target.value.replace(/[^\d]/g, '')); setFieldError(null) }} />
-      <small id="sa-code-hint" className="text-(--pickaroo-muted)">{t('storeApplication.verify.codeHint')}</small>
-      {fieldError && <small id={fieldErrorId} className="text-red-700">{t(fieldError)}</small>}
+      <p id="sa-code-hint" className="text-sm text-body">{t('storeApplication.verify.codeHint')}</p>
+      {fieldError && <FieldError id={fieldErrorId}>{t(fieldError)}</FieldError>}
     </div>
-    {apiError && <p role="alert" className="text-red-700">{apiError}</p>}
+    {apiError && <div className="notice notice-negative"><p role="alert">{apiError.text}</p><CopyErrorDetails error={apiError.cause} operation={apiError.operation} /></div>}
     <button type="submit" className={primaryButtonClass} disabled={busy}>{t(busy ? 'storeApplication.verify.verifying' : 'storeApplication.verify.verify')}</button>
     <div className="flex flex-wrap gap-3">
       <button type="button" className={buttonClass} disabled={cooldown > 0 || busy} onClick={() => void resend()}>

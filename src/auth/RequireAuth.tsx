@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { hasDashboardAccess } from './access'
 import NoDashboardAccess from './NoDashboardAccess'
 import { useAuth } from './useAuth'
+import { RowsSkeleton } from '../components/Skeleton'
 
 /**
  * Guards the dashboard routes: loading screen, redirect to /login (keeping the page in `next`, except after explicit sign-out),
@@ -18,18 +19,18 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'loading') {
     if (unreachable) {
       return (
-        <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
+        <main className="grid min-h-screen place-items-center bg-canvas-softer p-4">
           <div className="state-box" role="alert">
-            <h1 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('auth.unreachableTitle')}</h1>
+            <h1 className="text-title-small font-bold text-text">{t('auth.unreachableTitle')}</h1>
             <p>{t('auth.unreachableText')}</p>
-            <button className="btn-brand" type="button" onClick={retry}>{t('auth.retry')}</button>
+            <button className="btn-primary" type="button" onClick={retry}>{t('auth.retry')}</button>
           </div>
-        </div>
+        </main>
       )
     }
     return (
-      <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) text-(--pickaroo-muted)" role="status">
-        {t('auth.loading')}
+      <div className="min-h-screen bg-canvas-softer">
+        <RowsSkeleton className="page-container py-10" label={t('auth.loading')} />
       </div>
     )
   }

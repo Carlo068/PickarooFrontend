@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse, delay } from 'msw'
+import { HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { LANGUAGE_STORAGE_KEY } from './i18n'
 import { sessionHandler, storeSession } from './test/auth'
 import { catalogHandlers, categories, gateway, products, stores } from './test/fixtures'
+import { mockMatchMedia } from './test/matchMedia'
 import { renderApp } from './test/render'
 import { server } from './test/server'
 
@@ -50,6 +51,36 @@ describe('storefront', () => {
     expect(screen.queryByRole('link', { name: 'Instagram' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Facebook' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'YouTube' })).not.toBeInTheDocument()
+  })
+
+  it('never rotates the banners by itself under reduced motion', async () => {
+    const restore = mockMatchMedia(query => query.includes('prefers-reduced-motion'))
+    const interval = vi.spyOn(window, 'setInterval')
+    try {
+      const banner = { storeId: 's1', actionLabel: 'Ver', productId: 'p1', collectionId: null, startsAt: null, endsAt: null, isActive: true }
+      server.use(
+        gateway.query('StorefrontContent', () => HttpResponse.json({ data: { storefrontContent: {
+          banners: [
+            { ...banner, id: 'banner-1', slot: 1, imageUrl: 'https://img.test/promo-1.webp', imageAlt: 'Fruta fresca' },
+            { ...banner, id: 'banner-2', slot: 2, imageUrl: 'https://img.test/promo-2.webp', imageAlt: 'Ofertas' },
+          ],
+          collections: [],
+          portfolios: [],
+        } } })),
+        ...catalogHandlers,
+      )
+      const user = userEvent.setup()
+      renderApp('/')
+      expect(await screen.findByRole('img', { name: 'Fruta fresca' })).toBeInTheDocument()
+      // Nothing moves, so there is nothing to pause; the arrows still work.
+      expect(interval.mock.calls.filter(([, time]) => time === 5000)).toHaveLength(0)
+      expect(screen.queryByRole('button', { name: 'Pausar rotación de promociones' })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Banner siguiente' }))
+      expect(screen.getByRole('img', { name: 'Ofertas' })).toBeInTheDocument()
+    } finally {
+      interval.mockRestore()
+      restore()
+    }
   })
 
   it('exposes carousel controls and selected categories to assistive technology', async () => {
@@ -115,7 +146,7 @@ describe('storefront', () => {
     await user.type(box, 'zzz')
     expect(screen.getByRole('heading', { name: 'No encontramos coincidencias' })).toBeInTheDocument()
     expect(screen.getByText('Prueba otra búsqueda o limpia los filtros para ver más productos.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    await user.click(screen.getByRole('button', { name: 'Limpiar todos los filtros' }))
     expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
   })
 
@@ -149,15 +180,18 @@ describe('storefront', () => {
   })
 
   it('shows a loading state while the products load', async () => {
+    let release: () => void = () => {}
+    const gate = new Promise<void>(resolve => { release = resolve })
     server.use(
       gateway.query('StorefrontProducts', async () => {
-        await delay(150)
+        await gate
         return HttpResponse.json({ data: { products: [] } })
       }),
       ...catalogHandlers,
     )
     renderApp('/')
     expect(await screen.findByText('Cargando productos...')).toBeInTheDocument()
+    release()
     expect(await screen.findByRole('heading', { name: 'Esta sucursal aún no tiene productos' })).toBeInTheDocument()
     expect(screen.getByText('La tienda todavía no tiene productos disponibles.')).toBeInTheDocument()
   })

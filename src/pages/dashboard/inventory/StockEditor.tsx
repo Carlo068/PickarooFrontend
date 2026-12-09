@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { MAX_STOCK, parseStock } from '../../../dashboard/inventory/stock'
 import type { RowStatus } from '../../../dashboard/inventory/useStockEditor'
 import type { ProductRow } from '../../../dashboard/inventory/useStoreProducts'
+import { CopyErrorDetails } from '../../../components/ErrorNotice'
 import { errorMessage } from '../../../graphql/errors'
 
 export interface StockEditorProps {
@@ -16,8 +17,7 @@ export interface StockEditorProps {
   onRevert: () => void
 }
 
-// 44px square below the table breakpoint (xl, as in InventoryPage) so a thumb can hit it.
-const STEP = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-1 text-base font-medium xl:min-h-0 xl:min-w-0 hover:border-(--pickaroo-orange) disabled:cursor-not-allowed disabled:opacity-55'
+const STEP = 'inline-flex size-11 items-center justify-center rounded-lg border border-control bg-canvas text-base font-medium hover:bg-canvas-soft disabled:cursor-not-allowed disabled:border-transparent disabled:bg-canvas-soft disabled:text-muted'
 
 /**
  * One product's stock editor: a number input with - / + steppers and "Save". Save enables only for a changed, valid
@@ -60,8 +60,8 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
           −
         </button>
         <input
-          className={`w-20 rounded-lg border bg-(--pickaroo-panel) px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
-            invalid ? 'border-red-600' : 'border-(--pickaroo-border)'
+          className={`min-h-11 w-20 rounded-lg border bg-canvas px-2 py-1 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
+            invalid ? 'border-negative' : 'border-control'
           }`}
           type="number"
           inputMode="numeric"
@@ -76,18 +76,18 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         <button className={STEP} type="button" aria-label={t('inventory.increase', { name: row.name })} onClick={() => step(1)}>
           +
         </button>
-        <button className="btn-primary" type="submit" aria-label={t('inventory.saveFor', { name: row.name })} disabled={!changed || invalid}>
+        <button className="btn-secondary" type="submit" aria-label={t('inventory.saveFor', { name: row.name })} disabled={!changed || invalid}>
           {status.saving ? t('inventory.saving') : t('inventory.save')}
         </button>
       </fieldset>
       {invalid && (
-        <p id={hintId} className="text-xs text-red-700">{t('inventory.invalid')}</p>
+        <p id={hintId} className="text-sm text-negative">{t('inventory.invalid')}</p>
       )}
       {serverChanged && (
-        <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-amber-900">
+        <p role="note" className="flex flex-wrap items-center gap-2 text-sm text-text">
           <span>{t('inventory.serverChanged', { stock: row.stock })}</span>
           <button
-            className="font-medium underline disabled:opacity-55"
+            className="btn-text"
             type="button"
             aria-label={t('inventory.useServerFor', { name: row.name })}
             disabled={status.saving}
@@ -98,9 +98,12 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         </p>
       )}
       {status.error != null && (
-        <p role="alert" className="text-xs text-red-700">{t('inventory.saveError')}: {errorMessage(status.error)}</p>
+        <div className="text-sm text-negative">
+          <p role="alert">{t('inventory.saveError')}: {errorMessage(status.error)}</p>
+          <CopyErrorDetails error={status.error} operation="SetProductStock" />
+        </div>
       )}
-      <span role="status" className="min-h-4 text-xs font-medium text-emerald-800">{status.saved ? t('inventory.saved') : ''}</span>
+      <span role="status" className="min-h-5 text-sm font-medium text-positive-ink">{status.saved ? t('inventory.saved') : ''}</span>
     </form>
   )
 }

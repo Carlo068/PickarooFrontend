@@ -71,12 +71,21 @@ it('confirms role changes and staff removal for the selected branch only', async
   const member = (await screen.findByText('ana@example.test')).closest('li')!
   await user.selectOptions(within(member).getByRole('combobox'), 'DELIVERY')
   await user.click(within(member).getByRole('button', { name: 'Cambiar rol' }))
-  expect(await screen.findByRole('dialog', { name: 'Confirmar cambio de acceso' })).toBeInTheDocument()
-  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }))
+  const roleDialog = await screen.findByRole('alertdialog', { name: /^¿Cambiar el rol de .+ a Repartidor\?$/ })
+  await user.click(within(roleDialog).getByRole('button', { name: 'Cambiar rol' }))
   await waitFor(() => expect(changes).toEqual([{ userId: 'u10', storeId: 's1', role: 'DELIVERY' }]))
 
-  await user.click(within(member).getByRole('button', { name: 'Retirar de sucursal' }))
-  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }))
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+
+  const remove = within(member).getByRole('button', { name: 'Retirar de sucursal' })
+  await user.click(remove)
+  const dialog = screen.getByRole('alertdialog', { name: /^¿Retirar a .+ de Centro\?$/ })
+  expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
+  await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+  expect(removals).toEqual([])
+  expect(remove).toHaveFocus()
+  await user.click(remove)
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Retirar de sucursal' }))
   await waitFor(() => expect(removals).toEqual([{ userId: 'u10', storeId: 's1' }]))
 })
 

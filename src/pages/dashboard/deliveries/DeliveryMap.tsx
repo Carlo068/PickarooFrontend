@@ -53,7 +53,7 @@ function DeliveryMap({ deliveries, selectedId, onSelect, labels }: DeliveryMapPr
         radius: delivery.id === selectedId ? 10 : 8,
         color: '#fff',
         weight: 3,
-        fillColor: location.ageSeconds > 120 ? '#9a6b16' : '#ed6a3a',
+        fillColor: location.ageSeconds > 120 ? '#9a6b16' : '#f15a24',
         fillOpacity: 1,
       }).addTo(map)
       const popup = document.createElement('div')
@@ -79,7 +79,7 @@ function DeliveryMap({ deliveries, selectedId, onSelect, labels }: DeliveryMapPr
     if (selected) selected.openPopup()
   }, [selectedId, deliveries])
 
-  return <div ref={container} role="region" aria-label={labels.map} className="h-[22rem] w-full rounded-xl bg-(--pickaroo-page) sm:h-[30rem]" />
+  return <div ref={container} role="region" aria-label={labels.map} className="isolate h-[22rem] w-full rounded-2xl bg-canvas-softer sm:h-[30rem]" />
 }
 
 export default DeliveryMap

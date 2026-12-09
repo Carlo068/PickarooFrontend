@@ -1,7 +1,9 @@
 import { useApolloClient } from '@apollo/client/react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { CopyErrorDetails } from '../../components/ErrorNotice'
+import { FormSkeleton } from '../../components/Skeleton'
 import { useFragment as unmask } from '../../gql'
 import type { StoreApplicationInput } from '../../gql/graphql'
 import { hasErrorCode } from '../../graphql/errors'
@@ -46,8 +48,10 @@ export default function StoreApplicationPage() {
   const [baseline, setBaseline] = useState<StoreApplicationInput>({})
   const [step, setStep] = useState<StepId>('company')
   const [errors, setErrors] = useState<FieldErrors>({})
+  // The list of everything to fix shows after trying to go on, not while the fields are being filled.
+  const [showSummary, setShowSummary] = useState(false)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
-  const [apiError, setApiError] = useState<string | null>(null)
+  const [apiError, setApiError] = useState<{ text: string; cause: unknown; operation: string } | null>(null)
   const [warnings, setWarnings] = useState<ApplicationView['warnings']>([])
   const [savedForLater, setSavedForLater] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -98,7 +102,7 @@ export default function StoreApplicationPage() {
     }, cause => {
       if (!active) return
       if (hasErrorCode(cause, 'APPLICATION_TOKEN_INVALID')) backToVerify(t('storeApplication.tokenInvalid'))
-      else { setApiError(applicationErrorMessage(cause)); setPhase('loadError') }
+      else { setApiError({ text: applicationErrorMessage(cause), cause, operation: 'StoreApplicationStatus' }); setPhase('loadError') }
     })
     return () => { active = false }
   }, [applyView, backToVerify, client, phase, requestFocus, t, token])
@@ -119,8 +123,6 @@ export default function StoreApplicationPage() {
     return next
   }), [])
 
-  const errorsContext = useMemo(() => ({ errors, clear: clearError }), [errors, clearError])
-
   const context = (complete: boolean) => ({
     applicantEmail: view?.applicantEmail,
     complete,
@@ -129,20 +131,28 @@ export default function StoreApplicationPage() {
     documents: view?.documents ?? [],
   })
 
+  // A field left without its data, or with a wrong one, says so right away.
+  const checkField = (path: string) => {
+    const error = validateStep(step, form, context(true))[path]
+    if (error) setErrors(current => ({ ...current, [path]: error }))
+  }
+  const errorsContext = { errors, clear: clearError, check: checkField }
+
   function showErrors(next: FieldErrors) {
     setErrors(next)
+    setShowSummary(true)
     const first = firstStepOf(next)
     if (first) setStep(first)
     requestFocus('error')
   }
 
   /** The API failed: field errors go to their fields, an expired token back to the email, the rest to an alert. */
-  function handleError(cause: unknown) {
+  function handleError(cause: unknown, operation: string) {
     if (hasErrorCode(cause, 'APPLICATION_TOKEN_INVALID')) { backToVerify(t('storeApplication.tokenInvalid')); return }
     if (hasErrorCode(cause, 'APPLICATION_NOT_EDITABLE') && token) { setPhase('loading'); return }
     const fieldErrors = fieldErrorsOf(cause)
     if (fieldErrors) { setApiError(null); showErrors(fieldErrors); return }
-    setApiError(applicationErrorMessage(cause))
+    setApiError({ text: applicationErrorMessage(cause), cause, operation })
     requestFocus('error')
   }
 
@@ -163,7 +173,7 @@ export default function StoreApplicationPage() {
       return true
     } catch (cause) {
       setSaveState('idle')
-      handleError(cause)
+      handleError(cause, 'SaveStoreApplicationDraft')
       return false
     }
   }
@@ -181,6 +191,7 @@ export default function StoreApplicationPage() {
     const stepErrors = validateStep(step, form, context(complete))
     if (Object.keys(stepErrors).length) { setApiError(null); showErrors(stepErrors); return }
     setErrors({})
+    setShowSummary(false)
     setSavedForLater(false)
     setWarnings([])
     if (!(await persist())) return
@@ -209,7 +220,7 @@ export default function StoreApplicationPage() {
       setPhase('submitted')
       requestFocus('heading')
     } catch (cause) {
-      handleError(cause)
+      handleError(cause, 'SubmitStoreApplication')
     } finally {
       setSubmitting(false)
     }
@@ -223,21 +234,21 @@ export default function StoreApplicationPage() {
   }
 
   if (phase === 'verify') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <h2 className="text-lg font-semibold">{t('storeApplication.verify.title')}</h2>
+    <h2 className="text-title-small font-bold">{t('storeApplication.verify.title')}</h2>
     <VerifyEmail onVerified={onVerified} notice={notice} />
   </StoreApplicationShell>
 
   if (phase === 'loading') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <p role="status">{t('storeApplication.loading')}</p>
+    <FormSkeleton label={t('storeApplication.loading')} />
   </StoreApplicationShell>
 
   if (phase === 'loadError') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <p role="alert" className="text-red-700">{apiError ?? t('errors.UNKNOWN')}</p>
-    <button type="button" className={`${buttonClass} self-start`} onClick={() => { setApiError(null); setPhase('loading') }}>{t('catalog.retry')}</button>
+    <div className="notice notice-negative"><p role="alert">{apiError?.text ?? t('errors.UNKNOWN')}</p>{apiError && <CopyErrorDetails error={apiError.cause} operation={apiError.operation} />}</div>
+    <button type="button" className={`${buttonClass} self-start`} onClick={() => { setApiError(null); setPhase('loading') }}>{t('common.retry')}</button>
   </StoreApplicationShell>
 
   if (phase === 'submitted' || phase === 'closed') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">{t(phase === 'submitted' ? 'storeApplication.submitted.title' : 'storeApplication.closed.title')}</h2>
+    <h2 ref={headingRef} tabIndex={-1} className="text-title-small font-bold outline-none">{t(phase === 'submitted' ? 'storeApplication.submitted.title' : 'storeApplication.closed.title')}</h2>
     <p>{t(phase === 'submitted' ? 'storeApplication.submitted.text' : 'storeApplication.closed.text')}</p>
     <Link className={`${primaryButtonClass} self-start`} to="/registrar-tienda/estado">{t('storeApplication.submitted.statusLink')}</Link>
     <button type="button" className={`${buttonClass} self-start`} onClick={() => backToVerify(t('storeApplication.forgotten'))}>{t('storeApplication.forget')}</button>
@@ -255,43 +266,45 @@ export default function StoreApplicationPage() {
 
   const index = STEPS.indexOf(step)
   const stepErrorPaths = Object.keys(errors).filter(path => stepOfPath(path) === step)
+  const listedErrors = showSummary ? stepErrorPaths : []
   const otherStepErrors = Object.keys(errors).length - stepErrorPaths.length
   const branchNames = form.branches.map((branch, i) => branch.name.trim() || t('storeApplication.branches.branchLegend', { number: i + 1 }))
   const stepProps = { form, update, view }
 
-  return <StoreApplicationShell title={t('storeApplication.title')}>
-    <nav aria-label={t('storeApplication.stepsLabel')}>
-      <ol className="flex flex-wrap gap-2">
-        {STEPS.map((id, i) => <li key={id}>
-          <button type="button" aria-current={id === step ? 'step' : undefined} disabled={navigationBlocked} onClick={() => void goTo(id, false)}
-            className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-(--pickaroo-orange) ${id === step ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-medium text-(--pickaroo-onyx)' : 'border-(--pickaroo-border)'}`}>
-            <span className="sr-only">{t('storeApplication.stepNumber', { number: i + 1, total: STEPS.length })} </span>
-            <span aria-hidden="true">{i + 1}. </span>{t(`storeApplication.steps.${id}.short`)}
-          </button>
-        </li>)}
-      </ol>
-    </nav>
+  const stepsNav = <nav aria-label={t('storeApplication.stepsLabel')}>
+    <ol className="chip-row lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-canvas lg:p-2">
+      {STEPS.map((id, i) => <li key={id} className="shrink-0">
+        <button type="button" aria-current={id === step ? 'step' : undefined} disabled={navigationBlocked} onClick={() => void goTo(id, false)}
+          className="chip lg:w-full lg:justify-start lg:bg-transparent lg:hover:bg-canvas-soft lg:aria-[current=step]:bg-brand">
+          <span className="sr-only">{t('storeApplication.stepNumber', { number: i + 1, total: STEPS.length })} </span>
+          <span aria-hidden="true">{i + 1}. </span>{t(`storeApplication.steps.${id}.short`)}
+        </button>
+      </li>)}
+    </ol>
+  </nav>
+
+  return <StoreApplicationShell title={t('storeApplication.title')} aside={stepsNav}>
 
     <div className="flex flex-col gap-1">
-      <h2 id="sa-step-heading" ref={headingRef} tabIndex={-1} className="text-xl font-semibold outline-none">{t(`storeApplication.steps.${step}.title`)}</h2>
-      <p className="text-sm text-(--pickaroo-muted)">{t(`storeApplication.steps.${step}.why`)}</p>
+      <h2 id="sa-step-heading" ref={headingRef} tabIndex={-1} className="text-title-card font-bold outline-none">{t(`storeApplication.steps.${step}.title`)}</h2>
+      <p className="text-body">{t(`storeApplication.steps.${step}.why`)}</p>
     </div>
 
     {/* The single live region of the form: saving, saved and saved for later. */}
-    <p role="status" aria-live="polite" className="min-h-5 text-sm text-(--pickaroo-muted)">
+    <p role="status" aria-live="polite" className="min-h-5 text-sm text-body">
       {saveState === 'saving' ? t('storeApplication.saving') : savedForLater ? t('storeApplication.later.text') : saveState === 'saved' ? t('storeApplication.saved') : ''}
     </p>
 
-    {warnings.length > 0 && <div className="rounded-lg border border-amber-600 p-3 text-sm">
+    {warnings.length > 0 && <div className="notice notice-warning">
       <ul>{warnings.map(warning => <li key={`${warning.code}:${warning.field}`}>{warningText(warning)}</li>)}</ul>
     </div>}
 
-    {(stepErrorPaths.length > 0 || apiError) && <div id="sa-error-summary" tabIndex={-1} className="rounded-lg border border-red-700 p-3 text-sm outline-none">
-      {apiError && <p className="text-red-700">{apiError}</p>}
-      {stepErrorPaths.length > 0 && <>
-        <p className="font-medium">{t('storeApplication.errorSummary', { count: stepErrorPaths.length })}</p>
+    {(listedErrors.length > 0 || apiError) && <div id="sa-error-summary" tabIndex={-1} className="notice notice-negative outline-none">
+      {apiError && <><p>{apiError.text}</p><CopyErrorDetails error={apiError.cause} operation={apiError.operation} /></>}
+      {listedErrors.length > 0 && <>
+        <p className="font-medium">{t('storeApplication.errorSummary', { count: listedErrors.length })}</p>
         <ul className="list-disc pl-5">
-          {stepErrorPaths.map(path => <li key={path}><a className="underline" href={`#${fieldId(path)}`}
+          {listedErrors.map(path => <li key={path}><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={`#${fieldId(path)}`}
             onClick={event => { const target = document.getElementById(fieldId(path)); if (target) { event.preventDefault(); target.focus() } }}>
             {pathLabel(path)}: {ruleMessage(errors[path])}
           </a></li>)}
@@ -312,7 +325,7 @@ export default function StoreApplicationPage() {
       </fieldset>
     </ErrorsContext.Provider>
 
-    <div className="flex flex-wrap items-center gap-3 border-t border-(--pickaroo-border) pt-4">
+    <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
       {index > 0 && <button type="button" className={buttonClass} disabled={navigationBlocked} onClick={() => void goTo(STEPS[index - 1], false)}>{t('storeApplication.back')}</button>}
       {step === 'review'
         ? <button type="button" className={primaryButtonClass} disabled={navigationBlocked} onClick={() => void submit()}>{t(submitting ? 'storeApplication.submitting' : 'storeApplication.submit')}</button>

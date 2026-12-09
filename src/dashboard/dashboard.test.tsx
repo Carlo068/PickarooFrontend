@@ -224,7 +224,7 @@ describe('guarded routes', () => {
     expect(await screen.findByRole('heading', { name: target.id === 'productos' ? 'Contenido de tienda' : target.id === 'usuarios' ? 'Usuarios y roles' : target.id === 'entregas' ? 'Entregas en curso' : target.id === 'sucursales-owner' ? 'Pickup por sucursal' : title })).toBeInTheDocument()
     // Implemented screens render their feature; unfinished ones keep the placeholder.
     if (target.id === 'pedidos-sucursal') expect(await screen.findByText('No hay pedidos con estos filtros.')).toBeInTheDocument()
-    else if (target.id === 'inventario') expect(await screen.findByText('Ningún producto coincide con estos filtros.')).toBeInTheDocument()
+    else if (target.id === 'inventario') expect(await screen.findByText('Esta sucursal aún no tiene productos.')).toBeInTheDocument()
     else if (target.id === 'productos') expect(within(screen.getByRole('navigation', { name: 'Administración de contenido' })).getByRole('button', { name: 'Colecciones' })).toBeInTheDocument()
     else if (target.id === 'reportes') expect(await screen.findByText('No hay demanda de componentes de paquetes en este periodo')).toBeInTheDocument()
     else if (target.id === 'sucursales') expect(await screen.findByText('Aún no hay sucursales')).toBeInTheDocument()
@@ -266,7 +266,8 @@ describe('dashboard home', () => {
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
       const ready = ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Pagos', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Solicitudes de tiendas', 'Entregas'].includes(titles[index])
-      expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
+      if (ready) expect(card).not.toHaveTextContent('Próximamente.')
+      else expect(card).toHaveTextContent('Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })
     // Same screens as the sidebar.
