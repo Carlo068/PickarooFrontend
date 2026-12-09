@@ -59,7 +59,7 @@ export type CheckoutCartInput = {
   idempotencyKey?: string | null | undefined;
   mode: OrderMode;
   notes?: string | null | undefined;
-  /** CARD: la orden nace REQUIRES_PAYMENT y el carrito se vacía cuando se autoriza la tarjeta. Errores: CARD_PAYMENTS_UNAVAILABLE, SERVICE_UNAVAILABLE (PAYMENTS). */
+  /** CARD: la orden nace REQUIRES_PAYMENT y, cuando se autoriza la tarjeta, sus artículos salen del carrito (lo agregado después se queda). Errores: CARD_PAYMENTS_UNAVAILABLE, SERVICE_UNAVAILABLE (PAYMENTS). Repetir la compra (misma idempotencyKey) de una orden con tarjeta que ya no se puede pagar: ORDER_NOT_AWAITING_PAYMENT; reintentar con otra idempotencyKey. */
   paymentMethod?: PaymentMethod | null | undefined;
   pickupSlotStart?: string | null | undefined;
   quoteId?: string | number | null | undefined;

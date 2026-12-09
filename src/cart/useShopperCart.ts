@@ -1,6 +1,6 @@
 import { useApolloClient, useQuery } from '@apollo/client/react'
 import { useRef, useState } from 'react'
-import { hasErrorCode } from '../graphql/errors'
+import { errorExtensions, hasErrorCode } from '../graphql/errors'
 import { externalUrl, redirectToExternal } from '../payments/redirect'
 import type { PaymentChoice } from './PaymentMethodSelector'
 import { useFragment } from '../gql'
@@ -108,8 +108,10 @@ export function useShopperCart(signedIn: boolean) {
         setSnapshot(await readCurrent())
       } catch (error) {
         setCheckoutError(error instanceof Error ? error : new Error('Checkout failed'))
-        // Nothing was created: the next try is a new purchase, and the store's card setting may have changed.
-        if (hasErrorCode(error, 'CARD_PAYMENTS_UNAVAILABLE')) {
+        // The card order never got a payment page (or was cancelled and its stock released, so the cart still has its items):
+        // repeating the key would answer ORDER_NOT_AWAITING_PAYMENT, so the next try is a new purchase.
+        const paymentsDown = errorExtensions(error).some((extensions) => extensions.code === 'SERVICE_UNAVAILABLE' && extensions.service === 'PAYMENTS')
+        if (paymentMethod === 'CARD' && (paymentsDown || hasErrorCode(error, 'CARD_PAYMENTS_UNAVAILABLE') || hasErrorCode(error, 'ORDER_NOT_AWAITING_PAYMENT'))) {
           idempotencyKey.current = crypto.randomUUID()
           const current = await readCurrent().catch(() => undefined)
           if (current) setSnapshot(current)

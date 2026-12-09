@@ -94,7 +94,7 @@ it('keeps cash as the default method, and card disabled when the store does not 
   expect(redirectToExternal).not.toHaveBeenCalled()
 })
 
-it('shows translated text for card errors, never the API message, and only reuses the key when nothing was created', async () => {
+it('shows translated text for card errors, never the API message, and starts a new purchase (new key) after each of them', async () => {
   const user = userEvent.setup()
   const keys: string[] = []
   const region = await openCart(true)
@@ -111,10 +111,10 @@ it('shows translated text for card errors, never the API message, and only reuse
   expect(await within(region).findByText(/Los pagos con tarjeta no están disponibles por ahora/)).toBeVisible()
   expect(screen.queryByText(/Mensaje interno del API/)).not.toBeInTheDocument()
 
-  // The order was cancelled but a repeat with the same key retries the payment session.
+  // The order was cancelled and the cart kept its items: a repeat with the same key would answer ORDER_NOT_AWAITING_PAYMENT.
   await user.click(within(region).getByRole('button', { name: 'Pagar con tarjeta' }))
   expect(await within(region).findByText(/al menos 10 MXN/)).toBeVisible()
-  expect(keys[1]).toBe(keys[0])
+  expect(keys[1]).not.toBe(keys[0])
 
   // CARD_PAYMENTS_UNAVAILABLE rejected before anything was reserved: the next try is a new purchase.
   server.use(gateway.mutation('SubmitShopperCheckout', ({ variables }) => {
@@ -124,5 +124,12 @@ it('shows translated text for card errors, never the API message, and only reuse
   await user.click(within(region).getByRole('button', { name: 'Pagar con tarjeta' }))
   expect(await within(region).findByText(/aún no está lista para cobrar con tarjeta/)).toBeVisible()
   expect(keys[2]).not.toBe(keys[1])
+  server.use(gateway.mutation('SubmitShopperCheckout', ({ variables }) => {
+    keys.push(variables.input.idempotencyKey as string)
+    return errorResponse('ORDER_NOT_AWAITING_PAYMENT', { orderId: 'o1', paymentStatus: 'ABANDONED' })
+  }))
+  await user.click(within(region).getByRole('button', { name: 'Pagar con tarjeta' }))
+  expect(await within(region).findByText(/ya no espera un pago/)).toBeVisible()
+  expect(keys[3]).not.toBe(keys[2])
   expect(redirectToExternal).not.toHaveBeenCalled()
 })
