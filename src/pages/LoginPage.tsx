@@ -2,7 +2,7 @@ import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
@@ -23,9 +23,11 @@ export function LoginPage() {
   const { status, unreachable, access, signIn, sessionExpired, clearSessionExpired } = useAuth()
   const [params] = useSearchParams()
   const next = params.get('next')
+  // The invitation page passes the invited e-mail in the navigation state (never in the URL).
+  const prefilledEmail = (useLocation().state as { email?: unknown } | null)?.email
   // The expired notice is one-time: captured on first render, then the flag is cleared.
   const [expired] = useState(sessionExpired)
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(typeof prefilledEmail === 'string' ? prefilledEmail : '')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [slowLogin, setSlowLogin] = useState(false)

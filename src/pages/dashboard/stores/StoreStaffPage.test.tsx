@@ -15,8 +15,14 @@ beforeEach(() => {
   window.localStorage.setItem('pickaroo.currentStore.u4', 's1')
 })
 
-function handlers(members = [staffMember]) {
+const pendingInvitation = {
+  __typename: 'StoreInvitation', id: 'i1', kind: 'EMPLOYEE', role: 'DELIVERY', email: 'nuevo@example.test', name: null, status: 'PENDING',
+  expired: true, expiresAt: '2026-11-01T12:00:00.000Z', emailStatus: 'FAILED',
+}
+
+function handlers(members = [staffMember], invitations: unknown[] = []) {
   return [
+    gateway.query('StoreInvitations', () => HttpResponse.json({ data: { storeInvitations: invitations } })),
     sessionHandler('admin'),
     gateway.query('Stores', () => HttpResponse.json({ data: { stores: allStores } })),
     gateway.query('StoreStaff', () => HttpResponse.json({ data: { storeStaff: members } })),
@@ -72,4 +78,40 @@ it('confirms role changes and staff removal for the selected branch only', async
   await user.click(within(member).getByRole('button', { name: 'Retirar de sucursal' }))
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }))
   await waitFor(() => expect(removals).toEqual([{ userId: 'u10', storeId: 's1' }]))
+})
+
+it('lists the pending invitations of the branch and resends one', async () => {
+  const user = userEvent.setup()
+  const reissued: unknown[] = []
+  let invitations = [pendingInvitation, { ...pendingInvitation, id: 'i2', email: 'aceptada@example.test', status: 'ACCEPTED' }]
+  server.use(
+    gateway.query('StoreInvitations', ({ variables }) => {
+      expect(variables.storeId).toBe('s1')
+      return HttpResponse.json({ data: { storeInvitations: invitations } })
+    }),
+    gateway.mutation('ReissueStoreInvitation', ({ variables }) => {
+      reissued.push(variables.id)
+      invitations = [{ ...pendingInvitation, expired: false, expiresAt: '2027-01-01T12:00:00.000Z', emailStatus: 'SENT' }]
+      return HttpResponse.json({ data: { reissueStoreInvitation: invitations[0] } })
+    }),
+    ...handlers(),
+  )
+  renderApp('/app/sucursal/personal')
+
+  const section = (await screen.findByRole('heading', { name: 'Invitaciones' })).closest('section')!
+  expect(await within(section).findByText('nuevo@example.test')).toBeInTheDocument()
+  expect(within(section).queryByText('aceptada@example.test')).not.toBeInTheDocument()
+  expect(within(section).getByText(/Repartidor · Venció el/)).toBeInTheDocument()
+  expect(within(section).getByText('No se pudo enviar el correo')).toBeInTheDocument()
+  await user.click(within(section).getByRole('button', { name: 'Reenviar' }))
+  expect(await within(section).findByRole('status')).toHaveTextContent('Se reenvió la invitación a nuevo@example.test.')
+  expect(reissued).toEqual(['i1'])
+  expect(await within(section).findByText(/Repartidor · Vence/)).toBeInTheDocument()
+})
+
+it('hides the invitations for a user who may not list them', async () => {
+  server.use(gateway.query('StoreInvitations', () => HttpResponse.json({ errors: [{ message: 'x', extensions: { code: 'FORBIDDEN', reason: 'PERMISSION_REQUIRED' } }] })), ...handlers())
+  renderApp('/app/sucursal/personal')
+  expect(await screen.findByText('ana@example.test')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Invitaciones' })).not.toBeInTheDocument())
 })
