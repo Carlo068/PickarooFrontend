@@ -41,6 +41,7 @@ const adminItems = [
   leaf('sucursales', 'Sucursales', 3, '/admin/sucursales'),
   leaf('usuarios', 'Usuarios y roles', 4, '/admin/usuarios'),
   leaf('auditoria', 'Auditoría', 5, '/admin/auditoria'),
+  leaf('solicitudes-tiendas', 'Solicitudes de tiendas', 6, '/admin/solicitudes'),
 ]
 
 export const staffUser = user('u1', 'Ana Gómez', 'STAFF')
@@ -52,7 +53,7 @@ export const deliveryAccess = access('u3', 'DELIVERY', ['orders:deliver'])
 export const adminUser = user('u4', 'Rosa Admin', 'ADMIN')
 export const adminAccess = access(
   'u4', 'ADMIN',
-  ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'staff:manage', 'users:manage', 'audit:view', 'scope:all_stores'],
+  ['orders:prepare', 'stock:manage', 'orders:deliver', 'catalog:manage', 'reports:view', 'stores:manage', 'staff:manage', 'users:manage', 'audit:view', 'store_applications:review', 'scope:all_stores'],
   [],
 )
 export const ownerUser = user('u5', 'Propietario', 'OWNER')

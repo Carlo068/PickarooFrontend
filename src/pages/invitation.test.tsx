@@ -174,6 +174,7 @@ describe('invitation page: new account', () => {
     ['RATE_LIMITED', { retryAfterSeconds: 60 }, 'Demasiados intentos. Espera un momento y vuelve a intentarlo.'],
     ['SERVICE_UNAVAILABLE', {}, 'El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.'],
     ['VALIDATION_ERROR', {}, 'Revisa los datos que escribiste e intenta de nuevo.'],
+    ['INVITATION_STORE_OWNER_CHANGED', { storeId: 's1' }, 'La sucursal de esta invitación ya tiene otro propietario. Pide a un administrador de Pickaroo que lo resuelva.'],
     ['INVITATION_ROLE_CONFLICT', { currentRole: 'MANAGER', role: 'DELIVERY' }, 'Tu cuenta ya tiene el rol Gerente y esta invitación es para Repartidor. Pide ayuda a tu propietario de tienda o a Pickaroo.'],
   ])('translates %s by its code and lets the user retry', async (code, extensions, text) => {
     server.use(previewHandler(), acceptError(code, extensions))
@@ -335,6 +336,9 @@ describe('invitation page: existing account', () => {
     code = 'INVITATION_ROLE_CONFLICT'
     await user.click(screen.getByRole('button', { name: 'Aceptar invitación' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Tu cuenta ya tiene el rol Propietario y esta invitación es para Personal de sucursal.'))
+    code = 'INVITATION_STORE_OWNER_CHANGED'
+    await user.click(screen.getByRole('button', { name: 'Aceptar invitación' }))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('ya tiene otro propietario'))
     code = 'INVITATION_USED'
     await user.click(screen.getByRole('button', { name: 'Aceptar invitación' }))
     expect(await screen.findByRole('heading', { name: 'Esta invitación ya se usó' })).toBeInTheDocument()

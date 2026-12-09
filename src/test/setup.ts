@@ -17,6 +17,7 @@ beforeEach(async () => {
     gateway.mutation('RefreshSession', () => HttpResponse.json({ errors: [{ message: 'refresh rejected', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] })),
     gateway.query('Stores', () => HttpResponse.json({ data: { stores: [] } })),
     gateway.query('AdminCatalogContent', () => HttpResponse.json({ data: { products: [], categories: [], commercialCollections: [], portfolios: [], homeBanners: [] } })),
+    gateway.query('PendingStoreApplicationsCount', () => HttpResponse.json({ data: { pendingStoreApplicationsCount: 0 } })),
     gateway.query('ShopperLists', () => HttpResponse.json({ data: { shoppingLists: [] } })),
   )
   await i18n.changeLanguage('es')
