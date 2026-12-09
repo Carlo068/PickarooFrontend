@@ -130,14 +130,14 @@
     "profile": "Perfil",
     "cart": "Carrito",
     "storeNav": "Navegación de tienda",
-    "categories": "CATEGORÍAS",
-    "home": "INICIO",
-    "shop": "TIENDA",
-    "offers": "OFERTAS",
-    "favoritesLink": "FAVORITOS",
-    "lists": "MIS LISTAS",
+    "categories": "Categorías",
+    "home": "Inicio",
+    "shop": "Tienda",
+    "offers": "Ofertas",
+    "favoritesLink": "Favoritos",
+    "lists": "Mis listas",
     "me": "YO",
-    "delivery": "ENTREGA",
+    "delivery": "Entrega",
     "login": "Iniciar sesión"
   },
   "footer": {
@@ -147,12 +147,12 @@
   },
   "shopper": {
     "accountTitle": "Mi cuenta",
-    "accountKicker": "TU PERFIL",
+    "accountKicker": "Tu perfil",
     "orderTitle": "Detalle de pedido | Pickaroo",
     "ordersTitle": "Mis pedidos",
-    "backToStore": "← Volver a la tienda",
-    "backToOrders": "← Volver a mis pedidos",
-    "backToAccount": "← Mi cuenta",
+    "backToStore": "Volver a la tienda",
+    "backToOrders": "Volver a mis pedidos",
+    "backToAccount": "Mi cuenta",
     "viewOrders": "Ver mis pedidos",
     "signOut": "Cerrar sesión",
     "emptyTitle": "Aún no tienes pedidos",
@@ -212,33 +212,35 @@
     "goTo": "Ir al banner {{number}}",
     "pause": "Pausar rotación de promociones",
     "resume": "Reanudar rotación de promociones",
+    "pauseShort": "Pausar",
+    "resumeShort": "Reproducir",
     "mascotAlt": "Canguro Pickaroo",
     "best": {
-      "eyebrow": "LO MEJOR DE TU DÍA",
+      "eyebrow": "Lo mejor de tu día",
       "title": "Compra más.\nDisfruta más.",
       "description": "Un portafolio seleccionado para hacer tu vida más fácil.",
       "action": "Explorar ahora"
     },
     "fresh": {
-      "eyebrow": "SEMANA FRESCA",
+      "eyebrow": "Semana fresca",
       "title": "Frescura\nesencial.",
       "description": "Frutas, lácteos y favoritos para llenar tu semana.",
       "action": "Ver frescos"
     },
     "pantry": {
-      "eyebrow": "PICKAROO EN CASA",
+      "eyebrow": "Pickaroo en casa",
       "title": "Tu despensa,\nresuelta.",
       "description": "Todo lo que necesitas, en un solo pedido.",
       "action": "Armar mi despensa"
     },
     "deals": {
-      "eyebrow": "OFERTAS PICKAROO",
+      "eyebrow": "Ofertas Pickaroo",
       "title": "Más valor\nen cada compra.",
       "description": "Aprovecha descuentos seleccionados por tiempo limitado.",
       "action": "Ver ofertas"
     },
     "delivery": {
-      "eyebrow": "ENTREGA A TU RITMO",
+      "eyebrow": "Entrega a tu ritmo",
       "title": "A domicilio o\nrecoger en tienda.",
       "description": "Elige cómo recibir tus productos y nosotros hacemos el resto.",
       "action": "Elegir entrega"
@@ -346,18 +348,18 @@
     "cancel": "Cancelar edición"
   },
   "portfolios": {
-    "kicker": "PORTAFOLIOS PICKAROO",
+    "kicker": "Portafolios Pickaroo",
     "title": "Compra por momento",
-    "seeAll": "Ver todos →",
-    "weekKicker": "PARA TU SEMANA",
+    "seeAll": "Ver todos",
+    "weekKicker": "Para tu semana",
     "weekTitle": "Frescura\nesencial",
-    "weekAction": "Frutas, lácteos y más →",
-    "pantryKicker": "PARA TU DESPENSA",
+    "weekAction": "Frutas, lácteos y más",
+    "pantryKicker": "Para tu despensa",
     "pantryTitle": "Favoritos\nde siempre",
-    "pantryAction": "Todo listo en casa →",
-    "enjoyKicker": "PARA DISFRUTAR",
+    "pantryAction": "Todo listo en casa",
+    "enjoyKicker": "Para disfrutar",
     "enjoyTitle": "Un momento\npara ti",
-    "enjoyAction": "Café y consentidos →"
+    "enjoyAction": "Café y consentidos"
   },
   "storefrontContent": {
     "loading": "Cargando colecciones y portafolios...",
@@ -365,9 +367,9 @@
     "emptyPortfolios": "Pronto encontrarás nuevas colecciones para explorar."
   },
   "categories": {
-    "kicker": "EXPLORA PICKAROO",
+    "kicker": "Explora Pickaroo",
     "title": "Compra por categoría",
-    "seeAll": "Ver todo →",
+    "seeAll": "Ver todo",
     "all": "Todas",
     "loading": "Cargando categorías...",
     "error": "No pudimos cargar las categorías."
@@ -388,7 +390,7 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "page": "Página {{page}}",
-    "kicker": "SELECCIÓN PICKAROO",
+    "kicker": "Selección Pickaroo",
     "title": "Nuevos favoritos",
     "searchPlaceholder": "Buscar en catálogo...",
     "searchLabel": "Buscar en catálogo",
@@ -419,9 +421,9 @@
     "noImage": "Sin imagen"
   },
   "deliveryCard": {
-    "kicker": "ELIGE CÓMO RECIBIRLO",
+    "kicker": "Elige cómo recibirlo",
     "deliveryTitle": "Tu súper, directo a tu puerta.",
-    "deliveryText": "Entrega rápida, seguimiento en tiempo real y cero complicaciones.",
+    "deliveryText": "Entrega rápida con seguimiento en tiempo real.",
     "pickupTitle": "Recoge tu pedido cuando quieras.",
     "pickupText": "Preparamos tu pedido y lo dejamos listo en tu Pickaroo más cercano.",
     "deliveryOption": "Domicilio",
@@ -430,7 +432,7 @@
     "pickupPrice": "Gratis"
   },
   "personal": {
-    "kicker": "TU PICKAROO",
+    "kicker": "Tu Pickaroo",
     "title": "Todo en un mismo lugar.",
     "text": "Guarda favoritos, crea listas para tu semana y revisa tus pedidos desde tu perfil.",
     "favorites": "Favoritos",
@@ -493,14 +495,14 @@
     "createAccount": "Crear cuenta de cliente",
     "password": "Contraseña",
     "submit": "Entrar",
-    "backToStore": "← Volver a la tienda",
+    "backToStore": "Volver a la tienda",
     "submitting": "Entrando...",
     "sessionExpired": "Tu sesión expiró, inicia sesión de nuevo.",
     "takingLonger": "El servidor está tardando más de lo habitual. Espera un momento.",
     "requestTimedOut": "El servidor tardó demasiado en responder. Vuelve a intentar en un momento."
   },
   "adminReports": {
-    "kicker": "RENDIMIENTO DE TIENDA",
+    "kicker": "Rendimiento de tienda",
     "title": "Reportes",
     "description": "Consulta ventas entregadas y demanda de componentes de paquetes según la sucursal y el periodo seleccionados.",
     "fromUtc": "Desde (UTC)",
@@ -538,7 +540,7 @@
     "inPackages": "Tipos de paquete"
   },
   "adminStores": {
-    "kicker": "OPERACIÓN DE PICKAROO",
+    "kicker": "Operación de Pickaroo",
     "title": "Sucursales",
     "description": "Administra las sucursales, sus datos de atención y las reglas de entrega que usa la tienda.",
     "newTitle": "Agregar sucursal",
@@ -637,7 +639,7 @@
     "resentStale": "Se reenvió la invitación a {{email}}, pero no pudimos actualizar la lista. Recarga la página para verla al día."
   },
   "storeStaff": {
-    "kicker": "OPERACIÓN DE SUCURSAL",
+    "kicker": "Operación de sucursal",
     "title": "Mi personal",
     "description": "Asigna personal a cada sucursal y controla su rol. Los cambios de acceso cierran las sesiones activas de la cuenta afectada.",
     "loadingStores": "Cargando sucursales disponibles…",
@@ -682,7 +684,7 @@
     "confirm": "Confirmar"
   },
   "deliveryMap": {
-    "kicker": "OPERACIÓN DE REPARTO",
+    "kicker": "Operación de reparto",
     "title": "Entregas en curso",
     "description": "Sigue las órdenes en camino y la última ubicación que reportó cada repartidor. El mapa se actualiza automáticamente.",
     "summary": "Resumen de entregas",
@@ -715,7 +717,7 @@
     "selectedWithoutLocation": "Este reparto aún no ha enviado ubicación."
   },
   "adminAudit": {
-    "kicker": "CONTROL Y SEGURIDAD",
+    "kicker": "Control y seguridad",
     "title": "Auditoría",
     "description": "Consulta el registro inmutable de actividad del sistema. El acceso se valida con el permiso de auditoría del backend.",
     "summary": "Resumen del día",
@@ -744,7 +746,7 @@
     "values": { "SECURITY": "Seguridad", "ADMIN": "Administración", "CATALOG": "Catálogo", "ORDER": "Pedidos", "ADMINISTRATOR": "Administrador", "STAFF": "Personal", "DELIVERY": "Reparto" }
   },
   "applicationReview": {
-    "kicker": "ALTA DE TIENDAS",
+    "kicker": "Alta de tiendas",
     "interior": "int. {{number}}",
     "description": "Revisa las solicitudes de alta de tienda: verifica sus datos y documentos, pide cambios, rechaza o aprueba.",
     "retry": "Reintentar",
@@ -929,7 +931,7 @@
     }
   },
   "adminUsers": {
-    "kicker": "OPERACIÓN DE PICKAROO",
+    "kicker": "Operación de Pickaroo",
     "title": "Usuarios y roles",
     "description": "Consulta las cuentas compartidas de Pickaroo y administra los roles y sucursales que el backend usa para autorizar cada operación.",
     "directory": "Directorio de cuentas",
@@ -992,7 +994,7 @@
     "title": "Panel de Pickaroo",
     "backToStore": "Ir a la tienda",
     "menuLabel": "Menú del panel",
-    "welcome": "Hola, {{name}}",
+    "welcome": "Panel de {{name}}",
     "welcomeText": "Elige una sección para empezar.",
     "noScreens": "Todavía no tienes secciones disponibles.",
     "open": "Abrir",
@@ -1219,7 +1221,7 @@
       "panel": "Detalle del pedido",
       "title": "Pedido {{number}}",
       "loading": "Cargando pedido...",
-      "back": "← Volver a los pedidos",
+      "back": "Volver a los pedidos",
       "close": "Cerrar detalle",
       "store": "Sucursal",
       "customer": "Cliente",
@@ -1525,7 +1527,7 @@
       "employeeDataAuthorization": "Autorización de datos de empleados"
     },
     "submitted": {
-      "title": "¡Recibimos tu solicitud!",
+      "title": "Recibimos tu solicitud",
       "text": "La revisaremos y te escribiremos al correo que verificaste. Puedes consultar su estado cuando quieras desde esta pestaña.",
       "statusLink": "Ver el estado de mi solicitud"
     },
@@ -1555,7 +1557,7 @@
       "SUBMITTED": "La recibimos y pronto empezaremos a revisarla.",
       "IN_REVIEW": "Estamos revisando tus datos.",
       "CHANGES_REQUESTED": "Necesitamos que corrijas algunos datos y la envíes de nuevo.",
-      "APPROVED": "¡Tu tienda fue aprobada! Te escribimos con los siguientes pasos.",
+      "APPROVED": "Tu tienda fue aprobada. Te escribimos con los siguientes pasos.",
       "REJECTED": "No pudimos aprobar tu solicitud. Te escribimos con el motivo."
     },
     "warnings": {

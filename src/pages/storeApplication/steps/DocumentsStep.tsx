@@ -77,7 +77,7 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
   const describedBy = [field.inputProps['aria-describedby'], error ? localErrorId : null, `${field.id}-status`].filter(Boolean).join(' ')
   return <li className="flex flex-col gap-2 py-3">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <span className="font-semibold">{name}</span>
+      <span className="font-medium">{name}</span>
       <span className="text-sm text-(--pickaroo-muted)">{t(slot.required ? 'storeApplication.documents.required' : 'storeApplication.documents.optional')}</span>
     </div>
     <p id={`${field.id}-status`} className="text-sm">

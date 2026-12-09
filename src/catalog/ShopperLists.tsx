@@ -55,7 +55,7 @@ export function ShopperLists({
     else setStorePicker(list)
   }
   return <section id="listas" className="my-8 rounded-xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-5" aria-labelledby="lists-heading">
-    <h2 id="lists-heading" className="text-xl font-bold">{t('lists.title')}</h2>
+    <h2 id="lists-heading" className="text-xl font-semibold">{t('lists.title')}</h2>
     {lists.loading && <p role="status">{t('catalog.loading')}</p>}
     {(lists.error || creating.error) && <div role="alert">{t('lists.error')} <button onClick={() => void lists.refetch().catch(() => undefined)}>{t('catalog.retry')}</button></div>}
     {lists.data?.shoppingLists.length === 0 && <p>{t('lists.empty')}</p>}
@@ -95,7 +95,7 @@ export function ShopperLists({
     {cartFeedback === 'blocked' && <p role="alert">{t('lists.cartStoreBlocked', { store: cartStoreName ?? '' })}</p>}
     {storePicker && <div role="dialog" aria-modal="true" aria-labelledby="list-store-heading" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
       <div className="w-full max-w-md rounded-xl bg-(--pickaroo-panel) p-5 shadow-xl">
-        <h3 id="list-store-heading" className="font-bold">{t('lists.chooseStore')}</h3>
+        <h3 id="list-store-heading" className="font-semibold">{t('lists.chooseStore')}</h3>
         <p>{t('lists.addSelectedStoreOnly')}</p>
         <ul className="my-3">{storesFor(storePicker).map(store => <li key={store.id}>
           <button type="button" disabled={cartBusy} className="w-full rounded-lg border p-3 text-left" onClick={() => void addFromStore(storePicker, store.id)}>{store.name}</button>

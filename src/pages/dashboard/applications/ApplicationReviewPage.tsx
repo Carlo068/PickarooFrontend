@@ -12,8 +12,8 @@ function ApplicationReviewPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-(--pickaroo-coral)">{t('applicationReview.kicker')}</p>
-        <h1 className="mt-1 text-2xl font-bold">{t('menu.solicitudes-tiendas')}</h1>
+        <p className="text-sm font-medium text-(--pickaroo-coral)">{t('applicationReview.kicker')}</p>
+        <h1 className="mt-1 text-2xl font-semibold">{t('menu.solicitudes-tiendas')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-(--pickaroo-muted)">{t('applicationReview.description')}</p>
       </header>
       {id ? <ApplicationDetail key={id} id={id} /> : <ApplicationList />}

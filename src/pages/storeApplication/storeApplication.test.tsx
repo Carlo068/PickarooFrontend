@@ -355,7 +355,7 @@ describe('store application: review and submit', () => {
     expect(screen.getByLabelText(/Leí y acepto el aviso de privacidad/)).toHaveFocus()
     for (const checkbox of screen.getAllByRole('checkbox')) await user.click(checkbox)
     await user.click(screen.getByRole('button', { name: 'Enviar solicitud' }))
-    expect(await screen.findByRole('heading', { name: '¡Recibimos tu solicitud!' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: 'Recibimos tu solicitud' })).toHaveFocus()
     expect(inputs).toEqual([{ consents: {
       privacyNotice: { accepted: true, version: LEGAL_VERSION },
       merchantTerms: { accepted: true, version: LEGAL_VERSION },

@@ -23,7 +23,7 @@ type Field = 'name' | 'password' | 'confirm' | 'privacy'
 type FieldErrors = Partial<Record<Field, string>>
 
 const input = 'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 outline-none focus:border-(--pickaroo-orange) aria-invalid:border-red-700 read-only:bg-(--pickaroo-page) read-only:text-(--pickaroo-muted)'
-const button = 'rounded-lg bg-(--pickaroo-orange) px-4 py-2 text-center font-bold disabled:opacity-60'
+const button = 'rounded-lg bg-(--pickaroo-orange) px-4 py-2 text-center font-medium disabled:opacity-60'
 const card = 'flex w-full min-w-0 max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm'
 const PASSWORD_MIN = 10
 const PASSWORD_MAX = 1024
@@ -125,12 +125,12 @@ function Failed({ cause, onRetry }: { cause: unknown; onRetry: () => void }) {
 function Summary({ preview }: { preview: Preview }) {
   const { t } = useTranslation()
   return <dl className="flex flex-col gap-2 text-sm">
-    {preview.tradeName && <div><dt className="text-(--pickaroo-muted)">{t('invitation.tradeName')}</dt><dd className="font-semibold">{preview.tradeName}</dd></div>}
+    {preview.tradeName && <div><dt className="text-(--pickaroo-muted)">{t('invitation.tradeName')}</dt><dd className="font-medium">{preview.tradeName}</dd></div>}
     {preview.stores.length > 0 && <div>
       <dt className="text-(--pickaroo-muted)">{t('invitation.stores')}</dt>
       <dd><ul className="list-disc pl-5">{preview.stores.map(store => <li key={store.id}>{store.name}</li>)}</ul></dd>
     </div>}
-    <div><dt className="text-(--pickaroo-muted)">{t('invitation.role')}</dt><dd className="font-semibold">{roleLabel(preview.role)}</dd></div>
+    <div><dt className="text-(--pickaroo-muted)">{t('invitation.role')}</dt><dd className="font-medium">{roleLabel(preview.role)}</dd></div>
   </dl>
 }
 

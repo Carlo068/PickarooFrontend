@@ -19,7 +19,7 @@ function ApprovalSummary({ result }: { result: ApprovalResult }) {
   const { t } = useTranslation()
   return (
     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
-      <p className="font-semibold">{t(result.provisioningComplete ? 'applicationReview.approved.done' : 'applicationReview.approved.incomplete', { count: result.storeIds.length })}</p>
+      <p className="font-medium">{t(result.provisioningComplete ? 'applicationReview.approved.done' : 'applicationReview.approved.incomplete', { count: result.storeIds.length })}</p>
       {result.notices.length > 0 && (
         <ul className="mt-2 list-disc pl-5">
           {result.notices.map((notice, index) => (
@@ -36,7 +36,7 @@ function Warnings({ application }: { application: Review }) {
   if (application.warnings.length === 0) return null
   return (
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
-      <p className="font-semibold">{t('applicationReview.warnings.title')}</p>
+      <p className="font-medium">{t('applicationReview.warnings.title')}</p>
       <ul className="mt-2 list-disc pl-5">
         {application.warnings.map((warning, index) => (
           <li key={index}>{t(`applicationReview.warnings.${warning.code}`, { defaultValue: t('applicationReview.warnings.generic'), field: warning.field })}</li>
@@ -62,7 +62,7 @@ function ApplicationDetail({ id }: { id: string }) {
     if (fresh) setUpdated(fresh)
   }
 
-  const back = <Link className="text-sm font-semibold underline" to="/app/admin/solicitudes">{t('applicationReview.back')}</Link>
+  const back = <Link className="text-sm font-medium underline" to="/app/admin/solicitudes">{t('applicationReview.back')}</Link>
 
   if (!application) {
     if (query.error) {
@@ -71,7 +71,7 @@ function ApplicationDetail({ id }: { id: string }) {
           {back}
           <div className="state-box" role="alert">
             <p>{reviewErrorMessage(query.error, t)}</p>
-            <button className="font-semibold underline" type="button" onClick={() => void query.refetch()}>{t('applicationReview.retry')}</button>
+            <button className="font-medium underline" type="button" onClick={() => void query.refetch()}>{t('applicationReview.retry')}</button>
           </div>
         </div>
       )
@@ -85,7 +85,7 @@ function ApplicationDetail({ id }: { id: string }) {
       {back}
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">{applicationName({ ...application.company, applicantEmail: application.applicantEmail })}</h2>
+          <h2 className="text-xl font-semibold">{applicationName({ ...application.company, applicantEmail: application.applicantEmail })}</h2>
           <p className="text-sm text-(--pickaroo-muted)">{application.applicantEmail}</p>
           <p className="mt-1 text-xs text-(--pickaroo-muted)">
             {t('applicationReview.detail.submitted', { date: formatDateTime(application.submittedAt, lang) || '—' })}

@@ -22,13 +22,13 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
   const isOffers = new URLSearchParams(location.search).get('collection') === 'offers'
   return (
     <div className="site-header">
-      <div className="promo-bar"><span aria-hidden="true"><StoreIcon name="sparkles" size={16} /></span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a></div>
+      <div className="promo-bar"><span aria-hidden="true"><StoreIcon name="truck" size={16} /></span> {t('navbar.promo')} <a href="#delivery">{t('navbar.learnMore')}</a></div>
       <header className="brand-navbar ecommerce-navbar">
         <a className="brand-logo" href="#home" aria-label={t('navbar.homeLabel')}>
           <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="brand-wordmark" width="144" height="36" />
         </a>
         <form className="header-search" role="search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}><span aria-hidden="true"><StoreIcon name="search" size={18} /></span><div className="search-input-wrap"><input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={t(searchExampleKey)} aria-label={t('navbar.searchLabel')} /></div><button type="submit">{t('navbar.searchButton')}</button></form>
-        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}><StoreIcon name="heart" size={19} /></a><Link to={signedIn ? '/cuenta' : loginPath} aria-label={signedIn ? t('navbar.profile') : t('navbar.login')}><StoreIcon name="user" size={19} /></Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action"><StoreIcon name="shopping-cart" size={19} /><b aria-live="polite">{cartCount ?? '…'}</b></a></div>
+        <div className="header-actions"><LanguageSwitch /><a className="header-favorites" href="#favoritos" aria-label={t('navbar.favorites')}><StoreIcon name="heart" size={18} /></a><Link to={signedIn ? '/cuenta' : loginPath} aria-label={signedIn ? t('navbar.profile') : t('navbar.login')}><StoreIcon name="user" size={18} /></Link><a href={signedIn ? '#carrito' : loginPath} aria-label={cartCount == null ? t('navbar.cart') : t('cart.count', { count: cartCount })} className="cart-action"><StoreIcon name="shopping-cart" size={18} /><b aria-live="polite">{cartCount ?? '…'}</b></a></div>
       </header>
       <nav className="store-nav" aria-label={t('navbar.storeNav')}>
         <a className={`categories-link ${activeHash === '#categorias' ? 'active' : ''}`} href="#categorias" aria-current={activeHash === '#categorias' ? 'page' : undefined}><StoreIcon name="menu" size={18} /> {t('navbar.categories')} <StoreIcon name="chevron-down" size={16} /></a>

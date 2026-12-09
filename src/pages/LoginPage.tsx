@@ -140,7 +140,7 @@ export function LoginPage() {
             <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           </label>
 
-          <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-bold text-black hover:bg-(--pickaroo-coral) hover:text-white disabled:opacity-60" type="submit">
+          <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium text-black hover:bg-(--pickaroo-coral) hover:text-white disabled:opacity-60" type="submit">
             {submitting ? t('login.submitting') : t('login.submit')}
           </button>
         </fieldset>

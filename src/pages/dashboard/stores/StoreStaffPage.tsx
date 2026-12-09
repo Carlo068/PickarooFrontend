@@ -106,8 +106,8 @@ function StoreStaffPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-(--pickaroo-coral)">{t('storeStaff.kicker')}</p>
-        <h1 className="mt-1 text-2xl font-bold">{t('storeStaff.title')}</h1>
+        <p className="text-sm font-medium text-(--pickaroo-coral)">{t('storeStaff.kicker')}</p>
+        <h1 className="mt-1 text-2xl font-semibold">{t('storeStaff.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-(--pickaroo-muted)">{t('storeStaff.description')}</p>
       </header>
 
@@ -125,8 +125,8 @@ function StoreStaffPage() {
         <>
           <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="store-staff-add-heading">
             <div className="mb-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-(--pickaroo-muted)">{store?.name}</p>
-              <h2 id="store-staff-add-heading" className="mt-1 text-lg font-bold">{t('storeStaff.addTitle')}</h2>
+              <p className="text-xs font-medium text-(--pickaroo-muted)">{store?.name}</p>
+              <h2 id="store-staff-add-heading" className="mt-1 text-lg font-semibold">{t('storeStaff.addTitle')}</h2>
               <p className="mt-1 max-w-3xl text-sm text-(--pickaroo-muted)">{t('storeStaff.addDescription')}</p>
             </div>
             <form className="grid gap-4 sm:grid-cols-[minmax(14rem,1fr)_minmax(10rem,0.55fr)_auto] sm:items-end" onSubmit={submit}>
@@ -149,14 +149,14 @@ function StoreStaffPage() {
 
           <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="store-staff-list-heading">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div><h2 id="store-staff-list-heading" className="text-lg font-bold">{t('storeStaff.listTitle')}</h2><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('storeStaff.listDescription')}</p></div>
+              <div><h2 id="store-staff-list-heading" className="text-lg font-semibold">{t('storeStaff.listTitle')}</h2><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('storeStaff.listDescription')}</p></div>
               <label className="flex flex-col gap-1 text-sm font-medium">
                 {t('storeStaff.search')}
                 <input className="form-control min-w-56" type="search" value={search} onChange={event => updatePagination({ search: event.target.value })} placeholder={t('storeStaff.searchPlaceholder')} />
               </label>
             </div>
             {staff.loading && !staff.data ? <p className="py-8 text-sm text-(--pickaroo-muted)" role="status">{t('storeStaff.loading')}</p> : staff.error && !staff.data ? (
-              <div className="state-box" role="alert"><p>{errorMessage(staff.error)}</p><button className="mt-2 font-semibold underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>
+              <div className="state-box" role="alert"><p>{errorMessage(staff.error)}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>
             ) : visibleMembers.length === 0 ? (
               <div className="rounded-xl bg-(--pickaroo-page) p-8 text-center">
                 <svg className="mx-auto h-10 w-10 text-(--pickaroo-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3 20v-1.4a5.6 5.6 0 0 1 5.6-5.6h.8a5.6 5.6 0 0 1 5.6 5.6V20M17 8h4M19 6v4" strokeLinecap="round"/></svg>
@@ -169,7 +169,7 @@ function StoreStaffPage() {
               </div>
             ) : (
               <>
-                {staff.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('storeStaff.staleData')}</p><button className="mt-2 font-semibold underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>}
+                {staff.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('storeStaff.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>}
                 <ul className="flex flex-col gap-3" aria-label={t('storeStaff.listTitle')}>
                   {visibleMembers.map(member => <StaffRow key={`${member.id}:${member.role}`} member={member} saving={saving} isSelf={member.id === user?.id} onChangeRole={nextRole => setPending({ kind: 'role', member, role: nextRole })} onRemove={() => setPending({ kind: 'remove', member })} />)}
                 </ul>
@@ -190,13 +190,13 @@ function StoreStaffPage() {
 
       {pending && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setPending(null) }}>
         <section className="w-full max-w-lg rounded-2xl bg-(--pickaroo-panel) p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="store-staff-confirm-title" aria-describedby="store-staff-confirm-description">
-          <h2 id="store-staff-confirm-title" className="text-xl font-bold">{t('storeStaff.confirmTitle')}</h2>
+          <h2 id="store-staff-confirm-title" className="text-xl font-semibold">{t('storeStaff.confirmTitle')}</h2>
           <p id="store-staff-confirm-description" className="mt-3 text-sm text-(--pickaroo-muted)">{t('storeStaff.confirmText', { name: pending.member.name, store: store?.name ?? '' })}</p>
           {pending.kind === 'role' && <p className="mt-2 text-sm">{t('storeStaff.confirmRole', { role: t(`roles.${pending.role}`) })}</p>}
           {pending.kind === 'remove' && <p className="mt-2 text-sm">{t('storeStaff.confirmRemoveHint')}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className="btn-secondary" type="button" disabled={saving} onClick={() => setPending(null)}>{t('storeStaff.cancel')}</button>
-            <button className={pending.kind === 'remove' ? 'min-h-10 rounded-lg bg-red-700 px-4 py-2 font-semibold text-white disabled:opacity-50' : 'btn-brand'} type="button" disabled={saving} onClick={() => void confirmAction()}>{saving ? t('storeStaff.saving') : t('storeStaff.confirm')}</button>
+            <button className={pending.kind === 'remove' ? 'min-h-10 rounded-lg bg-red-700 px-4 py-2 font-medium text-white disabled:opacity-50' : 'btn-brand'} type="button" disabled={saving} onClick={() => void confirmAction()}>{saving ? t('storeStaff.saving') : t('storeStaff.confirm')}</button>
           </div>
         </section>
       </div>}
@@ -218,7 +218,7 @@ function StaffRow({ member, saving, isSelf, onChangeRole, onRemove }: {
       <div className="min-w-0">
         <h3 className="truncate font-semibold">{member.name}</h3>
         <p className="truncate text-sm text-(--pickaroo-muted)">{member.email}</p>
-        {!member.isActive && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{t('storeStaff.inactive')}</span>}
+        {!member.isActive && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">{t('storeStaff.inactive')}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor={`staff-role-${member.id}`}>{t('storeStaff.roleFor', { name: member.name })}</label>
@@ -226,7 +226,7 @@ function StaffRow({ member, saving, isSelf, onChangeRole, onRemove }: {
           {STAFF_ROLES.map(value => <option key={value} value={value}>{t(`roles.${value}`)}</option>)}
         </select>
         <button className="btn-secondary" type="button" disabled={saving || !member.isActive || isSelf || role === member.role} onClick={() => onChangeRole(role)}>{t('storeStaff.saveRole')}</button>
-        <button className="min-h-10 rounded-lg px-3 py-2 text-sm font-semibold text-red-700 underline disabled:opacity-50" type="button" disabled={saving || isSelf} onClick={onRemove}>{t('storeStaff.remove')}</button>
+        <button className="min-h-10 rounded-lg px-3 py-2 text-sm font-medium text-red-700 underline disabled:opacity-50" type="button" disabled={saving || isSelf} onClick={onRemove}>{t('storeStaff.remove')}</button>
       </div>
     </li>
   )

@@ -112,7 +112,7 @@ function PickupConfigPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-bold">{t('pickupConfig.title')}</h1>
+        <h1 className="text-2xl font-semibold">{t('pickupConfig.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-(--pickaroo-muted)">{t('pickupConfig.description')}</p>
       </header>
 
@@ -131,23 +131,23 @@ function PickupConfigPage() {
       ) : query.error && !query.data ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert">
           <p>{errorMessage(query.error)}</p>
-          <button className="mt-2 font-semibold underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button>
+          <button className="mt-2 font-medium underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button>
         </div>
       ) : !selectedStore ? (
         <section className="state-box" role="alert"><h2 className="font-semibold">{t('pickupConfig.storeUnavailable')}</h2></section>
       ) : (
         <>
-          {query.error && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('pickupConfig.staleData')}</p><button className="mt-2 font-semibold underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button></div>}
+          {query.error && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('pickupConfig.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button></div>}
           <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="pickup-config-heading">
             <div className="mb-5">
               <p className="text-sm font-medium text-(--pickaroo-muted)">{store?.name ?? selectedStore.name}</p>
-              <h2 id="pickup-config-heading" className="mt-1 text-lg font-bold">{t('pickupConfig.settingsTitle')}</h2>
+              <h2 id="pickup-config-heading" className="mt-1 text-lg font-semibold">{t('pickupConfig.settingsTitle')}</h2>
               <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('pickupConfig.settingsDescription')}</p>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="flex items-start gap-3 rounded-xl bg-(--pickaroo-page) p-4 text-sm font-semibold sm:col-span-2">
-                <input className="mt-0.5" type="checkbox" aria-label={t('pickupConfig.enabled')} checked={config.enabled} onChange={event => setConfig(current => ({ ...current, enabled: event.target.checked }))} />
+              <label className="flex items-start gap-3 rounded-xl bg-(--pickaroo-page) p-4 text-sm font-medium sm:col-span-2">
+                <input className="mt-1" type="checkbox" aria-label={t('pickupConfig.enabled')} checked={config.enabled} onChange={event => setConfig(current => ({ ...current, enabled: event.target.checked }))} />
                 <span>{t('pickupConfig.enabled')}<span className="mt-1 block font-normal text-(--pickaroo-muted)">{t('pickupConfig.enabledHint')}</span></span>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium">
@@ -176,7 +176,7 @@ function PickupConfigPage() {
             </div>
 
             <fieldset className="mt-6">
-              <legend className="text-base font-bold">{t('pickupConfig.hoursTitle')}</legend>
+              <legend className="text-base font-medium">{t('pickupConfig.hoursTitle')}</legend>
               <p className="mb-4 mt-1 text-sm text-(--pickaroo-muted)">{t('pickupConfig.hoursDescription')}</p>
               <div className="divide-y divide-(--pickaroo-border) rounded-xl border border-(--pickaroo-border)">
                 {DAYS.map(day => {

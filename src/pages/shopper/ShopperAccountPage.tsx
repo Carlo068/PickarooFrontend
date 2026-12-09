@@ -120,7 +120,7 @@ export default function ShopperAccountPage() {
       <Link className="text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('shopper.backToStore')}</Link>
       <section className="mt-5 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm">
         <p className="section-kicker">{t('shopper.accountKicker')}</p>
-        <h1 className="mt-1 text-3xl font-bold">{t('shopper.accountTitle')}</h1>
+        <h1 className="mt-1 text-3xl font-semibold">{t('shopper.accountTitle')}</h1>
         <form className="mt-6 grid max-w-lg gap-4" onSubmit={saveProfile}>
           <label className="grid gap-1"><span>{t('identity.name')}</span><input required minLength={2} maxLength={120} value={name} onChange={event => setName(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
           {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="text-red-700">{error}</p>}
@@ -149,7 +149,7 @@ export default function ShopperAccountPage() {
               <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{address.label} {address.isDefault && <span className="ml-2 rounded-full bg-orange-50 px-2 py-1 text-xs text-orange-800">{t('addresses.default')}</span>}</h3><p className="mt-1 text-sm">{[address.street, address.city, address.state, address.zipCode].filter(Boolean).join(', ')}</p></div>
                 <div className="flex flex-wrap gap-2"><button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 py-2 text-sm" disabled={savingAddress} onClick={() => editAddress(address)}>{t('addresses.edit')}</button>{!address.isDefault && <button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 py-2 text-sm" disabled={savingAddress} onClick={() => void setDefaultAddress(address.id)}>{t('addresses.makeDefault')}</button>}<button type="button" className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700" disabled={savingAddress} onClick={() => setDeletingAddressId(address.id)}>{t('addresses.delete')}</button></div>
               </div>
-              {deletingAddressId === address.id && <div role="alertdialog" aria-label={t('addresses.confirmDeleteTitle')} className="mt-4 rounded-lg bg-red-50 p-3"><p>{t('addresses.confirmDelete', { label: address.label })}</p><div className="mt-3 flex gap-2"><button type="button" className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white" disabled={savingAddress} onClick={() => void removeAddress(address.id)}>{t('addresses.confirmDeleteAction')}</button><button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setDeletingAddressId('')}>{t('addresses.cancel')}</button></div></div>}
+              {deletingAddressId === address.id && <div role="alertdialog" aria-label={t('addresses.confirmDeleteTitle')} className="mt-4 rounded-lg bg-red-50 p-3"><p>{t('addresses.confirmDelete', { label: address.label })}</p><div className="mt-3 flex gap-2"><button type="button" className="rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white" disabled={savingAddress} onClick={() => void removeAddress(address.id)}>{t('addresses.confirmDeleteAction')}</button><button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setDeletingAddressId('')}>{t('addresses.cancel')}</button></div></div>}
             </li>)}
           </ul>
           {showAddressForm && <form className="mt-5 grid max-w-xl gap-3 rounded-xl border border-(--pickaroo-border) p-4" onSubmit={saveAddress}>
@@ -167,7 +167,7 @@ export default function ShopperAccountPage() {
         </section>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link className="btn-brand" to="/mis-pedidos">{t('shopper.viewOrders')}</Link>
-          <button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-semibold" type="button" onClick={() => void signOut()}>{t('shopper.signOut')}</button>
+          <button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-medium" type="button" onClick={() => void signOut()}>{t('shopper.signOut')}</button>
         </div>
       </section>
     </main>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../../../auth/useAuth'
+import { StoreIcon } from '../../../components/StoreIcon'
 import { availableActions } from '../../../dashboard/orders/transitions'
 import type { OrderAction } from '../../../dashboard/orders/transitions'
 import { RELATIVE_TICK_MS, useNow, usePolling } from '../../../dashboard/orders/usePolling'
@@ -103,7 +104,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       to={{ pathname: '/app/sucursal/pedidos', search }}
       aria-label={asPage ? undefined : t('orders.detail.close')}
     >
-      {asPage ? t('orders.detail.back') : <span aria-hidden="true">✕</span>}
+      {asPage ? t('orders.detail.back') : <StoreIcon name="x" size={18} />}
     </Link>
   )
 
@@ -173,7 +174,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </div>
 
       <div>
-        <h2 id="order-detail-title" ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">{t('orders.detail.title', { number: order.number })}</h2>
+        <h2 id="order-detail-title" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{t('orders.detail.title', { number: order.number })}</h2>
         <p className="text-sm text-(--pickaroo-muted)">
           <time dateTime={order.createdAt} title={formatDateTime(order.createdAt, language)}>
             {formatRelativeTime(order.createdAt, now, language)}
@@ -208,13 +209,13 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </dl>
 
       <section aria-labelledby="order-items-title">
-        <h3 id="order-items-title" className="mb-2 text-sm font-bold tracking-wide text-(--pickaroo-muted) uppercase">{t('orders.detail.items')}</h3>
+        <h3 id="order-items-title" className="mb-2 text-sm font-semibold text-(--pickaroo-muted)">{t('orders.detail.items')}</h3>
         <ul className="flex flex-col divide-y divide-(--pickaroo-border) rounded-xl border border-(--pickaroo-border)">
           {order.items.map((item, index) => (
-            <li key={index} className="flex flex-col gap-0.5 px-3 py-2 text-sm">
+            <li key={index} className="flex flex-col gap-1 px-3 py-2 text-sm">
               <div className="flex justify-between gap-2">
-                <span className="font-semibold">{item.name}</span>
-                <span className="font-semibold whitespace-nowrap">{money(item.lineTotal)}</span>
+                <span className="font-medium">{item.name}</span>
+                <span className="font-medium whitespace-nowrap">{money(item.lineTotal)}</span>
               </div>
               <div className="text-(--pickaroo-muted)">
                 {item.quantity}
@@ -245,8 +246,8 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
         <dd className="text-right">{order.discountTotal > 0 ? t('orders.detail.negative', { amount: money(order.discountTotal) }) : money(0)}</dd>
         <dt className="text-(--pickaroo-muted)">{t('orders.detail.deliveryFee')}</dt>
         <dd className="text-right">{money(order.deliveryFee)}</dd>
-        <dt className="border-t border-(--pickaroo-border) pt-1 font-bold">{t('orders.detail.total')}</dt>
-        <dd className="border-t border-(--pickaroo-border) pt-1 text-right font-bold">{money(order.total)}</dd>
+        <dt className="border-t border-(--pickaroo-border) pt-1 font-medium">{t('orders.detail.total')}</dt>
+        <dd className="border-t border-(--pickaroo-border) pt-1 text-right font-medium">{money(order.total)}</dd>
       </dl>
 
       <OrderStatusHistory />
@@ -266,7 +267,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
             }
           }}
         >
-          <p id="cancel-title" className="font-bold text-red-900">{t('orders.cancel.title', { number: order.number })}</p>
+          <p id="cancel-title" className="font-medium text-red-900">{t('orders.cancel.title', { number: order.number })}</p>
           <p id="cancel-text" className="text-sm text-red-900">{t('orders.cancel.text')}</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-danger" type="button" disabled={pending} onClick={() => void run({ kind: 'cancel' })}>{t('orders.cancel.confirm')}</button>

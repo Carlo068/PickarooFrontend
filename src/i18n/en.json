@@ -130,14 +130,14 @@
     "profile": "Profile",
     "cart": "Cart",
     "storeNav": "Store navigation",
-    "categories": "CATEGORIES",
-    "home": "HOME",
-    "shop": "SHOP",
-    "offers": "DEALS",
-    "favoritesLink": "FAVORITES",
-    "lists": "MY LISTS",
+    "categories": "Categories",
+    "home": "Home",
+    "shop": "Shop",
+    "offers": "Deals",
+    "favoritesLink": "Favorites",
+    "lists": "My lists",
     "me": "ME",
-    "delivery": "DELIVERY",
+    "delivery": "Delivery",
     "login": "Sign in"
   },
   "footer": {
@@ -147,12 +147,12 @@
   },
   "shopper": {
     "accountTitle": "My account",
-    "accountKicker": "YOUR PROFILE",
+    "accountKicker": "Your profile",
     "orderTitle": "Order details | Pickaroo",
     "ordersTitle": "My orders",
-    "backToStore": "← Back to store",
-    "backToOrders": "← Back to my orders",
-    "backToAccount": "← My account",
+    "backToStore": "Back to store",
+    "backToOrders": "Back to my orders",
+    "backToAccount": "My account",
     "viewOrders": "View my orders",
     "signOut": "Sign out",
     "emptyTitle": "You don't have any orders yet",
@@ -212,33 +212,35 @@
     "goTo": "Go to banner {{number}}",
     "pause": "Pause promotions rotation",
     "resume": "Resume promotions rotation",
+    "pauseShort": "Pause",
+    "resumeShort": "Play",
     "mascotAlt": "Pickaroo kangaroo",
     "best": {
-      "eyebrow": "THE BEST OF YOUR DAY",
+      "eyebrow": "The best of your day",
       "title": "Shop more.\nEnjoy more.",
       "description": "A curated selection to make your life easier.",
       "action": "Explore now"
     },
     "fresh": {
-      "eyebrow": "FRESH WEEK",
+      "eyebrow": "Fresh week",
       "title": "Essential\nfreshness.",
       "description": "Fruit, dairy and favorites to fill your week.",
       "action": "See fresh picks"
     },
     "pantry": {
-      "eyebrow": "PICKAROO AT HOME",
+      "eyebrow": "Pickaroo at home",
       "title": "Your pantry,\nsorted.",
       "description": "Everything you need, in a single order.",
       "action": "Build my pantry"
     },
     "deals": {
-      "eyebrow": "PICKAROO DEALS",
+      "eyebrow": "Pickaroo deals",
       "title": "More value\nin every purchase.",
       "description": "Take advantage of selected discounts for a limited time.",
       "action": "See deals"
     },
     "delivery": {
-      "eyebrow": "DELIVERY AT YOUR PACE",
+      "eyebrow": "Delivery at your pace",
       "title": "Delivery or\npickup.",
       "description": "Choose how to receive your products and we do the rest.",
       "action": "Choose delivery"
@@ -346,18 +348,18 @@
     "cancel": "Cancel edit"
   },
   "portfolios": {
-    "kicker": "PICKAROO COLLECTIONS",
+    "kicker": "Pickaroo collections",
     "title": "Shop by moment",
-    "seeAll": "See all →",
-    "weekKicker": "FOR YOUR WEEK",
+    "seeAll": "See all",
+    "weekKicker": "For your week",
     "weekTitle": "Essential\nfreshness",
-    "weekAction": "Fruit, dairy and more →",
-    "pantryKicker": "FOR YOUR PANTRY",
+    "weekAction": "Fruit, dairy and more",
+    "pantryKicker": "For your pantry",
     "pantryTitle": "Everyday\nfavorites",
-    "pantryAction": "All set at home →",
-    "enjoyKicker": "TO ENJOY",
+    "pantryAction": "All set at home",
+    "enjoyKicker": "To enjoy",
     "enjoyTitle": "A moment\nfor you",
-    "enjoyAction": "Coffee and treats →"
+    "enjoyAction": "Coffee and treats"
   },
   "storefrontContent": {
     "loading": "Loading collections and portfolios...",
@@ -365,9 +367,9 @@
     "emptyPortfolios": "New collections will be here soon."
   },
   "categories": {
-    "kicker": "EXPLORE PICKAROO",
+    "kicker": "Explore Pickaroo",
     "title": "Shop by category",
-    "seeAll": "See all →",
+    "seeAll": "See all",
     "all": "All",
     "loading": "Loading categories...",
     "error": "We could not load the categories."
@@ -388,7 +390,7 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {{page}}",
-    "kicker": "PICKAROO SELECTION",
+    "kicker": "Pickaroo selection",
     "title": "New favorites",
     "searchPlaceholder": "Search the catalog...",
     "searchLabel": "Search the catalog",
@@ -419,9 +421,9 @@
     "noImage": "No image"
   },
   "deliveryCard": {
-    "kicker": "CHOOSE HOW TO RECEIVE IT",
+    "kicker": "Choose how to receive it",
     "deliveryTitle": "Your groceries, right to your door.",
-    "deliveryText": "Fast delivery, real-time tracking and zero hassle.",
+    "deliveryText": "Fast delivery with real-time tracking.",
     "pickupTitle": "Pick up your order whenever you like.",
     "pickupText": "We prepare your order and leave it ready at your nearest Pickaroo.",
     "deliveryOption": "Delivery",
@@ -430,7 +432,7 @@
     "pickupPrice": "Free"
   },
   "personal": {
-    "kicker": "YOUR PICKAROO",
+    "kicker": "Your Pickaroo",
     "title": "Everything in one place.",
     "text": "Save favorites, build lists for your week and check your orders from your profile.",
     "favorites": "Favorites",
@@ -493,14 +495,14 @@
     "createAccount": "Create a customer account",
     "password": "Password",
     "submit": "Sign in",
-    "backToStore": "← Back to the store",
+    "backToStore": "Back to the store",
     "submitting": "Signing in...",
     "sessionExpired": "Your session expired, sign in again.",
     "takingLonger": "The server is taking longer than usual. Please wait a moment.",
     "requestTimedOut": "The server took too long to respond. Please try again shortly."
   },
   "adminReports": {
-    "kicker": "STORE PERFORMANCE",
+    "kicker": "Store performance",
     "title": "Reports",
     "description": "Review delivered sales and package component demand for the selected store and date range.",
     "fromUtc": "From (UTC)",
@@ -538,7 +540,7 @@
     "inPackages": "Bundle types"
   },
   "adminStores": {
-    "kicker": "PICKAROO OPERATIONS",
+    "kicker": "Pickaroo operations",
     "title": "Branches",
     "description": "Manage store branches, their service details, and delivery rules used by the storefront.",
     "newTitle": "Add a branch",
@@ -637,7 +639,7 @@
     "resentStale": "The invitation was resent to {{email}}, but the list could not be refreshed. Reload the page to see it up to date."
   },
   "storeStaff": {
-    "kicker": "BRANCH OPERATIONS",
+    "kicker": "Branch operations",
     "title": "My staff",
     "description": "Assign staff to each branch and manage their role. Access changes sign out the affected account's active sessions.",
     "loadingStores": "Loading available branches…",
@@ -682,7 +684,7 @@
     "confirm": "Confirm"
   },
   "deliveryMap": {
-    "kicker": "DELIVERY OPERATIONS",
+    "kicker": "Delivery operations",
     "title": "Active deliveries",
     "description": "Follow orders on the way and each driver's latest reported location. The map refreshes automatically.",
     "summary": "Delivery overview",
@@ -715,7 +717,7 @@
     "selectedWithoutLocation": "This delivery has not reported a location yet."
   },
   "adminAudit": {
-    "kicker": "SECURITY AND OVERSIGHT",
+    "kicker": "Security and oversight",
     "title": "Audit log",
     "description": "Review the system's immutable activity log. Access is validated by the backend audit permission.",
     "summary": "Daily summary",
@@ -744,7 +746,7 @@
     "values": { "SECURITY": "Security", "ADMIN": "Administration", "CATALOG": "Catalog", "ORDER": "Orders", "ADMINISTRATOR": "Administrator", "STAFF": "Staff", "DELIVERY": "Delivery" }
   },
   "applicationReview": {
-    "kicker": "STORE ONBOARDING",
+    "kicker": "Store onboarding",
     "interior": "unit {{number}}",
     "description": "Review store applications: check their data and documents, request changes, reject or approve.",
     "retry": "Retry",
@@ -929,7 +931,7 @@
     }
   },
   "adminUsers": {
-    "kicker": "PICKAROO OPERATIONS",
+    "kicker": "Pickaroo operations",
     "title": "Users and roles",
     "description": "View Pickaroo's shared accounts and manage the roles and branches the backend uses to authorize each operation.",
     "directory": "Account directory",
@@ -992,7 +994,7 @@
     "title": "Pickaroo dashboard",
     "backToStore": "Go to the store",
     "menuLabel": "Dashboard menu",
-    "welcome": "Hello, {{name}}",
+    "welcome": "Dashboard for {{name}}",
     "welcomeText": "Pick a section to get started.",
     "noScreens": "You have no sections available yet.",
     "open": "Open",
@@ -1219,7 +1221,7 @@
       "panel": "Order detail",
       "title": "Order {{number}}",
       "loading": "Loading order...",
-      "back": "← Back to orders",
+      "back": "Back to orders",
       "close": "Close detail",
       "store": "Store",
       "customer": "Customer",
@@ -1525,7 +1527,7 @@
       "employeeDataAuthorization": "Employee data authorisation"
     },
     "submitted": {
-      "title": "We received your application!",
+      "title": "We received your application",
       "text": "We will review it and write to the email you verified. You can check its status from this tab at any time.",
       "statusLink": "See my application status"
     },
@@ -1555,7 +1557,7 @@
       "SUBMITTED": "We received it and will start reviewing it soon.",
       "IN_REVIEW": "We are reviewing your details.",
       "CHANGES_REQUESTED": "We need you to correct some details and submit it again.",
-      "APPROVED": "Your store was approved! We emailed you the next steps.",
+      "APPROVED": "Your store was approved. We emailed you the next steps.",
       "REJECTED": "We could not approve your application. We emailed you the reason."
     },
     "warnings": {

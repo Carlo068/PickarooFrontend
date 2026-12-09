@@ -67,14 +67,14 @@ function Modal({ titleId, title, busy, onClose, children }: { titleId: string; t
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="presentation">
       <section ref={dialog} className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-(--pickaroo-panel) p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trapTab}>
-        <h2 id={titleId} className="text-xl font-bold">{title}</h2>
+        <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
         {children}
       </section>
     </div>
   )
 }
 
-const buttonClass = 'rounded-lg px-4 py-2 font-semibold disabled:opacity-50'
+const buttonClass = 'rounded-lg px-4 py-2 font-medium disabled:opacity-50'
 const primary = `${buttonClass} bg-(--pickaroo-coral) text-white`
 const secondary = `${buttonClass} border border-(--pickaroo-border)`
 
@@ -218,21 +218,21 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
           <div className="mt-4 flex flex-col gap-4">
             {reasons.map((item, index) => (
               <fieldset key={item.id} className="rounded-xl border border-(--pickaroo-border) p-3">
-                <legend className="px-1 text-sm font-semibold">{t('applicationReview.changes.reasonN', { number: index + 1 })}</legend>
-                <label className="block text-sm font-semibold" htmlFor={`reason-section-${item.id}`}>{t('applicationReview.changes.section')}</label>
+                <legend className="px-1 text-sm font-medium">{t('applicationReview.changes.reasonN', { number: index + 1 })}</legend>
+                <label className="block text-sm font-medium" htmlFor={`reason-section-${item.id}`}>{t('applicationReview.changes.section')}</label>
                 <select id={`reason-section-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) bg-white px-3 py-2" value={item.section} onChange={event => patchReason(item.id, { section: event.target.value as StoreApplicationReviewSection })}>
                   {SECTIONS.map(section => <option key={section} value={section}>{t(`applicationReview.sections.${section}`)}</option>)}
                 </select>
-                <label className="mt-3 block text-sm font-semibold" htmlFor={`reason-field-${item.id}`}>{t('applicationReview.changes.field')}</label>
+                <label className="mt-3 block text-sm font-medium" htmlFor={`reason-field-${item.id}`}>{t('applicationReview.changes.field')}</label>
                 <input id={`reason-field-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" maxLength={MAX_FIELD} placeholder="company.rfc" value={item.field} onChange={event => patchReason(item.id, { field: event.target.value })} />
-                <label className="mt-3 block text-sm font-semibold" htmlFor={`reason-message-${item.id}`}>{t('applicationReview.changes.message')}</label>
+                <label className="mt-3 block text-sm font-medium" htmlFor={`reason-message-${item.id}`}>{t('applicationReview.changes.message')}</label>
                 <textarea id={`reason-message-${item.id}`} className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" rows={3} maxLength={MAX_MESSAGE} value={item.message} aria-invalid={invalid && !item.message.trim()} onChange={event => patchReason(item.id, { message: event.target.value })} />
                 {invalid && !item.message.trim() && <p className="mt-1 text-sm text-red-800" role="alert">{t('applicationReview.messageRequired')}</p>}
-                {reasons.length > 1 && <button className="mt-2 text-sm font-semibold underline" type="button" onClick={() => setReasons(list => list.filter(entry => entry.id !== item.id))}>{t('applicationReview.changes.remove', { number: index + 1 })}</button>}
+                {reasons.length > 1 && <button className="mt-2 text-sm font-medium underline" type="button" onClick={() => setReasons(list => list.filter(entry => entry.id !== item.id))}>{t('applicationReview.changes.remove', { number: index + 1 })}</button>}
               </fieldset>
             ))}
           </div>
-          {reasons.length < MAX_REASONS && <button className="mt-3 text-sm font-semibold underline" type="button" onClick={() => { setReasons(list => [...list, { id: nextId, section: 'COMPANY', field: '', message: '' }]); setNextId(value => value + 1) }}>{t('applicationReview.changes.add')}</button>}
+          {reasons.length < MAX_REASONS && <button className="mt-3 text-sm font-medium underline" type="button" onClick={() => { setReasons(list => [...list, { id: nextId, section: 'COMPANY', field: '', message: '' }]); setNextId(value => value + 1) }}>{t('applicationReview.changes.add')}</button>}
           {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className={secondary} type="button" disabled={busy} onClick={() => setDialog(null)}>{t('applicationReview.cancel')}</button>
@@ -244,7 +244,7 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
       {hasActions && dialog === 'reject' && (
         <Modal titleId="reject-title" title={t('applicationReview.reject.title')} busy={busy} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.reject.help')}</p>
-          <label className="mt-4 block text-sm font-semibold" htmlFor="reject-reason">{t('applicationReview.reject.reason')}</label>
+          <label className="mt-4 block text-sm font-medium" htmlFor="reject-reason">{t('applicationReview.reject.reason')}</label>
           <textarea id="reject-reason" className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" rows={4} maxLength={MAX_MESSAGE} value={reason} aria-invalid={invalid && !reason.trim()} onChange={event => setReason(event.target.value)} />
           {invalid && !reason.trim() && <p className="mt-1 text-sm text-red-800" role="alert">{t('applicationReview.messageRequired')}</p>}
           {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}

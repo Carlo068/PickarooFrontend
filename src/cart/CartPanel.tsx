@@ -25,7 +25,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
   const ready = !!cart?.quote?.quoteId && !cart.unavailable.length && !cart.quoteError
   return (
     <section id="carrito" className="storefront-inner py-6" aria-labelledby="cart-heading">
-      <h2 id="cart-heading" className="text-2xl font-bold">{t('navbar.cart')}</h2>
+      <h2 id="cart-heading" className="text-2xl font-semibold">{t('navbar.cart')}</h2>
       {busy && <p role="status">{t('auth.loading')}</p>}
       {error && <div role="alert">{errorMessage(error)} <button type="button" disabled={busy} onClick={state.retry}>{t('catalog.retry')}</button></div>}
       {cart?.itemCount === 0 && <section className="mx-auto mt-6 grid max-w-xl justify-items-center rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) px-6 py-10 text-center" role="status" aria-labelledby="cart-empty-title">
@@ -34,7 +34,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
             <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2ZM7.17 14.75l.03-.12.9-1.63h7.45c.75 0 1.4-.41 1.75-1.03l3.86-7.01A1 1 0 0 0 20.29 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 7 16h12v-2H7.42c-.14 0-.25-.11-.25-.25ZM6.16 5h12.43l-2.76 5H8.53L6.16 5Z" />
           </svg>
         </span>
-        <h3 id="cart-empty-title" className="mt-5 text-xl font-bold">{t('cart.empty')}</h3>
+        <h3 id="cart-empty-title" className="mt-5 text-xl font-semibold">{t('cart.empty')}</h3>
         <p className="mt-2 max-w-sm text-(--pickaroo-muted)">{t('cart.emptyHint')}</p>
         <Link className="btn-brand mt-5 inline-flex min-h-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--pickaroo-orange)" to={{ pathname: '/', search: location.search, hash: 'catalogo' }}>{t('cart.emptyAction')}</Link>
       </section>}
@@ -62,7 +62,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       {state.mode === 'DELIVERY' && !!cart?.itemCount && <div className="my-3">
         {addressesQuery.loading && <p role="status">{t('auth.loading')}</p>}
         {addressesQuery.error && <p role="alert">{errorMessage(addressesQuery.error)}</p>}
-        {!addressesQuery.loading && !addresses.length && <p>{t('cart.noAddresses')} <Link className="font-semibold text-(--pickaroo-orange) underline" to="/cuenta">{t('addresses.manage')}</Link></p>}
+        {!addressesQuery.loading && !addresses.length && <p>{t('cart.noAddresses')} <Link className="font-medium text-(--pickaroo-orange) underline" to="/cuenta">{t('addresses.manage')}</Link></p>}
         {!!addresses.length && <label className="grid max-w-lg gap-1">{t('cart.address')}
           <select value={addressId} onChange={event => setSelectedAddressId(event.target.value)}>
             {addresses.map(address => <option key={address.id} value={address.id}>{address.label}: {address.street}, {address.city}</option>)}
@@ -73,7 +73,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       {cart?.quote && cart.quote.mode === state.mode && <div className="my-3">
         <p>{t('cart.subtotal')}: {formatMoney(cart.quote.subtotal, i18n.language)}</p>
         {state.mode === 'DELIVERY' && <p>{t('cart.deliveryFeeLabel')}: {formatMoney(cart.quote.deliveryFee, i18n.language)}</p>}
-        <p className="font-bold">{t('cart.total')}: {formatMoney(cart.quote.total, i18n.language)}</p>
+        <p className="font-medium">{t('cart.total')}: {formatMoney(cart.quote.total, i18n.language)}</p>
       </div>}
       {!!cart?.itemCount && <button type="button" className="btn-brand" disabled={busy} onClick={state.review}>{t('cart.review')}</button>}
       {state.reviewed && <p role="status">{t(ready ? 'cart.reviewed' : 'cart.needsReview')}</p>}

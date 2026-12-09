@@ -124,8 +124,8 @@ function AdminStoresPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-(--pickaroo-coral)">{t('adminStores.kicker')}</p>
-        <h1 className="mt-1 text-2xl font-bold">{t('adminStores.title')}</h1>
+        <p className="text-sm font-medium text-(--pickaroo-coral)">{t('adminStores.kicker')}</p>
+        <h1 className="mt-1 text-2xl font-semibold">{t('adminStores.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-(--pickaroo-muted)">{t('adminStores.description')}</p>
       </header>
 
@@ -135,7 +135,7 @@ function AdminStoresPage() {
       <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="store-form-heading">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="store-form-heading" className="text-lg font-bold">{t(editingId ? 'adminStores.editTitle' : 'adminStores.newTitle')}</h2>
+            <h2 id="store-form-heading" className="text-lg font-semibold">{t(editingId ? 'adminStores.editTitle' : 'adminStores.newTitle')}</h2>
             <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminStores.formDescription')}</p>
           </div>
           {editingId && <button type="button" className="btn-secondary" onClick={resetForm}>{t('adminStores.cancelEdit')}</button>}
@@ -162,28 +162,28 @@ function AdminStoresPage() {
 
       <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="store-list-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 id="store-list-heading" className="text-lg font-bold">{t('adminStores.listTitle')}</h2><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminStores.listDescription')}</p></div>
+          <div><h2 id="store-list-heading" className="text-lg font-semibold">{t('adminStores.listTitle')}</h2><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminStores.listDescription')}</p></div>
           {stores.data && <span className="rounded-full bg-(--pickaroo-page) px-3 py-1 text-sm">{t('adminStores.count', { count: rows.length })}</span>}
         </div>
         {stores.loading && !stores.data ? <p className="py-8 text-sm text-(--pickaroo-muted)" role="status">{t('adminStores.loading')}</p> : stores.error && !stores.data ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert"><p>{errorMessage(stores.error)}</p><button className="mt-2 font-semibold underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert"><p>{errorMessage(stores.error)}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>
         ) : rows.length === 0 ? (
           <div className="rounded-xl bg-(--pickaroo-page) p-8 text-center"><h3 className="font-semibold">{t('adminStores.emptyTitle')}</h3><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminStores.emptyText')}</p></div>
         ) : (
           <>
-          {stores.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('adminStores.staleData')}</p><button className="mt-2 font-semibold underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>}
+          {stores.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="alert"><p>{t('adminStores.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>}
           <div className="overflow-x-auto rounded-xl border border-(--pickaroo-border)">
-            <table className="w-full min-w-[56rem] text-left text-sm">
+            <table className="w-full min-w-224 text-left text-sm">
               <caption className="sr-only">{t('adminStores.listTitle')}</caption>
-              <thead className="bg-(--pickaroo-page) text-xs uppercase text-(--pickaroo-muted)"><tr><th className="px-3 py-3">{t('adminStores.name')}</th><th className="px-3 py-3">{t('adminStores.address')}</th><th className="px-3 py-3">{t('adminStores.phone')}</th><th className="px-3 py-3 text-right">{t('adminStores.deliveryFee')}</th><th className="px-3 py-3">{t('adminStores.status')}</th><th className="px-3 py-3">{t('adminStores.actions')}</th></tr></thead>
+              <thead className="bg-(--pickaroo-page) text-xs text-(--pickaroo-muted)"><tr><th className="px-3 py-3">{t('adminStores.name')}</th><th className="px-3 py-3">{t('adminStores.address')}</th><th className="px-3 py-3">{t('adminStores.phone')}</th><th className="px-3 py-3 text-right">{t('adminStores.deliveryFee')}</th><th className="px-3 py-3">{t('adminStores.status')}</th><th className="px-3 py-3">{t('adminStores.actions')}</th></tr></thead>
               <tbody className="divide-y divide-(--pickaroo-border)">{rows.map(store => (
                 <tr key={store.id}>
-                  <th scope="row" className="px-3 py-3 font-semibold">{store.name}<span className="mt-1 block text-xs font-normal text-(--pickaroo-muted)">{store.schedule || t('adminStores.noSchedule')}</span></th>
+                  <th scope="row" className="px-3 py-3 font-medium">{store.name}<span className="mt-1 block text-xs font-normal text-(--pickaroo-muted)">{store.schedule || t('adminStores.noSchedule')}</span></th>
                   <td className="px-3 py-3">{[store.address.street, store.address.city, store.address.state, store.address.zipCode].filter(Boolean).join(', ')}</td>
                   <td className="px-3 py-3">{store.phone || '—'}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatMoney(store.deliveryFee, i18n.language)}</td>
-                  <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${store.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>{t(store.isActive ? 'adminStores.active' : 'adminStores.inactive')}</span></td>
-                  <td className="px-3 py-3"><div className="flex gap-3"><button className="font-semibold text-(--pickaroo-coral) underline" type="button" onClick={() => beginEdit(store)}>{t('adminStores.edit')}</button><button className="font-semibold underline" type="button" onClick={() => void toggleActive(store)} disabled={updateState.loading}>{t(store.isActive ? 'adminStores.deactivate' : 'adminStores.activate')}</button></div></td>
+                  <td className="px-3 py-3"><span className={`rounded-full px-3 py-1 text-xs font-medium ${store.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-700'}`}>{t(store.isActive ? 'adminStores.active' : 'adminStores.inactive')}</span></td>
+                  <td className="px-3 py-3"><div className="flex gap-3"><button className="font-medium text-(--pickaroo-coral) underline" type="button" onClick={() => beginEdit(store)}>{t('adminStores.edit')}</button><button className="font-medium underline" type="button" onClick={() => void toggleActive(store)} disabled={updateState.loading}>{t(store.isActive ? 'adminStores.deactivate' : 'adminStores.activate')}</button></div></td>
                 </tr>
               ))}</tbody>
             </table>
