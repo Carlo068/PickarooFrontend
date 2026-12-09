@@ -14,6 +14,7 @@ import {
 import type { StoreStaffQuery as StoreStaffResult } from '../../../gql/graphql'
 import { useDocumentTitle } from '../../../i18n/useDocumentTitle'
 import { useCurrentStore } from '../../../dashboard/useCurrentStore'
+import StoreInvitationsSection from './StoreInvitationsSection'
 
 const PAGE_SIZE = 100
 const STAFF_ROLES: UserRole[] = ['STAFF', 'DELIVERY', 'MANAGER']
@@ -182,6 +183,8 @@ function StoreStaffPage() {
               </>
             )}
           </section>
+
+          <StoreInvitationsSection key={storeId} storeId={storeId} />
         </>
       )}
 

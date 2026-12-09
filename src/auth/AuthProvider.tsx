@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { hasErrorCode } from '../graphql/errors'
 import { LoginMutation, LogoutMutation, SessionQuery } from '../graphql/operations'
 import { AuthContext } from './AuthContext'
-import type { AuthAccess, AuthContextValue, AuthStatus, AuthUser } from './AuthContext'
+import type { AuthAccess, AuthContextValue, AuthStatus, AuthUser, SessionPayload } from './AuthContext'
 import type { MenuNode } from './menu'
 import { onSessionExpired } from './sessionEvents'
 import { clearRefreshToken, clearToken, getRefreshToken, getToken, isTokenExpired, saveSessionToken } from './tokenStorage'
@@ -159,6 +159,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [client],
   )
 
+  const adoptSession = useCallback(
+    async ({ token, expiresIn, refreshToken, user, access, menu }: SessionPayload) => {
+      // The API revoked the account's earlier sessions: the new tokens replace the stored ones, and data cached for
+      // a previous identity must not outlive the switch.
+      generation.current++
+      saveSessionToken(token, expiresIn, refreshToken)
+      await dropCache()
+      setSessionExpired(false)
+      setState({ status: 'signedIn', user, access, menu, unreachable: false, explicitSignOut: false })
+    },
+    [dropCache],
+  )
+
   const signOut = useCallback(async () => {
     const token = getToken()
     generation.current++
@@ -194,8 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [restore])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, sessionExpired, clearSessionExpired, signIn, signOut, retry, updateUserProfile }),
-    [state, sessionExpired, clearSessionExpired, signIn, signOut, retry, updateUserProfile],
+    () => ({ ...state, sessionExpired, clearSessionExpired, signIn, adoptSession, signOut, retry, updateUserProfile }),
+    [state, sessionExpired, clearSessionExpired, signIn, adoptSession, signOut, retry, updateUserProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

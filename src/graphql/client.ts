@@ -4,6 +4,7 @@ import { ErrorLink } from '@apollo/client/link/error'
 import { clearTokenIfMatches, getRefreshToken, getToken, saveSessionToken } from '../auth/tokenStorage'
 import { emitSessionExpired } from '../auth/sessionEvents'
 import { hasErrorCode } from './errors'
+import { INVITATION_PUBLIC_OPERATIONS } from '../invitation/operations'
 import { STORE_APPLICATION_OPERATIONS } from '../storeApplication/operations'
 import { LOCALLY_HANDLED_OPERATIONS } from './operations'
 import { resolveGraphqlUrl } from './url'
@@ -14,9 +15,10 @@ export function graphqlUrl(): string {
   return resolveGraphqlUrl(import.meta.env.VITE_GRAPHQL_URL, import.meta.env.PROD)
 }
 
-const isAnonymous = (operationName: string | undefined) => STORE_APPLICATION_OPERATIONS.includes(operationName ?? '')
+const isAnonymous = (operationName: string | undefined) =>
+  STORE_APPLICATION_OPERATIONS.includes(operationName ?? '') || INVITATION_PUBLIC_OPERATIONS.includes(operationName ?? '')
 
-/** Adds `Authorization: Bearer <token>` only when a token is stored, never to the public store application operations. */
+/** Adds `Authorization: Bearer <token>` only when a token is stored, never to the public store application and invitation operations. */
 export const authLink = new SetContextLink(({ headers }, operation) => {
   if (isAnonymous(operation.operationName)) return { headers }
   const token = getToken()

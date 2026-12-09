@@ -8,7 +8,8 @@
     "noAccessTitle": "Pickaroo | Sin acceso al panel",
     "storeApplicationTitle": "Pickaroo | Registra tu tienda",
     "storeApplicationStatusTitle": "Pickaroo | Estado de tu solicitud",
-    "legalTitle": "Pickaroo | {{document}}"
+    "legalTitle": "Pickaroo | {{document}}",
+    "invitationTitle": "Pickaroo | Tu invitación"
   },
   "language": {
     "label": "Idioma",
@@ -64,6 +65,55 @@
     "saveEmail": "Solicitar cambio de correo",
     "emailPending": "Confirma el nuevo correo desde tu bandeja antes de usarlo para iniciar sesión.",
     "registerStore": "¿Tienes una tienda? Regístrala"
+  },
+  "invitation": {
+    "title": "Te invitaron a Pickaroo",
+    "loading": "Cargando tu invitación…",
+    "tradeName": "Tienda",
+    "stores": "Sucursales",
+    "role": "Rol",
+    "roles": {
+      "OWNER": "Propietario",
+      "MANAGER": "Gerente",
+      "STAFF": "Personal de sucursal",
+      "DELIVERY": "Repartidor",
+      "ADMIN": "Administrador",
+      "CUSTOMER": "Cliente",
+      "UNKNOWN": "otro rol"
+    },
+    "emailLabel": "Correo de la invitación",
+    "emailHint": "Tu cuenta usa este correo y no se puede cambiar.",
+    "reenterPassword": "Vuelve a escribir tu contraseña y su confirmación para intentarlo de nuevo.",
+    "privacyNotice": "Leí y acepto el aviso de privacidad.",
+    "privacyVersion": "Versión {{version}}",
+    "readText": "(leer el texto)",
+    "createAndAccept": "Crear cuenta y aceptar",
+    "accept": "Aceptar invitación",
+    "accepting": "Aceptando…",
+    "accountExists": "El correo {{email}} ya tiene una cuenta de Pickaroo. Inicia sesión con esa cuenta para aceptar la invitación.",
+    "signIn": "Iniciar sesión para aceptar",
+    "signedInAs": "Iniciaste sesión como {{email}}. Acepta la invitación para sumar este rol a tu cuenta.",
+    "otherAccount": "Iniciaste sesión con otra cuenta. Cierra esa sesión e inicia con {{email}} para aceptar la invitación.",
+    "switchAccount": "Cerrar sesión e iniciar con ese correo",
+    "retry": "Reintentar",
+    "backToStore": "Ir a la tienda",
+    "notFound": {
+      "title": "Invitación no válida",
+      "text": "Este enlace no es válido o ya lo reemplazó una invitación más reciente. Usa el enlace del último correo que recibiste."
+    },
+    "expired": {
+      "title": "La invitación venció",
+      "text": "Pide a tu propietario de tienda, o a Pickaroo, que te envíe una invitación nueva."
+    },
+    "used": {
+      "title": "Esta invitación ya se usó",
+      "text": "Ya fue aceptada. Inicia sesión para entrar a tu cuenta."
+    },
+    "fieldErrors": {
+      "nameRequired": "Escribe tu nombre.",
+      "nameTooLong": "El nombre debe tener 120 caracteres o menos.",
+      "privacyRequired": "Acepta el aviso de privacidad para continuar."
+    }
   },
   "navbar": {
     "promo": "Envío gratis en pedidos mayores a $499",
@@ -572,6 +622,20 @@
     "invalidHours": "La hora de apertura debe ser anterior a la hora de cierre.",
     "validationHint": "La API valida zona horaria, capacidad, duración y horarios antes de guardar."
   },
+  "storeInvitations": {
+    "title": "Invitaciones",
+    "description": "Invitaciones pendientes de esta sucursal. Al reenviar se genera un enlace nuevo con 7 días más y el anterior deja de servir.",
+    "loading": "Cargando invitaciones…",
+    "retry": "Reintentar",
+    "empty": "No hay invitaciones pendientes.",
+    "expires": "Vence {{date}}",
+    "expired": "Venció el {{date}}",
+    "emailFailed": "No se pudo enviar el correo",
+    "resend": "Reenviar",
+    "resending": "Reenviando…",
+    "resent": "Se reenvió la invitación a {{email}}.",
+    "resentStale": "Se reenvió la invitación a {{email}}, pero no pudimos actualizar la lista. Recarga la página para verla al día."
+  },
   "storeStaff": {
     "kicker": "OPERACIÓN DE SUCURSAL",
     "title": "Mi personal",
@@ -988,6 +1052,13 @@
     "FORBIDDEN": "No tienes permiso para hacer esto.",
     "SERVICE_UNAVAILABLE": "El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.",
     "VALIDATION_ERROR": "Revisa los datos que escribiste e intenta de nuevo.",
+    "INVITATION_NOT_FOUND": "Esta invitación no es válida.",
+    "INVITATION_EXPIRED": "Esta invitación venció. Pide una nueva.",
+    "INVITATION_USED": "Esta invitación ya se usó.",
+    "INVITATION_ACCOUNT_EXISTS": "Ese correo ya tiene una cuenta. Inicia sesión para aceptar la invitación.",
+    "INVITATION_EMAIL_MISMATCH": "Esta invitación es para otro correo. Inicia sesión con la cuenta invitada.",
+    "INVITATION_ROLE_CONFLICT": "Tu cuenta ya tiene el rol {{currentRole}} y esta invitación es para {{role}}. Pide ayuda a tu propietario de tienda o a Pickaroo.",
+    "INVITATION_STORE_OWNER_CHANGED": "La sucursal de esta invitación ya tiene otro propietario. Pide a un administrador de Pickaroo que lo resuelva.",
     "NETWORK": "No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.",
     "UNKNOWN": "Algo salió mal. Intenta de nuevo.",
     "NOT_FOUND": "No encontramos lo que buscas. Puede que ya no exista.",

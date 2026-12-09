@@ -8,7 +8,8 @@
     "noAccessTitle": "Pickaroo | No dashboard access",
     "storeApplicationTitle": "Pickaroo | Register your store",
     "storeApplicationStatusTitle": "Pickaroo | Application status",
-    "legalTitle": "Pickaroo | {{document}}"
+    "legalTitle": "Pickaroo | {{document}}",
+    "invitationTitle": "Pickaroo | Your invitation"
   },
   "language": {
     "label": "Language",
@@ -64,6 +65,55 @@
     "saveEmail": "Request email change",
     "emailPending": "Verify the new email from your inbox before it becomes your login email.",
     "registerStore": "Have a store? Register it"
+  },
+  "invitation": {
+    "title": "You are invited to Pickaroo",
+    "loading": "Loading your invitation…",
+    "tradeName": "Store",
+    "stores": "Branches",
+    "role": "Role",
+    "roles": {
+      "OWNER": "Owner",
+      "MANAGER": "Manager",
+      "STAFF": "Branch staff",
+      "DELIVERY": "Delivery driver",
+      "ADMIN": "Administrator",
+      "CUSTOMER": "Customer",
+      "UNKNOWN": "another role"
+    },
+    "emailLabel": "Invitation email",
+    "emailHint": "Your account uses this email and it cannot be changed.",
+    "reenterPassword": "Type your password and its confirmation again to retry.",
+    "privacyNotice": "I have read and accept the privacy notice.",
+    "privacyVersion": "Version {{version}}",
+    "readText": "(read the text)",
+    "createAndAccept": "Create account and accept",
+    "accept": "Accept invitation",
+    "accepting": "Accepting…",
+    "accountExists": "The email {{email}} already has a Pickaroo account. Sign in with that account to accept the invitation.",
+    "signIn": "Sign in to accept",
+    "signedInAs": "You are signed in as {{email}}. Accept the invitation to add this role to your account.",
+    "otherAccount": "You are signed in with a different account. Sign out and sign in with {{email}} to accept the invitation.",
+    "switchAccount": "Sign out and use that email",
+    "retry": "Try again",
+    "backToStore": "Go to the store",
+    "notFound": {
+      "title": "Invalid invitation",
+      "text": "This link is not valid or a newer invitation has replaced it. Use the link in the last email you received."
+    },
+    "expired": {
+      "title": "The invitation expired",
+      "text": "Ask your store owner, or Pickaroo, to send you a new invitation."
+    },
+    "used": {
+      "title": "This invitation was already used",
+      "text": "It has already been accepted. Sign in to get to your account."
+    },
+    "fieldErrors": {
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "The name must be 120 characters or fewer.",
+      "privacyRequired": "Accept the privacy notice to continue."
+    }
   },
   "navbar": {
     "promo": "Free shipping on orders over $499",
@@ -572,6 +622,20 @@
     "invalidHours": "Opening time must be earlier than closing time.",
     "validationHint": "The API validates the time zone, capacity, slot length, and hours before saving."
   },
+  "storeInvitations": {
+    "title": "Invitations",
+    "description": "Pending invitations for this branch. Resending creates a new link with 7 more days and the previous one stops working.",
+    "loading": "Loading invitations…",
+    "retry": "Try again",
+    "empty": "There are no pending invitations.",
+    "expires": "Expires {{date}}",
+    "expired": "Expired on {{date}}",
+    "emailFailed": "The email could not be sent",
+    "resend": "Resend",
+    "resending": "Resending…",
+    "resent": "The invitation was resent to {{email}}.",
+    "resentStale": "The invitation was resent to {{email}}, but the list could not be refreshed. Reload the page to see it up to date."
+  },
   "storeStaff": {
     "kicker": "BRANCH OPERATIONS",
     "title": "My staff",
@@ -988,6 +1052,13 @@
     "FORBIDDEN": "You don't have permission to do this.",
     "SERVICE_UNAVAILABLE": "The service is unavailable right now. Try again in a few minutes.",
     "VALIDATION_ERROR": "Check the data you entered and try again.",
+    "INVITATION_NOT_FOUND": "This invitation is not valid.",
+    "INVITATION_EXPIRED": "This invitation expired. Ask for a new one.",
+    "INVITATION_USED": "This invitation was already used.",
+    "INVITATION_ACCOUNT_EXISTS": "That email already has an account. Sign in to accept the invitation.",
+    "INVITATION_EMAIL_MISMATCH": "This invitation is for a different email. Sign in with the invited account.",
+    "INVITATION_ROLE_CONFLICT": "Your account already has the role {{currentRole}} and this invitation is for {{role}}. Ask your store owner or Pickaroo for help.",
+    "INVITATION_STORE_OWNER_CHANGED": "The branch in this invitation now has a different owner. Ask a Pickaroo administrator to resolve it.",
     "NETWORK": "We could not reach the server. Check your connection and try again.",
     "UNKNOWN": "Something went wrong. Try again.",
     "NOT_FOUND": "We couldn't find what you're looking for. It may no longer exist.",
