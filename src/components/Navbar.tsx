@@ -18,7 +18,7 @@ const searchExampleKey = 'navbar.searchExamples.fruits'
 /** Tab of the store navigation: body text, the current one in ink with a brand underline. */
 function tabClass(active: boolean) {
   return `inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-1 text-sm font-medium whitespace-nowrap transition-colors ${
-    active ? 'border-brand text-ink' : 'border-transparent text-body hover:text-ink'
+    active ? 'border-brand text-text' : 'border-transparent text-body hover:text-text'
   }`
 }
 
@@ -29,7 +29,7 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
   const isOffers = new URLSearchParams(location.search).get('collection') === 'offers'
   return (
     <>
-      <div className="bg-black text-white">
+      <div className="bg-band text-white">
         <p className="page-container flex min-h-9 items-center justify-center gap-2 py-1.5 text-center text-xs sm:text-sm">
           <span aria-hidden="true" className="hidden sm:inline-flex"><StoreIcon name="truck" size={16} /></span>
           <span>{t('navbar.promo')}</span>
@@ -44,7 +44,7 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
           </a>
           <form className="order-3 flex h-12 min-w-0 basis-full items-center gap-2 rounded-full bg-canvas-soft pr-1 pl-4 lg:order-2 lg:mx-auto lg:max-w-xl lg:flex-1 lg:basis-auto" role="search" onSubmit={event => { event.preventDefault(); onSubmitSearch() }}>
             <span aria-hidden="true" className="text-body"><StoreIcon name="search" size={20} /></span>
-            <input className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-body" value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={t(searchExampleKey)} aria-label={t('navbar.searchLabel')} />
+            <input className="h-full min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-body" value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={t(searchExampleKey)} aria-label={t('navbar.searchLabel')} />
             <button className="btn-primary min-h-10 px-4 py-2 text-sm" type="submit">{t('navbar.searchButton')}</button>
           </form>
           <div className="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-3 lg:ml-0 lg:gap-3">

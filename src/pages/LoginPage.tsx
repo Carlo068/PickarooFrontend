@@ -146,7 +146,7 @@ export function LoginPage() {
         <Link className="text-center text-sm font-medium underline underline-offset-4" to="/password-recovery">{t('identity.forgotPassword')}</Link>
         <div className="flex flex-col gap-3 border-t border-canvas-soft pt-5">
           <Link className="btn-secondary" to="/registro">{t('login.createAccount')}</Link>
-          <Link className="text-center text-sm text-body hover:text-ink" to="/">{t('login.backToStore')}</Link>
+          <Link className="text-center text-sm text-body hover:text-text" to="/">{t('login.backToStore')}</Link>
         </div>
       </form>
     </AuthShell>

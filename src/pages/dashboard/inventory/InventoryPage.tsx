@@ -142,7 +142,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
           move the rows, and a live region that already exists is announced reliably when its text appears. */}
       <div role="status" className="min-h-9">
         {unsaved > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning/25 px-3 py-2 text-sm text-ink">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning/25 px-3 py-2 text-sm text-text">
             <span>{t('inventory.unsaved', { count: unsaved })}</span>
             {hidden > 0 && (
               <>
@@ -207,7 +207,7 @@ function InventoryPage() {
       <div className="flex flex-col gap-2">
         <Title />
         <div className="state-box" role="status">
-          <h2 className="text-xl font-bold text-ink">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
+          <h2 className="text-xl font-bold text-text">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
           <p>{t(none ? 'inventory.noStoreText' : 'inventory.pickStoreText')}</p>
         </div>
       </div>

@@ -261,7 +261,7 @@ function CatalogAdminPage() {
 
   return <div className="flex min-w-0 flex-col gap-5">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-bold">{t('adminContent.title')}</h1><p className="mt-1 text-sm text-body">{store?.name ?? t('stores.all')}</p></div><button className="btn-secondary" type="button" disabled={refreshing} onClick={() => void refresh()}>{refreshing ? t('adminContent.loading') : t('inventory.refresh')}</button></header>
-    <nav className="flex flex-wrap gap-2 border-b border-canvas-soft" aria-label={t('adminContent.sections')}>{tabs.map(tab => <button key={tab.id} type="button" className={`-mb-px min-h-11 border-b-2 px-3 py-2 text-sm font-medium ${section === tab.id ? 'border-brand text-ink' : 'border-transparent text-body hover:text-ink'}`} aria-current={section === tab.id ? 'page' : undefined} onClick={() => { setSection(tab.id); setEditId(''); resetMessages() }}>{tab.label}</button>)}</nav>
+    <nav className="flex flex-wrap gap-2 border-b border-canvas-soft" aria-label={t('adminContent.sections')}>{tabs.map(tab => <button key={tab.id} type="button" className={`-mb-px min-h-11 border-b-2 px-3 py-2 text-sm font-medium ${section === tab.id ? 'border-brand text-text' : 'border-transparent text-body hover:text-text'}`} aria-current={section === tab.id ? 'page' : undefined} onClick={() => { setSection(tab.id); setEditId(''); resetMessages() }}>{tab.label}</button>)}</nav>
     {error && <div role="alert" className="rounded-lg bg-negative/10 p-3 text-sm text-negative">{error}</div>}
     {notice && <p role="status" className="rounded-lg bg-positive/10 p-3 text-sm text-positive-ink">{notice}</p>}
 

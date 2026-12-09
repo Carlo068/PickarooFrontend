@@ -73,7 +73,7 @@ export default function ReviewStep({ form, update, view, onEdit }: StepProps & {
         onChange={checked => update(d => { d.consents[consent.field] = checked })}
         label={<>
           {t(`storeApplication.consents.${consent.field}`)}{' '}
-          <Link className="text-ink underline" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
+          <Link className="text-text underline" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
           {versions[consent.field] && <small className="block text-body">{t('storeApplication.review.version', { version: versions[consent.field] })}</small>}
         </>} />)}
     </FieldGroup>

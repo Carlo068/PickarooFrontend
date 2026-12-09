@@ -58,7 +58,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               </span>
               <span className="flex items-center justify-between gap-2 text-sm text-body">
                 {placed(row)}
-                <span className="font-medium text-ink">{formatMoney(row.total, language)}</span>
+                <span className="font-medium text-text">{formatMoney(row.total, language)}</span>
               </span>
             </Link>
           </li>
@@ -90,7 +90,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
             >
               <td className="px-3 py-2 font-medium whitespace-nowrap">
                 <Link
-                  className="hover:text-ink"
+                  className="hover:text-text"
                   to={detailPath(row.id, search)}
                   aria-current={row.id === selectedId ? 'true' : undefined}
                 >

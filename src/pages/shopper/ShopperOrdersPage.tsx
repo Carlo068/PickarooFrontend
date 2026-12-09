@@ -65,7 +65,7 @@ export default function ShopperOrdersPage() {
 
   if (id) return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link className="text-sm text-body hover:text-ink" to={back}>{t('shopper.backToOrders')}</Link>
+      <Link className="text-sm text-body hover:text-text" to={back}>{t('shopper.backToOrders')}</Link>
       {detail.loading && !order ? <p className="py-10" role="status">{t('orders.detail.loading')}</p> : detail.error || !order ? <section className="state-box mt-6" role="alert"><h1>{t('shopper.orderUnavailable')}</h1><p>{t('shopper.orderUnavailableText')}</p></section> : <section className="mt-5 rounded-2xl border border-canvas-soft bg-canvas p-6">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="section-kicker">{order.store.name}</p><h1 ref={orderHeading} tabIndex={-1} className="mt-1 text-2xl font-bold outline-none">{t('shopper.orderNumber', { number: order.number })}</h1><time className="text-sm text-body" dateTime={order.createdAt}>{formatDateTime(order.createdAt, i18n.language)}</time></div><StatusBadge status={cancelledOrder?.id === id ? cancelledOrder.status : order.status} /></div>
         {cancelError != null && <p role="alert" className="mt-4 rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">{errorKey(cancelError) === 'errors.FORBIDDEN_ORDER_CANCEL_DENIED' ? t('shopper.cancelUnavailable') : errorMessage(cancelError)}</p>}
@@ -83,7 +83,7 @@ export default function ShopperOrdersPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link className="text-sm text-body hover:text-ink" to="/cuenta">{t('shopper.backToAccount')}</Link>
+      <Link className="text-sm text-body hover:text-text" to="/cuenta">{t('shopper.backToAccount')}</Link>
       <h1 className="mt-4 text-3xl font-bold">{t('shopper.ordersTitle')}</h1>
       {list.loading && orders.length === 0 ? <p className="py-10" role="status">{t('orders.loading')}</p> : list.error && orders.length === 0 ? <section className="state-box mt-6" role="alert"><h2>{t('orders.loadError')}</h2><button className="btn-brand mt-3" type="button" onClick={() => void list.refetch()}>{t('orders.retry')}</button></section> : orders.length === 0 ? <section className="mt-6 rounded-2xl border border-canvas-soft bg-canvas p-8 text-center"><h2 className="text-xl font-bold">{t('shopper.emptyTitle')}</h2><p className="mt-2 text-body">{t('shopper.emptyText')}</p><Link className="btn-brand mt-5 inline-block" to="/">{t('shopper.shopNow')}</Link></section> : <ul className="mt-6 grid gap-3">{orders.map((row) => <li key={row.id}><Link className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-canvas-soft bg-canvas p-4 text-inherit no-underline hover:border-ink" to={{ pathname: `/mis-pedidos/${row.id}`, search: location.search }}><div><strong>{t('shopper.orderNumber', { number: row.number })}</strong><p className="mt-1 text-sm text-body">{row.store.name} · {formatDateTime(row.createdAt, i18n.language)} · {t('orders.itemCount', { count: row.items.reduce((sum, item) => sum + item.quantity, 0) })}</p></div><div className="flex items-center gap-3"><StatusBadge status={row.status} /><strong>{formatMoney(row.total, i18n.language)}</strong></div></Link></li>)}</ul>}
     </main>

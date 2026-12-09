@@ -34,7 +34,7 @@ function DeliveriesPage() {
   const scopeName = scope.kind === 'all' ? t('stores.all') : store?.name
 
   return <div className="mx-auto flex max-w-7xl flex-col gap-6">
-    <header><p className="text-sm font-medium text-ink">{t('deliveryMap.kicker')}</p><h1 className="mt-1 text-2xl font-bold">{t('deliveryMap.title')}</h1><p className="mt-2 max-w-3xl text-sm text-body">{t('deliveryMap.description')}</p></header>
+    <header><p className="text-sm font-medium text-text">{t('deliveryMap.kicker')}</p><h1 className="mt-1 text-2xl font-bold">{t('deliveryMap.title')}</h1><p className="mt-2 max-w-3xl text-sm text-body">{t('deliveryMap.description')}</p></header>
     {scopeLoading && <p className="state-box" role="status">{t('deliveryMap.loadingScope')}</p>}
     {!scopeLoading && scope.kind === 'none' && <section className="state-box"><strong>{t('deliveryMap.noStoreTitle')}</strong><p>{t('deliveryMap.noStoreText')}</p></section>}
     {canQuery && <>
@@ -58,13 +58,13 @@ function DeliveriesPage() {
               <span className="flex items-center justify-between gap-2"><strong>{t('deliveryMap.order')} {order.number}</strong><span className={`h-3 w-3 rounded-full ${order.driverLocation && order.driverLocation.ageSeconds <= 120 ? 'bg-positive' : 'bg-warning'}`} aria-hidden="true" /></span>
               <span className="mt-1 block text-sm">{order.store.name}</span>
               <span className="mt-1 block text-xs text-body">{order.driver?.name ?? t('deliveryMap.driverUnknown')}</span>
-              {order.driverLocation ? <span className="mt-1 block text-xs text-body">{t(order.driverLocation.ageSeconds > 120 ? 'deliveryMap.staleAt' : 'deliveryMap.updatedAt', { date: date.format(new Date(order.driverLocation.updatedAt)) })}</span> : <span className="mt-1 block text-xs text-ink">{t('deliveryMap.noLocation')}</span>}
+              {order.driverLocation ? <span className="mt-1 block text-xs text-body">{t(order.driverLocation.ageSeconds > 120 ? 'deliveryMap.staleAt' : 'deliveryMap.updatedAt', { date: date.format(new Date(order.driverLocation.updatedAt)) })}</span> : <span className="mt-1 block text-xs text-text">{t('deliveryMap.noLocation')}</span>}
             </button>
           </li>)}</ul>
           {selected && <p className="mt-3 text-xs text-body" role="status">{selected.driverLocation ? t('deliveryMap.selectedLocation', { lat: selected.driverLocation.lat.toFixed(4), lng: selected.driverLocation.lng.toFixed(4) }) : t('deliveryMap.selectedWithoutLocation')}</p>}
         </section>
       </div>}
-      {query.error && query.data && <p role="status" className="text-sm text-ink">{t('deliveryMap.staleData')}</p>}
+      {query.error && query.data && <p role="status" className="text-sm text-text">{t('deliveryMap.staleData')}</p>}
       {query.loading && query.data && <p className="text-xs text-body" role="status">{t('deliveryMap.refreshing')}</p>}
     </>}
   </div>

@@ -24,7 +24,7 @@ function SummaryRow({ label, value, strong }: { label: string; value: string; st
   return (
     <div className={`flex items-baseline justify-between gap-4 ${strong ? 'text-lead font-medium' : 'text-body'}`}>
       <dt>{label}</dt>
-      <dd className={strong ? 'text-ink' : 'text-ink tabular-nums'}>{value}</dd>
+      <dd className={strong ? 'text-text' : 'text-text tabular-nums'}>{value}</dd>
     </div>
   )
 }
@@ -59,7 +59,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
         {state.completedOrder && <p role="status" className="notice notice-positive mb-4">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>}
 
         {cart?.itemCount === 0 && <section className="mx-auto grid max-w-xl justify-items-center rounded-2xl bg-canvas px-6 py-12 text-center" role="status" aria-labelledby="cart-empty-title">
-          <span className="grid size-16 place-items-center rounded-full bg-canvas-soft text-ink" aria-hidden="true">
+          <span className="grid size-16 place-items-center rounded-full bg-canvas-soft text-text" aria-hidden="true">
             <StoreIcon name="shopping-cart" size={28} />
           </span>
           <h3 id="cart-empty-title" className="mt-5 text-title-small font-bold">{t('cart.empty')}</h3>
@@ -118,7 +118,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
           <div className="contents lg:sticky lg:top-28 lg:block lg:rounded-2xl lg:bg-canvas lg:p-6 lg:shadow-l2">
             <section className="rounded-2xl bg-canvas p-4 md:p-6 lg:rounded-none lg:p-0" aria-labelledby="cart-summary-heading">
               <h3 id="cart-summary-heading" className="text-title-small font-bold">{t('cart.summaryTitle')}</h3>
-              {cart?.store && <p className="mt-2 text-sm text-body"><span className="font-medium text-ink">{cart.store.name}</span> · {state.mode === 'DELIVERY' ? t('cart.deliveryRequirements', { fee: formatMoney(cart.store.deliveryFee, i18n.language), threshold: cart.store.freeDeliveryThreshold == null ? t('cart.noFreeDelivery') : formatMoney(cart.store.freeDeliveryThreshold, i18n.language) }) : t('cart.pickupRequirements')}</p>}
+              {cart?.store && <p className="mt-2 text-sm text-body"><span className="font-medium text-text">{cart.store.name}</span> · {state.mode === 'DELIVERY' ? t('cart.deliveryRequirements', { fee: formatMoney(cart.store.deliveryFee, i18n.language), threshold: cart.store.freeDeliveryThreshold == null ? t('cart.noFreeDelivery') : formatMoney(cart.store.freeDeliveryThreshold, i18n.language) }) : t('cart.pickupRequirements')}</p>}
               {quote && <dl className="mt-4 grid gap-2 border-t border-canvas-soft pt-4">
                 <SummaryRow label={t('cart.subtotal')} value={formatMoney(quote.subtotal, i18n.language)} />
                 {state.mode === 'DELIVERY' && <SummaryRow label={t('cart.deliveryFeeLabel')} value={formatMoney(quote.deliveryFee, i18n.language)} />}

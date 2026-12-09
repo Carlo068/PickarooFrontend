@@ -98,7 +98,7 @@ export function ShopperLists({
     {cartFeedback === 'added' && <p role="status" className="notice notice-positive mt-4">{t('lists.added')}</p>}
     {cartFeedback === 'failed' && <p role="alert" className="notice notice-negative mt-4">{t('lists.cartError')}</p>}
     {cartFeedback === 'blocked' && <p role="alert" className="notice notice-negative mt-4">{t('lists.cartStoreBlocked', { store: cartStoreName ?? '' })}</p>}
-    {storePicker && <div role="dialog" aria-modal="true" aria-labelledby="list-store-heading" className="fixed inset-0 z-[1100] grid place-items-center bg-black/50 p-4">
+    {storePicker && <div role="dialog" aria-modal="true" aria-labelledby="list-store-heading" className="fixed inset-0 z-[1100] grid place-items-center bg-scrim/50 p-4">
       <div className="w-full max-w-md rounded-2xl bg-canvas p-6 shadow-l2">
         <h3 id="list-store-heading" className="text-title-small font-bold">{t('lists.chooseStore')}</h3>
         <p className="mt-2 text-body">{t('lists.addSelectedStoreOnly')}</p>

@@ -67,7 +67,7 @@ function AdminReportsPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-ink">{t('adminReports.kicker')}</p>
+        <p className="text-sm font-medium text-text">{t('adminReports.kicker')}</p>
         <h1 className="mt-1 text-2xl font-bold">{t('adminReports.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-body">{t('adminReports.description')}</p>
       </header>

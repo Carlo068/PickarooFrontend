@@ -102,7 +102,7 @@ function ApplicationList() {
           </table>
         </div>
       )}
-      {applications.error && page && <p className="text-sm text-ink" role="status">{t('applicationReview.list.staleData')}</p>}
+      {applications.error && page && <p className="text-sm text-text" role="status">{t('applicationReview.list.staleData')}</p>}
       {page && (
         <div className="flex items-center justify-between gap-3">
           <button className="btn-secondary" type="button" disabled={offset === 0 || applications.loading} onClick={() => setOffset(value => Math.max(0, value - PAGE_SIZE))}>{t('applicationReview.list.previous')}</button>

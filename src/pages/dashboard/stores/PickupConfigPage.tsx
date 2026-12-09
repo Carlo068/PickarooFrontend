@@ -137,7 +137,7 @@ function PickupConfigPage() {
         <section className="state-box" role="alert"><h2 className="font-bold">{t('pickupConfig.storeUnavailable')}</h2></section>
       ) : (
         <>
-          {query.error && <div className="rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-ink" role="alert"><p>{t('pickupConfig.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button></div>}
+          {query.error && <div className="rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-text" role="alert"><p>{t('pickupConfig.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void query.refetch()}>{t('pickupConfig.retry')}</button></div>}
           <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="pickup-config-heading">
             <div className="mb-5">
               <p className="text-sm font-medium text-body">{store?.name ?? selectedStore.name}</p>

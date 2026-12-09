@@ -73,7 +73,7 @@ function DashboardLayout() {
 
   return (
     <StoreProvider key={user?.id}>
-      <div className="min-h-screen bg-canvas-softer text-ink">
+      <div className="min-h-screen bg-canvas-softer text-text">
         <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-canvas-soft bg-canvas px-4 py-3 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -132,7 +132,7 @@ function DashboardLayout() {
           hidden={!drawerOpen}
           onKeyDown={trapTab}
         >
-          <div className="absolute inset-0 bg-black/40" aria-hidden="true" onClick={closeDrawer} />
+          <div className="absolute inset-0 bg-scrim/40" aria-hidden="true" onClick={closeDrawer} />
           <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-canvas shadow-l2" onClick={onDrawerClick}>
             <div className="flex justify-end p-2">
               <button

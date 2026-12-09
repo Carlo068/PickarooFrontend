@@ -106,7 +106,7 @@ function StoreStaffPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-ink">{t('storeStaff.kicker')}</p>
+        <p className="text-sm font-medium text-text">{t('storeStaff.kicker')}</p>
         <h1 className="mt-1 text-2xl font-bold">{t('storeStaff.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-body">{t('storeStaff.description')}</p>
       </header>
@@ -169,7 +169,7 @@ function StoreStaffPage() {
               </div>
             ) : (
               <>
-                {staff.error && <div className="mb-4 rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-ink" role="alert"><p>{t('storeStaff.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>}
+                {staff.error && <div className="mb-4 rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-text" role="alert"><p>{t('storeStaff.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void reload()}>{t('storeStaff.retry')}</button></div>}
                 <ul className="flex flex-col gap-3" aria-label={t('storeStaff.listTitle')}>
                   {visibleMembers.map(member => <StaffRow key={`${member.id}:${member.role}`} member={member} saving={saving} isSelf={member.id === user?.id} onChangeRole={nextRole => setPending({ kind: 'role', member, role: nextRole })} onRemove={() => setPending({ kind: 'remove', member })} />)}
                 </ul>
@@ -188,7 +188,7 @@ function StoreStaffPage() {
         </>
       )}
 
-      {pending && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setPending(null) }}>
+      {pending && <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setPending(null) }}>
         <section className="w-full max-w-lg rounded-2xl bg-canvas p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="store-staff-confirm-title" aria-describedby="store-staff-confirm-description">
           <h2 id="store-staff-confirm-title" className="text-xl font-bold">{t('storeStaff.confirmTitle')}</h2>
           <p id="store-staff-confirm-description" className="mt-3 text-sm text-body">{t('storeStaff.confirmText', { name: pending.member.name, store: store?.name ?? '' })}</p>
@@ -218,7 +218,7 @@ function StaffRow({ member, saving, isSelf, onChangeRole, onRemove }: {
       <div className="min-w-0">
         <h3 className="truncate font-bold">{member.name}</h3>
         <p className="truncate text-sm text-body">{member.email}</p>
-        {!member.isActive && <span className="mt-1 inline-flex rounded-full bg-warning/35 px-2 py-1 text-xs font-medium text-ink">{t('storeStaff.inactive')}</span>}
+        {!member.isActive && <span className="mt-1 inline-flex rounded-full bg-warning/35 px-2 py-1 text-xs font-medium text-text">{t('storeStaff.inactive')}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor={`staff-role-${member.id}`}>{t('storeStaff.roleFor', { name: member.name })}</label>

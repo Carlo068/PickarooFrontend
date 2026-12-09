@@ -100,7 +100,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
 
   const back = (
     <Link
-      className="text-sm text-body hover:text-ink"
+      className="text-sm text-body hover:text-text"
       to={{ pathname: '/app/sucursal/pedidos', search }}
       aria-label={asPage ? undefined : t('orders.detail.close')}
     >

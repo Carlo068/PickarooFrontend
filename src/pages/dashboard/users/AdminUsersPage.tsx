@@ -100,7 +100,7 @@ function AdminUsersPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-ink">{t('adminUsers.kicker')}</p>
+        <p className="text-sm font-medium text-text">{t('adminUsers.kicker')}</p>
         <h1 className="mt-1 text-2xl font-bold">{t('adminUsers.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-body">{t('adminUsers.description')}</p>
       </header>
@@ -126,7 +126,7 @@ function AdminUsersPage() {
               </tr>)}</tbody>
             </table>
           </div>}
-          {users.error && users.data && <p className="mt-3 text-sm text-ink" role="status">{t('adminUsers.staleData')}</p>}
+          {users.error && users.data && <p className="mt-3 text-sm text-text" role="status">{t('adminUsers.staleData')}</p>}
           <div className="mt-4 flex justify-between gap-3">
             <button className="btn-secondary" type="button" disabled={offset === 0 || users.loading || saving || !!pendingAction} onClick={() => setOffset(value => Math.max(0, value - PAGE_SIZE))}>{t('adminUsers.previous')}</button>
             <button className="btn-secondary" type="button" disabled={!hasNextPage || users.loading || saving || !!pendingAction} onClick={() => { setOffset(value => value + PAGE_SIZE); setSelectedId(null) }}>{t('adminUsers.next')}</button>
@@ -145,7 +145,7 @@ function AdminUsersPage() {
             {access.loading && !selectedAccess && <p role="status" className="py-5 text-sm text-body">{t('adminUsers.loadingAccess')}</p>}
             {access.error && !selectedAccess && <div className="state-box mt-4" role="alert"><p>{t('adminUsers.accessFailed')}</p><button className="font-medium underline" type="button" onClick={() => void access.refetch()}>{t('adminUsers.retry')}</button></div>}
             {selectedAccess && <div className="mt-4 flex flex-col gap-5">
-              {selectedAccess.degraded && <p className="rounded-lg bg-warning/25 p-3 text-sm text-ink" role="status">{t('adminUsers.degraded')}</p>}
+              {selectedAccess.degraded && <p className="rounded-lg bg-warning/25 p-3 text-sm text-text" role="status">{t('adminUsers.degraded')}</p>}
               <div>
                 <label htmlFor="role-choice" className="mb-2 block text-sm font-medium">{t('adminUsers.role')}</label>
                 <div className="flex flex-wrap gap-2"><select id="role-choice" className="form-control min-w-48 flex-1" value={chosenRole ?? ''} disabled={saving || accessLocked || roles.loading || selectedUser.id === currentUser?.id} onChange={event => setRoleDraft({ userId: selectedUser.id, role: event.target.value as UserRole })}>
@@ -165,7 +165,7 @@ function AdminUsersPage() {
         </section>
       </div>
 
-      {pendingAction && selectedUser && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setPendingAction(null) }}>
+      {pendingAction && selectedUser && <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setPendingAction(null) }}>
         <section className="w-full max-w-lg rounded-2xl bg-canvas p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="access-confirm-title" aria-describedby="access-confirm-description">
           <h2 id="access-confirm-title" className="text-xl font-bold">{t('adminUsers.confirmTitle')}</h2>
           <p id="access-confirm-description" className="mt-3 text-sm text-body">{t('adminUsers.sessionWarning', { name: selectedUser.name })}</p>

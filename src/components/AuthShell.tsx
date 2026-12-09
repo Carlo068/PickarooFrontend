@@ -12,12 +12,12 @@ const POINTS: { key: string; icon: StoreIconName }[] = [
 
 /**
  * Frame of the sign-in, sign-up, recovery and invitation pages: a white top bar with the logo, then the form centred
- * in its column and, from desktop width, a black band beside it so the page uses the whole screen.
+ * in its column and, from desktop width, a petrol band beside it so the page uses the whole screen.
  */
 function AuthShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col bg-canvas text-text">
       <header className="border-b border-canvas-soft">
         <div className="page-container flex h-16 items-center">
           <Link className="inline-flex items-center" to="/" aria-label="Pickaroo">
@@ -29,13 +29,13 @@ function AuthShell({ children }: { children: ReactNode }) {
         <main className="flex justify-center px-4 py-10 md:py-16 lg:items-center">
           {children}
         </main>
-        <aside className="hidden bg-black text-white lg:flex lg:items-center">
+        <aside className="hidden bg-band text-white lg:flex lg:items-center">
           <div className="max-w-lg px-16 py-16">
             <h2 className="text-display-section font-bold">{t('authShell.title')}</h2>
             <ul className="mt-10 flex flex-col gap-6">
               {POINTS.map(point => (
                 <li key={point.key} className="flex items-center gap-4 text-lead font-medium">
-                  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-black-elevated"><StoreIcon name={point.icon} size={22} /></span>
+                  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-ink-hover"><StoreIcon name={point.icon} size={22} /></span>
                   {t(`authShell.points.${point.key}`)}
                 </li>
               ))}

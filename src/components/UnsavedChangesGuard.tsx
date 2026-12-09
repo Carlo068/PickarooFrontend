@@ -45,7 +45,7 @@ function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" onKeyDown={trapTab}>
-      <div className="absolute inset-0 bg-black/40" aria-hidden="true" onClick={onStay} />
+      <div className="absolute inset-0 bg-scrim/40" aria-hidden="true" onClick={onStay} />
       <div
         ref={dialog}
         role="alertdialog"

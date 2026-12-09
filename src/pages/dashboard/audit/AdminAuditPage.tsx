@@ -46,7 +46,7 @@ function AdminAuditPage() {
       {rows.map(event => <li key={event.id} className="py-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div><p className="font-medium">{label(event.type)}</p><p className="mt-1 text-sm text-body">{formatter.format(new Date(event.occurredAt))} · {label(event.category)}{event.actorRole ? ` · ${label(event.actorRole)}` : ''}</p></div>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium ${event.success ? 'bg-positive/10 text-positive-ink' : 'bg-warning/25 text-ink'}`}>{event.success ? t('adminAudit.success') : t('adminAudit.failed')}</span>
+          <span className={`rounded-full px-3 py-1 text-xs font-medium ${event.success ? 'bg-positive/10 text-positive-ink' : 'bg-warning/25 text-text'}`}>{event.success ? t('adminAudit.success') : t('adminAudit.failed')}</span>
         </div>
         {event.reason && <p className="mt-2 text-sm text-body">{event.reason}</p>}
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
@@ -58,7 +58,7 @@ function AdminAuditPage() {
   }
 
   return <main className="mx-auto flex max-w-7xl flex-col gap-6">
-    <header><p className="text-sm font-medium text-ink">{t('adminAudit.kicker')}</p><h1 className="mt-1 text-2xl font-bold">{t('adminAudit.title')}</h1><p className="mt-2 max-w-3xl text-sm text-body">{t('adminAudit.description')}</p></header>
+    <header><p className="text-sm font-medium text-text">{t('adminAudit.kicker')}</p><h1 className="mt-1 text-2xl font-bold">{t('adminAudit.title')}</h1><p className="mt-2 max-w-3xl text-sm text-body">{t('adminAudit.description')}</p></header>
 
     <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="audit-summary-title">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="audit-summary-title" className="text-lg font-bold">{t('adminAudit.summary')}</h2><p className="text-sm text-body">{t('adminAudit.utcDay')}</p></div><label className="text-sm font-medium">{t('adminAudit.day')}<input className="form-control mt-1" type="date" value={day} onChange={e => { setDay(e.target.value); setSelection(null) }} /></label></div>
@@ -66,7 +66,7 @@ function AdminAuditPage() {
       {summary.error && !summary.data && <div className="state-box mt-4" role="alert"><p>{t('adminAudit.loadFailed')}</p><button className="font-medium underline" type="button" onClick={() => void summary.refetch()}>{t('adminAudit.retry')}</button></div>}
       {summary.data && countRows.length === 0 && <div className="state-box mt-4"><strong>{t('adminAudit.noSummaryTitle')}</strong><p>{t('adminAudit.noSummaryText')}</p></div>}
       {countRows.length > 0 && <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{countRows.map((row, index) => <li key={`${row.category}-${row.type}-${index}`} className="rounded-2xl border border-canvas-soft p-4"><p className="text-sm text-body">{label(row.category)} · {label(row.type)}</p><p className="mt-2 text-2xl font-medium">{row.total}</p><p className="text-sm text-body">{t('adminAudit.failures', { count: row.failures })}</p></li>)}</ul>}
-      {summary.error && summary.data && <p role="status" className="mt-3 text-sm text-ink">{t('adminAudit.staleData')}</p>}
+      {summary.error && summary.data && <p role="status" className="mt-3 text-sm text-text">{t('adminAudit.staleData')}</p>}
     </section>
 
     <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="audit-events-title">
@@ -74,7 +74,7 @@ function AdminAuditPage() {
       {events.loading && !events.data && <p className="py-6 text-center text-sm" role="status">{t('adminAudit.loading')}</p>}
       {events.error && !events.data && <div className="state-box mt-4" role="alert"><p>{t('adminAudit.loadFailed')}</p><button className="font-medium underline" type="button" onClick={() => void events.refetch()}>{t('adminAudit.retry')}</button></div>}
       {events.data && renderEvents(eventRows)}
-      {events.error && events.data && <p role="status" className="mt-3 text-sm text-ink">{t('adminAudit.staleData')}</p>}
+      {events.error && events.data && <p role="status" className="mt-3 text-sm text-text">{t('adminAudit.staleData')}</p>}
     </section>
 
     {selection && <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="audit-history-title">

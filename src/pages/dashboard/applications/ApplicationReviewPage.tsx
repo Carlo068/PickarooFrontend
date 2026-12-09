@@ -12,7 +12,7 @@ function ApplicationReviewPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-ink">{t('applicationReview.kicker')}</p>
+        <p className="text-sm font-medium text-text">{t('applicationReview.kicker')}</p>
         <h1 className="mt-1 text-2xl font-bold">{t('menu.solicitudes-tiendas')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-body">{t('applicationReview.description')}</p>
       </header>

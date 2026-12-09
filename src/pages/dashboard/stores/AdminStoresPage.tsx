@@ -124,7 +124,7 @@ function AdminStoresPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-ink">{t('adminStores.kicker')}</p>
+        <p className="text-sm font-medium text-text">{t('adminStores.kicker')}</p>
         <h1 className="mt-1 text-2xl font-bold">{t('adminStores.title')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-body">{t('adminStores.description')}</p>
       </header>
@@ -171,7 +171,7 @@ function AdminStoresPage() {
           <div className="rounded-2xl bg-canvas-softer p-8 text-center"><h3 className="font-bold">{t('adminStores.emptyTitle')}</h3><p className="mt-1 text-sm text-body">{t('adminStores.emptyText')}</p></div>
         ) : (
           <>
-          {stores.error && <div className="mb-4 rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-ink" role="alert"><p>{t('adminStores.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>}
+          {stores.error && <div className="mb-4 rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-text" role="alert"><p>{t('adminStores.staleData')}</p><button className="mt-2 font-medium underline" type="button" onClick={() => void stores.refetch()}>{t('adminStores.retry')}</button></div>}
           <div className="overflow-x-auto rounded-2xl border border-canvas-soft">
             <table className="w-full min-w-224 text-left text-sm">
               <caption className="sr-only">{t('adminStores.listTitle')}</caption>
@@ -183,7 +183,7 @@ function AdminStoresPage() {
                   <td className="px-3 py-3">{store.phone || '—'}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatMoney(store.deliveryFee, i18n.language)}</td>
                   <td className="px-3 py-3"><span className={`badge ${store.isActive ? 'badge-positive' : 'badge-neutral'}`}>{t(store.isActive ? 'adminStores.active' : 'adminStores.inactive')}</span></td>
-                  <td className="px-3 py-3"><div className="flex gap-3"><button className="font-medium text-ink underline" type="button" onClick={() => beginEdit(store)}>{t('adminStores.edit')}</button><button className="font-medium underline" type="button" onClick={() => void toggleActive(store)} disabled={updateState.loading}>{t(store.isActive ? 'adminStores.deactivate' : 'adminStores.activate')}</button></div></td>
+                  <td className="px-3 py-3"><div className="flex gap-3"><button className="font-medium text-text underline" type="button" onClick={() => beginEdit(store)}>{t('adminStores.edit')}</button><button className="font-medium underline" type="button" onClick={() => void toggleActive(store)} disabled={updateState.loading}>{t(store.isActive ? 'adminStores.deactivate' : 'adminStores.activate')}</button></div></td>
                 </tr>
               ))}</tbody>
             </table>

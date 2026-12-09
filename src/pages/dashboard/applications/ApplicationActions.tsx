@@ -65,7 +65,7 @@ function Modal({ titleId, title, busy, onClose, children }: { titleId: string; t
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-scrim/50 p-4" role="presentation">
       <section ref={dialog} className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-canvas p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trapTab}>
         <h2 id={titleId} className="text-title-small font-bold">{title}</h2>
         {children}
@@ -267,7 +267,7 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
             </li>
           </ul>
           <p className="mt-4 text-sm">{t('applicationReview.approve.inactive')}</p>
-          {application.warnings.length > 0 && <p className="mt-3 rounded-lg bg-warning/25 p-3 text-sm text-ink">{t('applicationReview.approve.hasWarnings', { count: application.warnings.length })}</p>}
+          {application.warnings.length > 0 && <p className="mt-3 rounded-lg bg-warning/25 p-3 text-sm text-text">{t('applicationReview.approve.hasWarnings', { count: application.warnings.length })}</p>}
           {error && <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
           <div className="mt-6 flex justify-end gap-3">
             <button className={secondary} type="button" disabled={busy} onClick={() => setDialog(null)}>{t('applicationReview.cancel')}</button>

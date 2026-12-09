@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 const linkClass = 'text-sm text-muted transition-colors hover:text-white'
 
-/** Black full-bleed footer: brand column plus link columns (4 on desktop, 2 on tablet, 1 on mobile). */
+/** Petrol full-bleed footer: brand column plus link columns (4 on desktop, 2 on tablet, 1 on mobile). */
 function Footer() {
   const { t } = useTranslation()
   const columns: { title: string; links: { label: string; to: string }[] }[] = [
@@ -25,7 +25,7 @@ function Footer() {
     ] },
   ]
   return (
-    <footer className="bg-black text-white">
+    <footer className="bg-band text-white">
       <div className="page-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
         <div className="flex flex-col gap-3">
           <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="h-8 w-32 object-contain object-left" width="128" height="32" />

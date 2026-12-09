@@ -47,16 +47,16 @@ function DeliveryCard() {
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery')
   const option = (value: 'delivery' | 'pickup', icon: 'truck' | 'map-pin', label: string, price: string) => (
     <button
-      className={`grid min-w-0 flex-1 gap-1 rounded-2xl border-2 bg-white p-4 text-left text-black transition-colors md:min-w-44 ${mode === value ? 'border-black' : 'border-transparent hover:border-black/30'}`}
+      className={`grid min-w-0 flex-1 gap-1 rounded-2xl border-2 bg-white p-4 text-left text-[#0b2530] transition-colors md:min-w-44 ${mode === value ? 'border-ink' : 'border-transparent hover:border-text/30'}`}
       onClick={() => setMode(value)} type="button" aria-label={label} aria-pressed={mode === value}
     >
       <StoreIcon name={icon} size={22} />
       <b className="mt-2 text-base font-medium">{label}</b>
-      <small className="text-sm text-[#5e5e5e]">{price}</small>
+      <small className="text-sm text-body">{price}</small>
     </button>
   )
   return (
-    <section className="bg-brand text-black" id="delivery">
+    <section className="bg-brand text-[#0b2530]" id="delivery">
       <div className="page-container grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="max-w-2xl">
           <span className="text-sm font-medium">{t('deliveryCard.kicker')}</span>
@@ -215,7 +215,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   const filtered = !!(collection || category || search.trim())
   const destination = productQuery.data?.product
 
-  return <div className={darkMode ? 'storefront dark-mode bg-canvas text-ink' : 'storefront bg-canvas text-ink'}>
+  return <div className={darkMode ? 'storefront dark-mode bg-canvas text-text' : 'storefront bg-canvas text-text'}>
     {/* Hero band: headline on the left, the store picker card on the right, promotions below. */}
     <section className="bg-canvas-soft" aria-labelledby="hero-title">
       <div className="page-container py-10 md:py-14">
@@ -237,7 +237,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
         </div>
         {contentQuery.error && !content && <div className="state-box" role="alert"><span>{t('storefrontContent.error')}</span><button className="btn-secondary" type="button" onClick={() => void contentQuery.refetch()}>{t('catalog.retry')}</button></div>}
         {banner && <section className="mt-8 md:mt-10" aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
-          <div className="overflow-hidden rounded-2xl bg-black">
+          <div className="overflow-hidden rounded-2xl bg-band">
             <img className="block aspect-[3.3/1] w-full object-cover" src={banner.imageUrl} alt={banner.imageAlt} loading={currentBannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={currentBannerIndex === 0 ? 'high' : 'auto'} />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -303,10 +303,10 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
       </div>}
       {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
       {loading && products && <p role="status" className="mb-4 text-sm text-body">{t('catalog.updating')}</p>}
-      {error && !loading && <div className="state-box" role="alert"><strong className="text-ink">{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-primary" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
+      {error && !loading && <div className="state-box" role="alert"><strong className="text-text">{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-primary" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
       {products && <div className={PRODUCT_GRID}>{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>}
       {products && products.length === 0 && <section className="mx-auto grid max-w-xl justify-items-center gap-3 rounded-2xl bg-canvas-softer px-6 py-12 text-center" role="status" aria-labelledby="catalog-empty-title">
-        <span className="grid size-14 place-items-center rounded-full bg-canvas text-ink" aria-hidden="true">
+        <span className="grid size-14 place-items-center rounded-full bg-canvas text-text" aria-hidden="true">
           {filtered ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M8 10.8h5.6" /></svg> : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5" /></svg>}
         </span>
         <h3 id="catalog-empty-title" className="text-title-small font-bold">{t(filtered ? 'catalog.emptySearchTitle' : 'catalog.emptyCatalogTitle')}</h3>
@@ -327,9 +327,9 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
         </SectionHeading>
         {contentQuery.loading && !content && <p className="state-note" role="status">{t('storefrontContent.loading')}</p>}
         {content?.portfolios.length === 0 && <p className="state-note">{t('storefrontContent.emptyPortfolios')}</p>}
-        <div className="grid gap-4 md:grid-cols-2">{content?.portfolios.map(portfolio => <Link className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl bg-black p-6 text-white md:aspect-[2/1]" key={portfolio.id} to={collectionLink(content.collections.find(item => item.id === portfolio.collectionId)?.slug ?? '', portfolio.storeId ?? contentStoreId)}>
+        <div className="grid gap-4 md:grid-cols-2">{content?.portfolios.map(portfolio => <Link className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl bg-band p-6 text-white md:aspect-[2/1]" key={portfolio.id} to={collectionLink(content.collections.find(item => item.id === portfolio.collectionId)?.slug ?? '', portfolio.storeId ?? contentStoreId)}>
           <CatalogImage imageUrl={portfolio.imageUrl} alt={portfolio.imageAlt ?? portfolio.name} className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]" />
-          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-black/55" />
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-scrim/55" />
           <strong className="relative text-title-card font-bold">{portfolio.name}</strong>
           {portfolio.description && <small className="relative mt-1 max-w-md text-sm text-white">{portfolio.description}</small>}
         </Link>)}</div>

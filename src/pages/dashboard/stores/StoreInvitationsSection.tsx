@@ -56,7 +56,7 @@ export default function StoreInvitationsSection({ storeId }: { storeId: string }
               <p className="text-sm text-body">
                 {t(`invitation.roles.${invitation.role}`)} · {t(invitation.expired ? 'storeInvitations.expired' : 'storeInvitations.expires', { date: formatDateTime(invitation.expiresAt, i18n.language) })}
               </p>
-              {invitation.emailStatus === 'FAILED' && <span className="mt-1 inline-flex rounded-full bg-warning/35 px-2 py-1 text-xs font-medium text-ink">{t('storeInvitations.emailFailed')}</span>}
+              {invitation.emailStatus === 'FAILED' && <span className="mt-1 inline-flex rounded-full bg-warning/35 px-2 py-1 text-xs font-medium text-text">{t('storeInvitations.emailFailed')}</span>}
             </div>
             <button className="btn-secondary" type="button" disabled={resendingId !== null} onClick={() => void resend(invitation.id, invitation.email)}>
               {t(resendingId === invitation.id ? 'storeInvitations.resending' : 'storeInvitations.resend')}

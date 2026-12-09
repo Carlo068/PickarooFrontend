@@ -117,7 +117,7 @@ export default function ShopperAccountPage() {
   useDocumentTitle('shopper.accountTitle')
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link className="text-sm text-body hover:text-ink" to="/">{t('shopper.backToStore')}</Link>
+      <Link className="text-sm text-body hover:text-text" to="/">{t('shopper.backToStore')}</Link>
       <section className="mt-5 rounded-2xl border border-canvas-soft bg-canvas p-6">
         <p className="section-kicker">{t('shopper.accountKicker')}</p>
         <h1 className="mt-1 text-3xl font-bold">{t('shopper.accountTitle')}</h1>
@@ -146,7 +146,7 @@ export default function ShopperAccountPage() {
           {!addressesQuery.loading && !addressesQuery.error && addresses.length === 0 && <div className="mt-4 rounded-2xl border border-dashed border-canvas-soft p-5"><h3 className="font-bold">{t('addresses.emptyTitle')}</h3><p className="mt-1 text-sm text-body">{t('addresses.emptyBody')}</p></div>}
           <ul className="mt-4 grid gap-3">
             {addresses.map(address => <li key={address.id} className="rounded-2xl border border-canvas-soft p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold">{address.label} {address.isDefault && <span className="ml-2 rounded-full bg-canvas-soft px-2 py-1 text-xs text-ink">{t('addresses.default')}</span>}</h3><p className="mt-1 text-sm">{[address.street, address.city, address.state, address.zipCode].filter(Boolean).join(', ')}</p></div>
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold">{address.label} {address.isDefault && <span className="ml-2 rounded-full bg-canvas-soft px-2 py-1 text-xs text-text">{t('addresses.default')}</span>}</h3><p className="mt-1 text-sm">{[address.street, address.city, address.state, address.zipCode].filter(Boolean).join(', ')}</p></div>
                 <div className="flex flex-wrap gap-2"><button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => editAddress(address)}>{t('addresses.edit')}</button>{!address.isDefault && <button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => void setDefaultAddress(address.id)}>{t('addresses.makeDefault')}</button>}<button type="button" className="btn-secondary text-sm text-negative" disabled={savingAddress} onClick={() => setDeletingAddressId(address.id)}>{t('addresses.delete')}</button></div>
               </div>
               {deletingAddressId === address.id && <div role="alertdialog" aria-label={t('addresses.confirmDeleteTitle')} className="mt-4 rounded-lg bg-negative/10 p-3"><p>{t('addresses.confirmDelete', { label: address.label })}</p><div className="mt-3 flex gap-2"><button type="button" className="btn-danger text-sm" disabled={savingAddress} onClick={() => void removeAddress(address.id)}>{t('addresses.confirmDeleteAction')}</button><button type="button" className="btn-secondary text-sm" onClick={() => setDeletingAddressId('')}>{t('addresses.cancel')}</button></div></div>}

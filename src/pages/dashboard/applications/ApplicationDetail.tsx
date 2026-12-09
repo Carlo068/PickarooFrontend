@@ -35,7 +35,7 @@ function Warnings({ application }: { application: Review }) {
   const { t } = useTranslation()
   if (application.warnings.length === 0) return null
   return (
-    <div className="rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-ink" role="status">
+    <div className="rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-text" role="status">
       <p className="font-medium">{t('applicationReview.warnings.title')}</p>
       <ul className="mt-2 list-disc pl-5">
         {application.warnings.map((warning, index) => (

@@ -84,7 +84,7 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         <p id={hintId} className="text-xs text-negative">{t('inventory.invalid')}</p>
       )}
       {serverChanged && (
-        <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-ink">
+        <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-text">
           <span>{t('inventory.serverChanged', { stock: row.stock })}</span>
           <button
             className="font-medium underline disabled:opacity-55"

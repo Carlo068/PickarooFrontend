@@ -67,12 +67,12 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
   const setSearch = (q: string) => setFilters({ q })
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen bg-canvas text-text">
       <Navbar onSubmitSearch={openResults} loginPath={loginPath} signedIn={signedIn} cartCount={signedIn ? state.cart?.itemCount : 0} search={search} onSearchChange={setSearch} />
       <main id="home"><Storefront user={auth.user ?? undefined} favoriteIds={favorites} onFavorite={id => signedIn ? toggle(id) : void navigate(loginPath)} productsForLists={allProducts} busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <><CartPanel state={state} />{auth.user && <ShopperLists user={auth.user} products={allProducts} cartStoreId={state.cart?.store?.id ?? undefined} cartStoreName={state.cart?.store?.name ?? undefined} cartBusy={state.busy} onAddShoppingList={state.addShoppingList} />}</>}</main>
-      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-[1100] m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-6 text-black shadow-l2 backdrop:bg-black/50">
+      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-[1100] m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-6 text-[#0b2530] shadow-l2 backdrop:bg-scrim/50">
         <h2 id="switch-store-heading" className="text-title-small font-bold">{t('cart.switchStore', { name: otherStore.name })}</h2>
-        <p className="mt-2 text-[#5e5e5e]">{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
+        <p className="mt-2 text-body">{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
         {state.error && <p role="alert" className="notice notice-negative mt-3">{t('cart.switchFailed')}</p>}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button className="btn-secondary" disabled={state.busy} onClick={() => {

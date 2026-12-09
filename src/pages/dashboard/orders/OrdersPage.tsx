@@ -73,7 +73,7 @@ function OrdersPage() {
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold">{t('menu.pedidos-sucursal')}</h1>
         <div className="state-box" role="status">
-          <h2 className="text-xl font-bold text-ink">{t('orders.noStoreTitle')}</h2>
+          <h2 className="text-xl font-bold text-text">{t('orders.noStoreTitle')}</h2>
           <p>{t('orders.noStoreText')}</p>
         </div>
       </div>
