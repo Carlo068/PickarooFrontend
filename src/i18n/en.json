@@ -76,10 +76,14 @@
       "OWNER": "Owner",
       "MANAGER": "Manager",
       "STAFF": "Branch staff",
-      "DELIVERY": "Delivery driver"
+      "DELIVERY": "Delivery driver",
+      "ADMIN": "Administrator",
+      "CUSTOMER": "Customer",
+      "UNKNOWN": "another role"
     },
     "emailLabel": "Invitation email",
     "emailHint": "Your account uses this email and it cannot be changed.",
+    "reenterPassword": "Type your password and its confirmation again to retry.",
     "privacyNotice": "I have read and accept the privacy notice.",
     "privacyVersion": "Version {{version}}",
     "readText": "(read the text)",
@@ -108,8 +112,7 @@
     "fieldErrors": {
       "nameRequired": "Enter your name.",
       "nameTooLong": "The name must be 120 characters or fewer.",
-      "privacyRequired": "Accept the privacy notice to continue.",
-      "privacyVersionMismatch": "The privacy notice changed. Reload the page to see the current version."
+      "privacyRequired": "Accept the privacy notice to continue."
     }
   },
   "navbar": {
@@ -630,7 +633,8 @@
     "emailFailed": "The email could not be sent",
     "resend": "Resend",
     "resending": "Resending…",
-    "resent": "The invitation was resent to {{email}}."
+    "resent": "The invitation was resent to {{email}}.",
+    "resentStale": "The invitation was resent to {{email}}, but the list could not be refreshed. Reload the page to see it up to date."
   },
   "storeStaff": {
     "kicker": "BRANCH OPERATIONS",

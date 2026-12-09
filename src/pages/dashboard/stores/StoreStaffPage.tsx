@@ -184,7 +184,7 @@ function StoreStaffPage() {
             )}
           </section>
 
-          <StoreInvitationsSection storeId={storeId} />
+          <StoreInvitationsSection key={storeId} storeId={storeId} />
         </>
       )}
 

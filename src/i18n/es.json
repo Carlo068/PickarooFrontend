@@ -76,10 +76,14 @@
       "OWNER": "Propietario",
       "MANAGER": "Gerente",
       "STAFF": "Personal de sucursal",
-      "DELIVERY": "Repartidor"
+      "DELIVERY": "Repartidor",
+      "ADMIN": "Administrador",
+      "CUSTOMER": "Cliente",
+      "UNKNOWN": "otro rol"
     },
     "emailLabel": "Correo de la invitación",
     "emailHint": "Tu cuenta usa este correo y no se puede cambiar.",
+    "reenterPassword": "Vuelve a escribir tu contraseña y su confirmación para intentarlo de nuevo.",
     "privacyNotice": "Leí y acepto el aviso de privacidad.",
     "privacyVersion": "Versión {{version}}",
     "readText": "(leer el texto)",
@@ -108,8 +112,7 @@
     "fieldErrors": {
       "nameRequired": "Escribe tu nombre.",
       "nameTooLong": "El nombre debe tener 120 caracteres o menos.",
-      "privacyRequired": "Acepta el aviso de privacidad para continuar.",
-      "privacyVersionMismatch": "El aviso de privacidad cambió. Recarga la página para ver la versión vigente."
+      "privacyRequired": "Acepta el aviso de privacidad para continuar."
     }
   },
   "navbar": {
@@ -630,7 +633,8 @@
     "emailFailed": "No se pudo enviar el correo",
     "resend": "Reenviar",
     "resending": "Reenviando…",
-    "resent": "Se reenvió la invitación a {{email}}."
+    "resent": "Se reenvió la invitación a {{email}}.",
+    "resentStale": "Se reenvió la invitación a {{email}}, pero no pudimos actualizar la lista. Recarga la página para verla al día."
   },
   "storeStaff": {
     "kicker": "OPERACIÓN DE SUCURSAL",

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
+import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
 import PickarooAuthBrand from '../components/PickarooAuthBrand'
@@ -30,9 +31,9 @@ const NAME_MAX = 120
 const ORDER: Field[] = ['name', 'password', 'confirm', 'privacy']
 const ENDED = ['INVITATION_NOT_FOUND', 'INVITATION_EXPIRED', 'INVITATION_USED']
 const ENDED_TEXT: Record<string, string> = { INVITATION_NOT_FOUND: 'notFound', INVITATION_EXPIRED: 'expired', INVITATION_USED: 'used' }
-const ROLES = ['OWNER', 'MANAGER', 'STAFF', 'DELIVERY']
+const ROLES = ['OWNER', 'MANAGER', 'STAFF', 'DELIVERY', 'ADMIN', 'CUSTOMER']
 
-const roleLabel = (role: unknown) => typeof role === 'string' && ROLES.includes(role) ? i18n.t(`invitation.roles.${role}`) : ''
+const roleLabel = (role: unknown) => typeof role === 'string' && ROLES.includes(role) ? i18n.t(`invitation.roles.${role}`) : i18n.t('invitation.roles.UNKNOWN')
 
 /** Text of a failed acceptance: the role conflict names both roles in the user's language, the rest goes by `extensions.code`. */
 function acceptError(cause: unknown): string {
@@ -50,10 +51,16 @@ function violationErrors(cause: unknown): FieldErrors {
     if (extensions.code !== 'VALIDATION_ERROR' || !Array.isArray(extensions.violations)) continue
     for (const violation of extensions.violations as Array<{ field?: unknown; rule?: unknown }>) {
       if (violation?.field === 'name' && !errors.name) errors.name = violation.rule === 'TOO_LONG' ? 'invitation.fieldErrors.nameTooLong' : 'invitation.fieldErrors.nameRequired'
-      if (violation?.field === 'privacyNotice' && !errors.privacy) errors.privacy = violation.rule === 'LEGAL_VERSION_MISMATCH' ? 'invitation.fieldErrors.privacyVersionMismatch' : 'invitation.fieldErrors.privacyRequired'
+      if (violation?.field === 'privacyNotice' && !errors.privacy) errors.privacy = 'invitation.fieldErrors.privacyRequired'
     }
   }
   return errors
+}
+
+/** The privacy notice the user saw is not the current one any more: the preview must be loaded again. */
+function privacyVersionChanged(cause: unknown): boolean {
+  return errorExtensions(cause).some(extensions => Array.isArray(extensions.violations)
+    && (extensions.violations as Array<{ field?: unknown; rule?: unknown }>).some(violation => violation?.field === 'privacyNotice' && violation.rule === 'LEGAL_VERSION_MISMATCH'))
 }
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
@@ -71,9 +78,14 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
 
 /** /invitacion/:token: accepts a store invitation (PIC-146 e-mails link here). Public: no session is needed. */
 export default function InvitationPage() {
+  const { token = '' } = useParams()
+  // Keyed by the token: another link starts from a clean load and a clean form.
+  return <InvitationLoader key={token} token={token} />
+}
+
+function InvitationLoader({ token }: { token: string }) {
   const { t } = useTranslation()
   useDocumentTitle('meta.invitationTitle')
-  const { token = '' } = useParams()
   const client = useApolloClient()
   // The outcome belongs to the load attempt that produced it; a newer attempt shows the loading screen again.
   const [attempt, setAttempt] = useState(0)
@@ -90,7 +102,7 @@ export default function InvitationPage() {
   if (result?.attempt !== attempt) return <Shell title={t('invitation.title')}><p role="status" className="text-(--pickaroo-muted)">{t('invitation.loading')}</p></Shell>
   const { outcome } = result
   if (outcome.status === 'failed') return <Failed cause={outcome.cause} onRetry={() => setAttempt(n => n + 1)} />
-  return <Invitation token={token} preview={outcome.preview} onEnded={cause => setResult({ attempt, outcome: { status: 'failed', cause } })} onReload={() => setAttempt(n => n + 1)} />
+  return <Invitation key={token} token={token} preview={outcome.preview} onEnded={cause => setResult({ attempt, outcome: { status: 'failed', cause } })} onReload={() => setAttempt(n => n + 1)} />
 }
 
 function Failed({ cause, onRetry }: { cause: unknown; onRetry: () => void }) {
@@ -167,25 +179,38 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [apiError, setApiError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // True once a failed submit has emptied the password fields: the user must type them again.
+  const [reenter, setReenter] = useState(false)
   const refs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({})
+  const alertRef = useRef<HTMLParagraphElement>(null)
+  // Focus moves after the form is enabled again (a disabled field cannot take focus).
+  const focusAfter = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    if (submitting || !focusAfter.current) return
+    focusAfter.current()
+    focusAfter.current = null
+  }, [submitting, apiError, fieldErrors])
   const here = `/invitacion/${encodeURIComponent(token)}`
   const loginTarget = `/login?next=${encodeURIComponent(here)}`
 
   /** Failures common to both acceptances: an ended or stale invitation changes the screen, the rest shows inline. */
   function handleFailure(cause: unknown) {
     if (ENDED.some(code => hasErrorCode(cause, code))) { onEnded(cause); return }
-    if (hasErrorCode(cause, 'INVITATION_ACCOUNT_EXISTS')) { onReload(); return }
+    if (hasErrorCode(cause, 'INVITATION_ACCOUNT_EXISTS') || privacyVersionChanged(cause)) { onReload(); return }
     const violations = violationErrors(cause)
     setFieldErrors(violations)
     const first = ORDER.find(field => violations[field])
-    if (first) refs.current[first]?.focus()
-    else { setApiError(acceptError(cause)); refs.current.password?.focus() }
+    if (first) focusAfter.current = () => refs.current[first]?.focus()
+    else {
+      setApiError(acceptError(cause))
+      focusAfter.current = () => (preview.accountExists ? alertRef.current : refs.current.password)?.focus()
+    }
     setSubmitting(false)
   }
 
   async function finish(payload: Parameters<typeof adoptSession>[0]) {
     await adoptSession(payload)
-    navigate('/app', { replace: true })
+    navigate(landingPath(payload.access, null), { replace: true })
   }
 
   async function createAccount(event: FormEvent) {
@@ -204,7 +229,7 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     const submitted = password
     setSubmitting(true)
     // The password is not kept in component state after submit, whatever the outcome.
-    setPassword(''); setConfirm('')
+    setPassword(''); setConfirm(''); setReenter(true)
     try {
       const { data } = await client.mutate({
         mutation: AcceptStoreInvitationMutation,
@@ -244,7 +269,7 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     await done
   }
 
-  const alert = apiError && <p role="alert" className="text-red-700">{apiError}</p>
+  const alert = apiError && <p ref={alertRef} tabIndex={-1} role="alert" className="text-red-700 outline-none">{apiError}</p>
 
   if (preview.accountExists) {
     if (status === 'loading' && !unreachable) return <Shell title={t('invitation.title')}><p role="status" className="text-(--pickaroo-muted)">{t('invitation.loading')}</p></Shell>
@@ -253,11 +278,13 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     return <Shell title={t('invitation.title')}>
       <Summary preview={preview} />
       {sameAccount ? <form className="flex flex-col gap-4" onSubmit={event => void acceptWithAccount(event)} noValidate aria-busy={submitting}>
+        <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
         <p>{t('invitation.signedInAs', { email: preview.email })}</p>
         {preview.privacyNoticeRequired && <PrivacyConsent preview={preview} checked={privacy} error={fieldErrors.privacy}
           inputRef={node => { refs.current.privacy = node }} onChange={checked => { setPrivacy(checked); setFieldErrors({}) }} />}
         {alert}
         <button className={button} type="submit" disabled={submitting}>{t(submitting ? 'invitation.accepting' : 'invitation.accept')}</button>
+        </fieldset>
       </form> : <div className="flex flex-col gap-4">
         <p>{t(signedIn ? 'invitation.otherAccount' : 'invitation.accountExists', { email: preview.email })}</p>
         {signedIn
@@ -271,6 +298,7 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
   return <Shell title={t('invitation.title')}>
     <Summary preview={preview} />
     <form className="flex flex-col gap-4" onSubmit={event => void createAccount(event)} noValidate aria-busy={submitting}>
+      <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       <div className="flex flex-col gap-1">
         <label htmlFor="invitation-name">{t('identity.name')}</label>
         <input id="invitation-name" ref={node => { refs.current.name = node }} className={`${input} w-full min-w-0`} type="text" autoComplete="name" value={name}
@@ -303,7 +331,9 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
       {preview.privacyNoticeRequired && <PrivacyConsent preview={preview} checked={privacy} error={fieldErrors.privacy}
         inputRef={node => { refs.current.privacy = node }} onChange={checked => { setPrivacy(checked); setFieldErrors(current => ({ ...current, privacy: undefined })) }} />}
       {alert}
+      {reenter && !password && <p className="text-sm text-(--pickaroo-muted)">{t('invitation.reenterPassword')}</p>}
       <button className={button} type="submit" disabled={submitting}>{t(submitting ? 'invitation.accepting' : 'invitation.createAndAccept')}</button>
+      </fieldset>
     </form>
   </Shell>
 }

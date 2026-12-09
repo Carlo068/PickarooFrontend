@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
-import { allStores, sessionHandler, storeSession } from '../../../test/auth'
+import { adminAccess, adminUser, allStores, errorResponse, menus, sessionHandler, storeSession } from '../../../test/auth'
 import { gateway } from '../../../test/fixtures'
 import { renderApp } from '../../../test/render'
 import { server } from '../../../test/server'
@@ -114,4 +114,61 @@ it('hides the invitations for a user who may not list them', async () => {
   renderApp('/app/sucursal/personal')
   expect(await screen.findByText('ana@example.test')).toBeInTheDocument()
   await waitFor(() => expect(screen.queryByRole('heading', { name: 'Invitaciones' })).not.toBeInTheDocument())
+})
+
+const failedInvitation = { ...pendingInvitation, expired: false, emailStatus: 'SENT' }
+
+it('shows a failed resend as an error only, and resets the notices when the branch changes', async () => {
+  const user = userEvent.setup()
+  const queried: string[] = []
+  server.use(
+    gateway.query('StoreInvitations', ({ variables }) => {
+      queried.push(variables.storeId as string)
+      return HttpResponse.json({ data: { storeInvitations: variables.storeId === 's1' ? [failedInvitation] : [] } })
+    }),
+    gateway.mutation('ReissueStoreInvitation', () => errorResponse('RATE_LIMITED')),
+    ...handlers(),
+  )
+  renderApp('/app/sucursal/personal')
+
+  const section = (await screen.findByRole('heading', { name: 'Invitaciones' })).closest('section')!
+  await user.click(await within(section).findByRole('button', { name: 'Reenviar' }))
+  expect(await within(section).findByRole('alert')).toHaveTextContent('Demasiados intentos')
+  expect(within(section).queryByRole('status')).not.toBeInTheDocument()
+
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 'Norte')
+  await waitFor(() => expect(queried).toContain('s2'))
+  const next = (await screen.findByRole('heading', { name: 'Invitaciones' })).closest('section')!
+  expect(await within(next).findByText('No hay invitaciones pendientes.')).toBeInTheDocument()
+  expect(within(next).queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('tells a resend that worked but could not refresh the list as one notice, not as an error', async () => {
+  const user = userEvent.setup()
+  let listCalls = 0
+  server.use(
+    gateway.query('StoreInvitations', () => {
+      listCalls++
+      return listCalls === 1 ? HttpResponse.json({ data: { storeInvitations: [failedInvitation] } }) : errorResponse('SERVICE_UNAVAILABLE')
+    }),
+    gateway.mutation('ReissueStoreInvitation', () => HttpResponse.json({ data: { reissueStoreInvitation: failedInvitation } })),
+    ...handlers(),
+  )
+  renderApp('/app/sucursal/personal')
+
+  const section = (await screen.findByRole('heading', { name: 'Invitaciones' })).closest('section')!
+  await user.click(await within(section).findByRole('button', { name: 'Reenviar' }))
+  expect(await within(section).findByRole('status')).toHaveTextContent('Se reenvió la invitación a nuevo@example.test, pero no pudimos actualizar la lista.')
+  expect(within(section).queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('does not even ask for the invitations of an account that is neither OWNER nor ADMIN', async () => {
+  const manager = { ...adminUser, role: 'MANAGER' }
+  server.use(
+    gateway.query('Session', () => HttpResponse.json({ data: { me: manager, myAccess: adminAccess, myMenu: menus.admin } })),
+    ...handlers().slice(1),
+  )
+  renderApp('/app/sucursal/personal')
+  expect(await screen.findByText('ana@example.test')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Invitaciones' })).not.toBeInTheDocument()
 })

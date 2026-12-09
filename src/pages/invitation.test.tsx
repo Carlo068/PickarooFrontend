@@ -1,11 +1,11 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getRefreshToken, getToken } from '../auth/tokenStorage'
 import i18n from '../i18n'
 import { errorResponse, loginHandler, loginPayload, logoutHandler, sessionHandler, staffUser, storeSession } from '../test/auth'
-import { gateway } from '../test/fixtures'
+import { catalogHandlers, gateway } from '../test/fixtures'
 import { renderApp } from '../test/render'
 import { server } from '../test/server'
 
@@ -154,7 +154,7 @@ describe('invitation page: new account', () => {
   it('shows the API field violations on the name and the privacy notice', async () => {
     server.use(
       previewHandler({ privacyNoticeRequired: true, privacyNoticeVersion: '2026-01' }),
-      acceptError('VALIDATION_ERROR', { field: 'name', violations: [{ field: 'name', rule: 'TOO_LONG' }, { field: 'privacyNotice', rule: 'LEGAL_VERSION_MISMATCH' }] }),
+      acceptError('VALIDATION_ERROR', { field: 'name', violations: [{ field: 'name', rule: 'TOO_LONG' }, { field: 'privacyNotice', rule: 'REQUIRED' }] }),
     )
     const user = userEvent.setup()
     renderApp(`/invitacion/${TOKEN}`)
@@ -163,8 +163,9 @@ describe('invitation page: new account', () => {
     await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
     expect(await screen.findByText('El nombre debe tener 120 caracteres o menos.')).toBeInTheDocument()
-    expect(screen.getByText('El aviso de privacidad cambió. Recarga la página para ver la versión vigente.')).toBeInTheDocument()
+    expect(screen.getByText('Acepta el aviso de privacidad para continuar.')).toBeInTheDocument()
     expect(screen.getByLabelText('Contraseña')).toHaveValue('')
+    expect(screen.getByText('Vuelve a escribir tu contraseña y su confirmación para intentarlo de nuevo.')).toBeInTheDocument()
     expect(screen.queryByText('Mensaje interno del API')).not.toBeInTheDocument()
   })
 
@@ -175,6 +176,9 @@ describe('invitation page: new account', () => {
     ['SERVICE_UNAVAILABLE', {}, 'El servicio no está disponible por ahora. Intenta de nuevo en unos minutos.'],
     ['VALIDATION_ERROR', {}, 'Revisa los datos que escribiste e intenta de nuevo.'],
     ['INVITATION_STORE_OWNER_CHANGED', { storeId: 's1' }, 'La sucursal de esta invitación ya tiene otro propietario. Pide a un administrador de Pickaroo que lo resuelva.'],
+    ['INVITATION_ROLE_CONFLICT', { currentRole: 'ADMIN', role: 'STAFF' }, 'Tu cuenta ya tiene el rol Administrador y esta invitación es para Personal de sucursal. Pide ayuda a tu propietario de tienda o a Pickaroo.'],
+    ['INVITATION_ROLE_CONFLICT', { currentRole: 'CUSTOMER', role: 'OWNER' }, 'Tu cuenta ya tiene el rol Cliente y esta invitación es para Propietario.'],
+    ['INVITATION_ROLE_CONFLICT', { currentRole: 'SOMETHING_NEW', role: 'OWNER' }, 'Tu cuenta ya tiene el rol otro rol y esta invitación es para Propietario.'],
     ['INVITATION_ROLE_CONFLICT', { currentRole: 'MANAGER', role: 'DELIVERY' }, 'Tu cuenta ya tiene el rol Gerente y esta invitación es para Repartidor. Pide ayuda a tu propietario de tienda o a Pickaroo.'],
   ])('translates %s by its code and lets the user retry', async (code, extensions, text) => {
     server.use(previewHandler(), acceptError(code, extensions))
@@ -214,6 +218,78 @@ describe('invitation page: new account', () => {
     await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
     expect(await screen.findByText(/ya tiene una cuenta de Pickaroo/)).toBeInTheDocument()
+  })
+
+  it('loads the preview again when the privacy notice version changed, keeping the user on the form', async () => {
+    let previews = 0
+    server.use(
+      gateway.query('StoreInvitation', () => {
+        previews++
+        return HttpResponse.json({ data: { storeInvitation: preview({ privacyNoticeRequired: true, privacyNoticeVersion: previews > 1 ? '2026-02' : '2026-01' }) } })
+      }),
+      acceptError('VALIDATION_ERROR', { field: 'privacyNotice', violations: [{ field: 'privacyNotice', rule: 'LEGAL_VERSION_MISMATCH' }] }),
+    )
+    const user = userEvent.setup()
+    renderApp(`/invitacion/${TOKEN}`)
+    await user.click(await screen.findByRole('checkbox'))
+    await user.type(screen.getByLabelText('Contraseña'), PASSWORD)
+    await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
+    expect(await screen.findByText('Versión 2026-02')).toBeInTheDocument()
+    expect(previews).toBe(2)
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+  })
+
+  it('disables the form while submitting and returns focus to the password after a failure', async () => {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>(resolve => { release = resolve })
+    server.use(previewHandler(), gateway.mutation('AcceptStoreInvitation', async () => { await gate; return errorResponse('SERVICE_UNAVAILABLE') }))
+    const user = userEvent.setup()
+    renderApp(`/invitacion/${TOKEN}`)
+    await user.type(await screen.findByLabelText('Contraseña'), PASSWORD)
+    await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
+    expect(await screen.findByRole('button', { name: 'Aceptando…' })).toBeDisabled()
+    expect(screen.getByLabelText('Nombre')).toBeDisabled()
+    expect(screen.getByLabelText('Contraseña')).toBeDisabled()
+    release()
+    expect(await screen.findByRole('alert')).toHaveTextContent('El servicio no está disponible')
+    expect(screen.getByLabelText('Nombre')).toBeEnabled()
+    await waitFor(() => expect(screen.getByLabelText('Contraseña')).toHaveFocus())
+    expect(screen.getByText('Vuelve a escribir tu contraseña y su confirmación para intentarlo de nuevo.')).toBeInTheDocument()
+  })
+
+  it('clears the Apollo cache when the new session is adopted', async () => {
+    server.use(previewHandler(), gateway.mutation('AcceptStoreInvitation', () => HttpResponse.json({ data: { acceptStoreInvitation: loginPayload('staff') } })))
+    const user = userEvent.setup()
+    const { client } = renderApp(`/invitacion/${TOKEN}`)
+    const clear = vi.spyOn(client, 'clearStore')
+    await user.type(await screen.findByLabelText('Contraseña'), PASSWORD)
+    await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
+    await screen.findByText('Panel de Pickaroo')
+    expect(clear).toHaveBeenCalled()
+  })
+
+  it('lands where the new access allows: the storefront when the session has no dashboard permissions', async () => {
+    server.use(previewHandler(), ...catalogHandlers, gateway.mutation('AcceptStoreInvitation', () => HttpResponse.json({ data: { acceptStoreInvitation: loginPayload('customer') } })))
+    const user = userEvent.setup()
+    renderApp(`/invitacion/${TOKEN}`)
+    await user.type(await screen.findByLabelText('Contraseña'), PASSWORD)
+    await user.type(screen.getByLabelText('Confirma la contraseña'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta y aceptar' }))
+    expect(await screen.findByText('Manzanas Rojas')).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
+  })
+
+  it('starts from a clean form when the link changes', async () => {
+    server.use(gateway.query('StoreInvitation', ({ variables }) => HttpResponse.json({ data: { storeInvitation: preview({ name: variables.token === 'second' ? 'Otra Persona' : 'Nora Gómez' }) } })))
+    const { router } = renderApp('/invitacion/first')
+    await waitFor(() => expect(screen.getByLabelText('Nombre')).toHaveValue('Nora Gómez'))
+    await userEvent.setup().type(screen.getByLabelText('Contraseña'), 'abc')
+    await router.navigate('/invitacion/second')
+    await waitFor(() => expect(screen.getByLabelText('Nombre')).toHaveValue('Otra Persona'))
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('')
   })
 
   it('renders in English', async () => {
@@ -333,6 +409,7 @@ describe('invitation page: existing account', () => {
     renderApp(`/invitacion/${TOKEN}`)
     await user.click(await screen.findByRole('button', { name: 'Aceptar invitación' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Esta invitación es para otro correo.')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus())
     code = 'INVITATION_ROLE_CONFLICT'
     await user.click(screen.getByRole('button', { name: 'Aceptar invitación' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Tu cuenta ya tiene el rol Propietario y esta invitación es para Personal de sucursal.'))

@@ -1,36 +1,42 @@
 import { useMutation, useQuery } from '@apollo/client/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../../../auth/useAuth'
 import { formatDateTime } from '../../../format'
 import { errorMessage, hasErrorCode } from '../../../graphql/errors'
 import { ReissueStoreInvitationMutation, StoreInvitationsQuery } from '../../../invitation/operations'
 
 /**
- * Pending invitations of the selected branch with a "Reenviar" action. Only the branch OWNER and ADMINs may list them:
- * for anyone else (FORBIDDEN) the section is simply not shown.
+ * Pending invitations of the selected branch with a "Reenviar" action. Only an OWNER and an ADMIN may list them, so the
+ * query is not even sent for other roles; a FORBIDDEN answer (an OWNER of another branch) hides the section too.
+ * The caller keys it by branch, so a branch change starts without the previous notices.
  */
 export default function StoreInvitationsSection({ storeId }: { storeId: string }) {
   const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const canList = user?.role === 'OWNER' || user?.role === 'ADMIN'
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [resendingId, setResendingId] = useState<string | null>(null)
-  const invitations = useQuery(StoreInvitationsQuery, { variables: { storeId }, fetchPolicy: 'cache-and-network' })
+  const invitations = useQuery(StoreInvitationsQuery, { variables: { storeId }, skip: !canList, fetchPolicy: 'cache-and-network' })
   const [reissue] = useMutation(ReissueStoreInvitationMutation)
   const pending = (invitations.data?.storeInvitations ?? []).filter(invitation => invitation.status === 'PENDING')
 
-  if (invitations.error && hasErrorCode(invitations.error, 'FORBIDDEN')) return null
+  if (!canList || (invitations.error && hasErrorCode(invitations.error, 'FORBIDDEN'))) return null
 
   async function resend(id: string, email: string) {
     setError(''); setNotice(''); setResendingId(id)
     try {
       await reissue({ variables: { id } })
-      setNotice(t('storeInvitations.resent', { email }))
-      await invitations.refetch()
     } catch (reason) {
       setError(errorMessage(reason))
-    } finally {
       setResendingId(null)
+      return
     }
+    // The resend succeeded: a failed list refresh is told as part of that same notice, never as an error.
+    const refreshed = await invitations.refetch().then(() => true, () => false)
+    setNotice(t(refreshed ? 'storeInvitations.resent' : 'storeInvitations.resentStale', { email }))
+    setResendingId(null)
   }
 
   return (
