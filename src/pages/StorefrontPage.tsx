@@ -1,19 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
-import { CartPanel } from '../cart/CartPanel'
+import { cartPath } from '../cart/cartPath'
+import { SwitchStoreDialog } from '../cart/SwitchStoreDialog'
 import { useShopperCart } from '../cart/useShopperCart'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
+import { StoreIcon } from '../components/StoreIcon'
 import Storefront from '../components/Storefront'
+import { Tooltip } from '../components/Tooltip'
 import { useFavorites } from '../catalog/useFavorites'
 import { ShopperLists } from '../catalog/ShopperLists'
 import { useQuery } from '@apollo/client/react'
+import { errorMessage } from '../graphql/errors'
 import { ProductsQuery } from '../graphql/operations'
 
 function StorefrontPage() {
   const auth = useAuth()
+  const location = useLocation()
+  // The cart used to be a section of this page: old links keep working.
+  if (location.hash === '#carrito') return <Navigate to={cartPath(location.search)} replace />
   return <Shop key={auth.user?.id ?? 'guest'} signedIn={auth.status === 'signedIn'} restoring={auth.status === 'loading'} />
 }
 
@@ -23,14 +30,9 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
   const { favorites, toggle } = useFavorites(auth.user?.id)
   const productsQuery = useQuery(ProductsQuery, { skip: !signedIn, variables: { storeId: null, categoryId: null, search: null, offset: 0, limit: 100 } })
   const allProducts = productsQuery.data?.products ?? []
-  const [otherStore, setOtherStore] = useState<{ id: string; name: string }>()
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (otherStore && dialog.current) {
-      if (dialog.current.showModal) dialog.current.showModal()
-      else dialog.current.setAttribute('open', '')
-    }
-  }, [otherStore])
+  const [otherStore, setOtherStore] = useState<{ id: string; name: string; opener: HTMLElement }>()
+  // Result of the last "add": the cart is on another page, so it is confirmed here.
+  const [addNotice, setAddNotice] = useState<'added' | 'failed'>()
   const navigate = useNavigate()
   const state = useShopperCart(signedIn)
   const location = useLocation()
@@ -55,13 +57,17 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
     document.getElementById('catalogo')?.scrollIntoView?.()
   }
   const loginPath = '/login?next=' + encodeURIComponent('/' + location.search + '#catalogo')
-  async function addProduct(id: string, store: { id: string; name: string }) {
+  async function addProduct(id: string, store: { id: string; name: string }, opener: HTMLElement) {
     if (!signedIn) return void navigate(loginPath)
+    // Cleared first, so adding again announces it again.
+    setAddNotice(undefined)
     if (state.cart?.store && state.cart.store.id !== store.id) {
-      setOtherStore(store)
+      setOtherStore({ ...store, opener })
       return
     }
-    if (await state.add(id)) setOtherStore(store)
+    const result = await state.add(id)
+    if (result === 'mismatch') setOtherStore({ ...store, opener })
+    else setAddNotice(result)
   }
 
   const setSearch = (q: string) => setFilters({ q })
@@ -69,24 +75,32 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
   return (
     <div className="min-h-screen bg-canvas text-text">
       <Navbar onSubmitSearch={openResults} loginPath={loginPath} signedIn={signedIn} cartCount={signedIn ? state.cart?.itemCount : 0} search={search} onSearchChange={setSearch} />
-      <main id="home"><Storefront user={auth.user ?? undefined} favoriteIds={favorites} onFavorite={id => signedIn ? toggle(id) : void navigate(loginPath)} productsForLists={allProducts} busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <><CartPanel state={state} />{auth.user && <ShopperLists user={auth.user} products={allProducts} cartStoreId={state.cart?.store?.id ?? undefined} cartStoreName={state.cart?.store?.name ?? undefined} cartBusy={state.busy} onAddShoppingList={state.addShoppingList} />}</>}</main>
-      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-[1100] m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-6 text-[#0b2530] shadow-l2 backdrop:bg-scrim/50">
-        <h2 id="switch-store-heading" className="text-title-small font-bold">{t('cart.switchStore', { name: otherStore.name })}</h2>
-        <p className="mt-2 text-body">{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
-        {state.error && <p role="alert" className="notice notice-negative mt-3">{t('cart.switchFailed')}</p>}
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button className="btn-secondary" disabled={state.busy} onClick={() => {
-            setFilters({ store: state.cart?.store?.id ?? '', category: '', q: '' }, '#catalogo')
+      <main id="home"><Storefront user={auth.user ?? undefined} favoriteIds={favorites} onFavorite={id => signedIn ? toggle(id) : void navigate(loginPath)} productsForLists={allProducts} busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && auth.user && <ShopperLists user={auth.user} products={allProducts} cartStoreId={state.cart?.store?.id ?? undefined} cartStoreName={state.cart?.store?.name ?? undefined} cartBusy={state.busy} onAddShoppingList={state.addShoppingList} />}</main>
+      {otherStore && <SwitchStoreDialog
+        cartStoreName={state.cart?.store?.name ?? ''}
+        newStoreName={otherStore.name}
+        opener={otherStore.opener}
+        busy={state.busy}
+        failed={!!state.error}
+        onCancel={() => setOtherStore(undefined)}
+        onReturn={() => {
+          setFilters({ store: state.cart?.store?.id ?? '', category: '', q: '' }, '#catalogo')
+          setOtherStore(undefined)
+        }}
+        onConfirm={async () => {
+          if (await state.startNew()) {
+            setFilters({ store: otherStore.id, category: '', q: '' }, '#catalogo')
             setOtherStore(undefined)
-          }}>{t('cart.return')}</button>
-          <button className="btn-primary" disabled={state.busy} onClick={async () => {
-            if (await state.startNew()) {
-              setFilters({ store: otherStore.id, category: '', q: '' }, '#catalogo')
-              setOtherStore(undefined)
-            }
-          }}>{t('cart.confirmNew')}</button>
-        </div>
-      </dialog>}
+          }
+        }}
+      />}
+      {signedIn && <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[1050] mx-auto max-w-md" role="status">
+        {(addNotice === 'added' || (addNotice === 'failed' && state.error)) && <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-pressed bg-canvas py-2 pr-2 pl-4 shadow-l2">
+          <p className="min-w-0 flex-1 text-sm font-medium">{addNotice === 'added' ? t('cart.added') : errorMessage(state.error)}</p>
+          {addNotice === 'added' && <Link className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4" to={cartPath(location.search)}>{t('cart.viewCart')}</Link>}
+          <Tooltip text={t('cart.closeNotice')}><button className="icon-btn" type="button" aria-label={t('cart.closeNotice')} onClick={() => setAddNotice(undefined)}><StoreIcon name="x" size={20} /></button></Tooltip>
+        </div>}
+      </div>}
       <Footer />
     </div>
   )

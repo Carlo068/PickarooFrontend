@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
@@ -17,7 +17,7 @@ it('shows a localized empty-cart state and keeps the selected store when returni
     } } })),
   )
 
-  renderApp('/?store=s1')
+  renderApp('/carrito?store=s1')
 
   const cartRegion = await screen.findByRole('region', { name: 'Carrito' })
   expect(await within(cartRegion).findByRole('heading', { name: 'Tu carrito está vacío.' })).toBeVisible()
@@ -46,9 +46,13 @@ it('restores the server cart, isolates shoppers, and recovers from a failed writ
     gateway.mutation('RemoveCartLine', ({ request }) => HttpResponse.json({ data: { removeFromCart: cart(request, 0) } })),
   )
   storeSession()
-  let view = renderApp('/')
+  let view = renderApp('/carrito')
   expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
+  await user.click(screen.getByRole('link', { name: 'Ver productos' }))
   await user.click(await screen.findByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
+  // The cart is on its own page: the storefront confirms the product and offers the way there.
+  expect(await screen.findByText('Producto agregado a tu carrito.')).toBeVisible()
+  await user.click(screen.getByRole('link', { name: 'Ver carrito' }))
   await user.click(await screen.findByRole('button', { name: 'Aumentar cantidad de Manzanas Rojas' }))
   expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toBeVisible()
   const cartRegion = screen.getByRole('region', { name: 'Carrito' })
@@ -56,14 +60,14 @@ it('restores the server cart, isolates shoppers, and recovers from a failed writ
   expect(within(cartRegion).getByRole('img', { name: 'Manzanas Rojas' })).toBeVisible()
   view.unmount()
   view = renderApp('/')
-  expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toBeVisible()
+  expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toHaveAttribute('href', '/carrito')
   view.unmount()
   setToken('second-shopper')
-  view = renderApp('/')
+  view = renderApp('/carrito')
   expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
   view.unmount()
   storeSession()
-  renderApp('/')
+  renderApp('/carrito')
   server.use(gateway.mutation('RemoveCartLine', () => HttpResponse.error(), { once: true }))
   await user.click(await screen.findByRole('button', { name: 'Quitar Manzanas Rojas' }))
   expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0)
@@ -105,7 +109,7 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
       return HttpResponse.json({ data: { clearCart: true } })
     }),
   )
-  const { router } = renderApp('/')
+  const { router } = renderApp('/carrito')
   await user.click(await screen.findByRole('button', { name: 'Ajustar a 2' }))
   expect(await screen.findByRole('link', { name: 'Carrito (2)' })).toBeVisible()
   total = 88
@@ -120,6 +124,8 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
   await user.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
   expect(await screen.findByText(/Pedido PK-1001 confirmado por.*88\.00/)).toBeVisible()
   expect(checkoutKey).toBeTruthy()
+  // The cart keeps its items here (this mock never empties it), so a product of another store asks first.
+  await user.click(within(screen.getByRole('navigation', { name: 'Navegación de tienda' })).getByRole('link', { name: 'Tienda' }))
   const addMilk = () => screen.findByRole('button', { name: 'Agregar Leche Entera al carrito' })
   await user.click(await addMilk())
   await user.click(await screen.findByRole('button', { name: 'Volver a mi sucursal' }))
@@ -127,10 +133,12 @@ it('reconciles stock and price, preserves items after errors, and confirms a sto
   expect(router.state.location.search).toContain('store=s1')
   await user.selectOptions(screen.getByRole('combobox', { name: 'Sucursal' }), 's2')
   await user.click(await addMilk())
-  await user.click(await screen.findByRole('button', { name: 'Vaciar e iniciar otro carrito' }))
-  expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
+  await user.click(await screen.findByRole('button', { name: 'Vaciar carrito de Centro' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(clears).toBe(1)
   expect(router.state.location.search).toContain('store=s2')
+  await user.click(screen.getByRole('link', { name: 'Carrito (0)' }))
+  expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
 })
 
 it('completes the catalog to cart to order flow with a current quote', async () => {
@@ -165,10 +173,11 @@ it('completes the catalog to cart to order flow with a current quote', async () 
   )
 
   renderApp('/')
-  expect(await screen.findByText('Tu carrito está vacío.')).toBeVisible()
-  await user.click(await screen.findByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
-  expect(await screen.findByRole('link', { name: 'Carrito (1)' })).toBeVisible()
-  const cartRegion = screen.getByRole('region', { name: 'Carrito' })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Agregar Manzanas Rojas al carrito' })).toBeEnabled())
+  await user.click(screen.getByRole('button', { name: 'Agregar Manzanas Rojas al carrito' }))
+  await user.click(await screen.findByRole('link', { name: 'Carrito (1)' }))
+  const cartRegion = await screen.findByRole('region', { name: 'Carrito' })
+  expect(await within(cartRegion).findByRole('heading', { name: 'Tus productos' })).toBeVisible()
   expect(within(cartRegion).getByText('Manzanas Rojas')).toBeVisible()
   expect(within(cartRegion).getByText('Total vigente').parentElement).toHaveTextContent(/Total vigente.*90\.00/)
 

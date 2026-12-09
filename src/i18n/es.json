@@ -2,6 +2,7 @@
   "meta": {
     "title": "Pickaroo | Tu tienda, a tu ritmo",
     "loginTitle": "Pickaroo | Iniciar sesión",
+    "cartTitle": "Pickaroo | Carrito",
     "registerTitle": "Pickaroo | Crear cuenta",
     "dashboardTitle": "Pickaroo | Panel",
     "notFoundTitle": "Pickaroo | Página no encontrada",
@@ -517,10 +518,10 @@
     "subtotal": "Subtotal",
     "deliveryFeeLabel": "Costo de envío",
     "requoteForMode": "Revalida precio y disponibilidad para consultar el costo de esta opción.",
-    "switchStore": "¿Iniciar un carrito en {{name}}?",
-    "switchWarning": "Tu carrito es de {{name}}. Al confirmar se vaciará para comprar en la nueva sucursal.",
+    "switchStore": "¿Vaciar tu carrito de {{name}}?",
+    "switchWarning": "Se quitarán tus productos para que puedas comprar en {{name}}.",
     "return": "Volver a mi sucursal",
-    "confirmNew": "Vaciar e iniciar otro carrito",
+    "confirmNew": "Vaciar carrito de {{name}}",
     "switchFailed": "No pudimos confirmar el cambio de carrito. Revisa tu carrito antes de reintentar.",
     "empty": "Tu carrito está vacío.",
     "emptyHint": "Agrega productos para empezar tu pedido.",
@@ -532,7 +533,23 @@
     "count": "Carrito ({{count}})",
     "itemsTitle": "Tus productos",
     "summaryTitle": "Resumen del pedido",
-    "updating": "Actualizando tu carrito…"
+    "updating": "Actualizando tu carrito…",
+    "loading": "Cargando tu carrito…",
+    "addOne": "Agregar uno",
+    "removeOne": "Quitar uno",
+    "added": "Producto agregado a tu carrito.",
+    "viewCart": "Ver carrito",
+    "closeNotice": "Cerrar",
+    "copyError": "Copiar detalles del error",
+    "copied": "Detalles del error copiados.",
+    "copyFailed": "No pudimos copiar los detalles.",
+    "missing": {
+      "items": "Hay productos que no están disponibles en esa cantidad. Ajústalos o quítalos para continuar.",
+      "quote": "El total no está actualizado. Revalida precio y disponibilidad para continuar.",
+      "address": "Falta tu domicilio de entrega. Agrega uno a tu cuenta para continuar.",
+      "addressesFailed": "No pudimos cargar tus domicilios. Reintenta para elegir uno.",
+      "addressesLoading": "Tus domicilios aún se están cargando. Intenta de nuevo en un momento."
+    }
   },
   "cartToast": {
     "text": "productos agregados"

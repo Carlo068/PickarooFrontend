@@ -11,6 +11,7 @@ import DashboardHome from './pages/dashboard/DashboardHome'
 import DashboardLayout from './pages/dashboard/DashboardLayout'
 import InventoryPage from './pages/dashboard/inventory/InventoryPage'
 import OrdersPage from './pages/dashboard/orders/OrdersPage'
+import CartPage from './pages/CartPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -86,6 +87,7 @@ function App() {
         <Route path="/sucursal/pagos" element={<PaymentsReturnRedirect />} />
         <Route path="/invitacion/:token" element={<InvitationPage />} />
         <Route path="/legal/:kind" element={<Suspense fallback={<PublicLoading />}><LegalTextPage /></Suspense>} />
+        <Route path="/carrito" element={<RequireShopperAuth><CartPage /></RequireShopperAuth>} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
         <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>

@@ -14,11 +14,11 @@
   --breakpoint-lg: 70rem;
   --breakpoint-xl: 80rem;
 
-  /* Pickaroo petrol (#0F4457), the complement of the brand orange: fills of primary actions and dark bands. */
+  /* Pickaroo petrol (#0F4457), the complement of the brand orange: dark bands, never buttons. */
   --color-ink: #0f4457;
   --color-ink-hover: #165b73;
   --color-band: #0f4457;
-  --color-text: #0b2530;
+  --color-text: #1a1a1a;
   --color-scrim: #0b2530;
   --color-canvas: #ffffff;
   --color-canvas-soft: #efefef;
@@ -26,7 +26,10 @@
   --color-pressed: #e2e2e2;
   --color-body: #4f5f66;
   --color-muted: #afafaf;
+  /* Brand orange: primary buttons and selected states. Text on it (and on its hover) is always on-brand, 4.6:1 or more. */
   --color-brand: #f15a24;
+  --color-brand-hover: #e5521d;
+  --color-on-brand: #1a1a1a;
   --color-negative: #e11900;
   --color-positive: #05944f;
   --color-warning: #ffc043;
@@ -128,7 +131,8 @@
   button:not([class]):hover:not(:disabled) { background: var(--color-canvas-soft); }
   button:not([class]):disabled { border-color: transparent; background: var(--color-canvas-soft); color: var(--color-muted); cursor: not-allowed; }
 
-  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+  .bg-band :where(a, button):focus-visible { outline-color: #fff; }
 }
 
 @layer components {
@@ -136,7 +140,7 @@
   .page-container { width: 100%; max-width: calc(1200px + 4rem); margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 48rem) { .page-container { padding-inline: 2rem; } }
 
-  /* Buttons: petrol pill primary, white pill secondary. */
+  /* Buttons: orange pill primary, white pill secondary. */
   .btn-primary, .btn-brand, .btn-secondary, .btn-danger {
     display: inline-flex;
     min-height: 2.75rem;
@@ -153,8 +157,8 @@
     text-decoration: none;
     transition: background-color .15s ease, border-color .15s ease;
   }
-  .btn-primary, .btn-brand { background: var(--color-ink); color: var(--color-canvas); }
-  .btn-primary:hover:not(:disabled), .btn-brand:hover:not(:disabled) { background: var(--color-ink-hover); }
+  .btn-primary, .btn-brand { background: var(--color-brand); color: var(--color-on-brand); }
+  .btn-primary:hover:not(:disabled), .btn-brand:hover:not(:disabled) { background: var(--color-brand-hover); }
   .btn-secondary { border-color: var(--color-pressed); background: var(--color-canvas); color: var(--color-text); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-canvas-soft); }
   .btn-danger { background: var(--color-negative); color: #fff; }
@@ -184,6 +188,16 @@
   .icon-btn-float { background: var(--color-canvas); box-shadow: var(--shadow-l3); }
   .icon-btn-float:hover:not(:disabled) { background: var(--color-canvas-soft); }
 
+  /*
+   * Tooltip of an icon-only button (components/Tooltip.tsx), on keyboard focus and, with a real pointer, on hover. The
+   * padding under the bubble joins it to the button, so the pointer can move onto it.
+   */
+  .tooltip-host { position: relative; display: inline-flex; }
+  .tooltip { position: absolute; bottom: 100%; left: 50%; z-index: 20; padding-bottom: .5rem; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s ease, visibility .15s ease; }
+  .tooltip > span { display: block; padding: .25rem .5rem; border-radius: .5rem; background: var(--color-text); color: var(--color-canvas); font-size: .75rem; line-height: 1rem; white-space: nowrap; }
+  .tooltip-host:has(:focus-visible):not([data-dismissed]) .tooltip { visibility: visible; opacity: 1; }
+  @media (hover: hover) { .tooltip-host:hover:not([data-dismissed]) .tooltip { visibility: visible; opacity: 1; } }
+
   /* Chips: soft pill; the selected one takes the brand orange. */
   .chip {
     display: inline-flex;
@@ -211,7 +225,7 @@
   .card { border: 1px solid var(--color-canvas-soft); border-radius: 1rem; background: var(--color-canvas); padding: 1rem; }
   @media (min-width: 48rem) { .card { padding: 1.5rem; } }
 
-  /* Inputs: soft fill, radius 8, 2 px petrol focus ring. */
+  /* Inputs: soft fill, radius 8, 2 px focus ring. */
   .form-control {
     width: 100%;
     min-width: 0;
@@ -225,7 +239,7 @@
     line-height: 1.5rem;
     outline: none;
   }
-  .form-control:focus, .form-control:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 0; }
+  .form-control:focus, .form-control:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
   .form-control[aria-invalid='true'] { border-color: var(--color-negative); }
   .form-control:read-only:not(select) { color: var(--color-body); }
   .form-control:disabled { color: var(--color-muted); cursor: not-allowed; }

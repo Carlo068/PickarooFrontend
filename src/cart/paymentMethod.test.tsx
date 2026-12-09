@@ -46,7 +46,7 @@ async function openCart(acceptsCardPayments: boolean) {
     gateway.query('ShopperCart', () => HttpResponse.json({ data: { cart: cartFor(acceptsCardPayments) } })),
     gateway.query('ReviewShopperCart', () => HttpResponse.json({ data: { cart: cartFor(acceptsCardPayments) } })),
   )
-  renderApp('/')
+  renderApp('/carrito')
   const region = await screen.findByRole('region', { name: 'Carrito' })
   await userEvent.setup().click(await within(region).findByRole('button', { name: 'Revalidar precio y disponibilidad' }))
   await within(region).findByText(/Cotización actualizada/)

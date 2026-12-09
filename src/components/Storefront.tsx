@@ -72,7 +72,7 @@ function DeliveryCard() {
   )
 }
 
-function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
+function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: (opener: HTMLElement) => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
   const { t, i18n } = useTranslation()
   const discount = Math.round(product.activeDiscountPercent)
   const hasDiscount = discount > 0
@@ -84,7 +84,7 @@ function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: 
         <button className="icon-btn icon-btn-float absolute top-2 right-2 z-[1] size-10 sm:size-11" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeNamedFromFavorites' : 'product.addNamedToFavorites', { name: product.name })} aria-pressed={favorite}>
           <StoreIcon name="heart" size={20} className={favorite ? 'fill-current' : undefined} />
         </button>
-        <button className="icon-btn icon-btn-float absolute right-2 bottom-2 z-[1] size-10 sm:size-11" type="button" disabled={busy || product.stock <= 0} onClick={onAdd} aria-label={t('product.addToCart', { name: product.name })}>
+        <button className="icon-btn icon-btn-float absolute right-2 bottom-2 z-[1] size-10 sm:size-11" type="button" disabled={busy || product.stock <= 0} onClick={event => onAdd(event.currentTarget)} aria-label={t('product.addToCart', { name: product.name })}>
           <StoreIcon name="plus" size={22} />
         </button>
       </div>
@@ -109,7 +109,8 @@ type StorefrontProps = {
   favoriteIds: string[]
   onFavorite: (id: string) => void
   productsForLists: CatalogProduct[]
-  onAdd: (id: string, store: CatalogProduct['store']) => void
+  /** `opener` is the button pressed: a dialog opened by it gives the focus back. */
+  onAdd: (id: string, store: CatalogProduct['store'], opener: HTMLElement) => void
   category: string
   storeId: string
   page: number
@@ -166,7 +167,8 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   const error = collection ? collectionProductsQuery.error ?? contentQuery.error : productsQuery.error
 
   useEffect(() => {
-    if (location.hash === '#catalogo') document.getElementById('catalogo')?.scrollIntoView?.()
+    // Also what brings a link from another page (the cart's header, the footer) to its section.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.()
   }, [collection, location.hash])
 
   const banners = content?.banners ?? []
@@ -268,7 +270,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
           <h2 id="destination-product-title" className="pr-12 text-title-card font-bold md:text-display-promo">{destination.name}</h2>
           {destination.description && <p className="text-body">{destination.description}</p>}
           <strong className="text-title-small font-bold">{formatMoney(destination.effectivePrice, i18n.language)}</strong>
-          <button className="btn-primary btn-lg mt-auto w-full md:w-fit" type="button" disabled={destination.stock < 1 || busy} onClick={() => onAdd(destination.id, destination.store)}>{t('product.addToCart', { name: destination.name })}</button>
+          <button className="btn-primary btn-lg mt-auto w-full md:w-fit" type="button" disabled={destination.stock < 1 || busy} onClick={event => onAdd(destination.id, destination.store, event.currentTarget)}>{t('product.addToCart', { name: destination.name })}</button>
         </div>
         <Link className="icon-btn absolute top-4 right-4 md:top-6 md:right-6" to={{ pathname: '/', search: `?store=${destination.store.id}` }} aria-label={t('catalog.closeProduct')}><StoreIcon name="x" size={20} /></Link>
       </article>}
@@ -304,7 +306,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
       {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
       {loading && products && <p role="status" className="mb-4 text-sm text-body">{t('catalog.updating')}</p>}
       {error && !loading && <div className="state-box" role="alert"><strong className="text-text">{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-primary" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
-      {products && <div className={PRODUCT_GRID}>{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>}
+      {products && <div className={PRODUCT_GRID}>{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={opener => onAdd(product.id, product.store, opener)} onFavorite={() => onFavorite(product.id)} />)}</div>}
       {products && products.length === 0 && <section className="mx-auto grid max-w-xl justify-items-center gap-3 rounded-2xl bg-canvas-softer px-6 py-12 text-center" role="status" aria-labelledby="catalog-empty-title">
         <span className="grid size-14 place-items-center rounded-full bg-canvas text-text" aria-hidden="true">
           {filtered ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M8 10.8h5.6" /></svg> : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5" /></svg>}
@@ -339,7 +341,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
     <section id="favoritos" className="page-container py-10 md:py-14" aria-label={t('personal.favorites')}>
       <SectionHeading title={t('personal.favorites')} />
       {favoriteIds.length === 0 && <p className="rounded-2xl bg-canvas-softer px-6 py-8 text-center text-body">{t('personal.favoritesEmpty')}</p>}
-      <div className={PRODUCT_GRID}>{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>
+      <div className={PRODUCT_GRID}>{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={opener => onAdd(product.id, product.store, opener)} onFavorite={() => onFavorite(product.id)} />)}</div>
     </section>
 
     <DeliveryCard />

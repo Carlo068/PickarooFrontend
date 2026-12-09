@@ -2,6 +2,7 @@
   "meta": {
     "title": "Pickaroo | Your store, at your pace",
     "loginTitle": "Pickaroo | Sign in",
+    "cartTitle": "Pickaroo | Cart",
     "registerTitle": "Pickaroo | Create account",
     "dashboardTitle": "Pickaroo | Dashboard",
     "notFoundTitle": "Pickaroo | Page not found",
@@ -517,10 +518,10 @@
     "subtotal": "Subtotal",
     "deliveryFeeLabel": "Delivery fee",
     "requoteForMode": "Recheck price and availability to see costs for this option.",
-    "switchStore": "Start a cart at {{name}}?",
-    "switchWarning": "Your cart belongs to {{name}}. Confirm to empty it and shop at the new store.",
+    "switchStore": "Empty your cart from {{name}}?",
+    "switchWarning": "Your items will be removed so you can shop at {{name}}.",
     "return": "Return to my store",
-    "confirmNew": "Empty and start a new cart",
+    "confirmNew": "Empty cart from {{name}}",
     "switchFailed": "The cart change could not be confirmed. Check your cart before trying again.",
     "empty": "Your cart is empty.",
     "emptyHint": "Add products to start your order.",
@@ -532,7 +533,23 @@
     "count": "Cart ({{count}})",
     "itemsTitle": "Your items",
     "summaryTitle": "Order summary",
-    "updating": "Updating your cart…"
+    "updating": "Updating your cart…",
+    "loading": "Loading your cart…",
+    "addOne": "Add one",
+    "removeOne": "Remove one",
+    "added": "Product added to your cart.",
+    "viewCart": "View cart",
+    "closeNotice": "Close",
+    "copyError": "Copy error details",
+    "copied": "Error details copied.",
+    "copyFailed": "We could not copy the details.",
+    "missing": {
+      "items": "Some products are not available in that quantity. Adjust or remove them to continue.",
+      "quote": "The total is not up to date. Recheck price and availability to continue.",
+      "address": "Your delivery address is missing. Add one to your account to continue.",
+      "addressesFailed": "We could not load your addresses. Retry to choose one.",
+      "addressesLoading": "Your addresses are still loading. Try again in a moment."
+    }
   },
   "cartToast": {
     "text": "products added"
