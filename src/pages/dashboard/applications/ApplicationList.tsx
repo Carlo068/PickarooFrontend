@@ -40,7 +40,7 @@ function ApplicationList() {
           <label htmlFor="application-status" className="mb-1 block text-sm font-medium">{t('applicationReview.list.status')}</label>
           <select
             id="application-status"
-            className="rounded-lg border border-canvas-soft bg-white px-3 py-2"
+            className="form-control"
             value={status}
             onChange={event => { setStatus(event.target.value as StoreApplicationStatus | ''); setOffset(0) }}
           >
@@ -52,7 +52,7 @@ function ApplicationList() {
           <label htmlFor="application-search" className="mb-1 block text-sm font-medium">{t('applicationReview.list.search')}</label>
           <input
             id="application-search"
-            className="w-full rounded-lg border border-canvas-soft bg-white px-3 py-2"
+            className="form-control"
             type="search"
             maxLength={100}
             placeholder={t('applicationReview.list.searchPlaceholder')}
@@ -72,10 +72,10 @@ function ApplicationList() {
       )}
       {page && page.items.length === 0 && <div className="state-box"><strong>{t('applicationReview.list.emptyTitle')}</strong><p>{t('applicationReview.list.emptyText')}</p></div>}
       {page && page.items.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-canvas-soft bg-canvas">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-canvas">
           <table className="w-full min-w-180 text-left text-sm">
             <thead>
-              <tr className="border-b border-canvas-soft bg-canvas-softer">
+              <tr className="border-b border-line bg-canvas-softer">
                 <th className="p-3">{t('applicationReview.list.business')}</th>
                 <th className="p-3">{t('applicationReview.list.rfc')}</th>
                 <th className="p-3">{t('applicationReview.list.applicant')}</th>
@@ -86,9 +86,9 @@ function ApplicationList() {
             </thead>
             <tbody>
               {page.items.map(item => (
-                <tr key={item.id} className="border-b border-canvas-soft last:border-0">
+                <tr key={item.id} className="border-b border-line last:border-0">
                   <td className="p-3">
-                    <Link className="font-medium underline decoration-transparent underline-offset-4 hover:decoration-current" to={`/app/admin/solicitudes/${item.id}`}>{applicationName(item)}</Link>
+                    <Link className="font-medium underline underline-offset-4" to={`/app/admin/solicitudes/${item.id}`}>{applicationName(item)}</Link>
                     <span className="block text-xs text-body">{t('applicationReview.list.counts', { branches: item.branchCount, employees: item.employeeCount })}</span>
                   </td>
                   <td className="p-3">{item.rfc ?? '—'}</td>

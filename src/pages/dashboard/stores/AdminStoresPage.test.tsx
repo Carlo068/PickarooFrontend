@@ -92,7 +92,42 @@ it('deactivates a branch through updateStore while preserving it in the list', a
   renderApp('/app/admin/sucursales')
 
   const centroRow = await screen.findByRole('row', { name: /Centro.*Av\. Juárez 100/ })
-  fireEvent.click(within(centroRow).getByRole('button', { name: 'Desactivar' }))
+  const trigger = within(centroRow).getByRole('button', { name: 'Desactivar' })
+  trigger.focus()
+  fireEvent.click(trigger)
+  // It names the branch and starts on the safe button, which changes nothing.
+  const dialog = screen.getByRole('alertdialog', { name: '¿Desactivar Centro?' })
+  expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  expect(trigger).toHaveFocus()
+  expect(submitted).toBeUndefined()
+
+  fireEvent.click(trigger)
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Desactivar sucursal' }))
   expect(await screen.findByText('Centro se desactivó y se conserva su historial.')).toBeInTheDocument()
   expect(submitted).toEqual({ id: 's1', input: { isActive: false } })
+})
+
+it('shows the problems at their fields, the first one focused, and clears them on edit', async () => {
+  let submitted = false
+  server.use(
+    ...adminHandlers(),
+    gateway.mutation('CreateStore', () => {
+      submitted = true
+      return HttpResponse.json({ data: { createStore: centro } })
+    }),
+  )
+  renderApp('/app/admin/sucursales')
+
+  const name = await screen.findByLabelText('Nombre de sucursal')
+  fireEvent.change(screen.getByLabelText('Latitud (opcional)'), { target: { value: '120' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Crear sucursal' }))
+  expect(name).toHaveFocus()
+  expect(name).toHaveAccessibleDescription('Escribe el nombre de la sucursal.')
+  expect(screen.getByLabelText('Ciudad')).toBeInvalid()
+  expect(screen.getByLabelText('Latitud (opcional)')).toHaveAccessibleDescription('Escribe una latitud entre -90 y 90.')
+  expect(submitted).toBe(false)
+  fireEvent.change(name, { target: { value: 'Sur' } })
+  expect(name).not.toHaveAttribute('aria-invalid')
 })

@@ -7,8 +7,8 @@ function ComingSoon({ screenId }: { screenId: string }) {
   const { t } = useTranslation()
   useDocumentTitle('meta.dashboardTitle')
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-6 md:p-8">
-      <h1 className="text-title-card font-bold md:text-display-promo">{t(`menu.${screenId}`)}</h1>
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-canvas p-6 md:p-8">
+      <h1 className="page-title">{t(`menu.${screenId}`)}</h1>
       <span className="badge badge-warning">{t('dashboard.comingSoon')}</span>
       <p className="text-body">{t('dashboard.comingSoonText')}</p>
       <Link className="btn-secondary mt-2 w-fit" to="/app">{t('dashboard.backToDashboard')}</Link>

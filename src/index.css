@@ -16,14 +16,14 @@
 
   /* Pickaroo petrol (#0F4457), the complement of the brand orange: the footer and dark bands only. */
   --color-band: #0f4457;
-  /* Neutral dark of the dashboard's bars and selected rows. */
-  --color-ink: #1a1a1a;
   --color-text: #1a1a1a;
   --color-scrim: #000000;
   --color-canvas: #ffffff;
   --color-canvas-soft: #efefef;
   --color-canvas-softer: #f3f3f3;
   --color-pressed: #e2e2e2;
+  /* Frames and hairlines of cards, lists and tables. */
+  --color-line: #e2e2e2;
   --color-body: #4f5f66;
   /* Disabled controls and the fine print of the petrol bands; text on a light background is `body`. */
   --color-muted: #afafaf;
@@ -72,19 +72,19 @@
   --pickaroo-surface: var(--color-canvas-softer);
   --pickaroo-page: var(--color-canvas);
   --pickaroo-panel: var(--color-canvas);
-  --pickaroo-border: var(--color-pressed);
+  --pickaroo-border: var(--color-line);
   --pickaroo-shadow: var(--shadow-l1);
   --header-height: 0px;
 }
 
 /* The storefront's dark mode swaps the neutral tokens; the dashboard never sets it. */
 :root[data-theme='dark'] {
-  --color-ink: #ffffff;
   --color-text: #ffffff;
   --color-canvas: #101010;
   --color-canvas-soft: #1b1b1b;
   --color-canvas-softer: #151515;
   --color-pressed: #343434;
+  --color-line: #343434;
   --color-body: #b4b4b4;
   --color-muted: #8a8a8a;
   --color-control: #8a8a8a;
@@ -93,8 +93,6 @@
   --color-positive: #2fae6d;
   --color-positive-ink: #4cc38a;
 }
-/* The hairlines are drawn with the soft canvas, which is not visible on the dark one. */
-:root[data-theme='dark'] :is(.border-canvas-soft, .divide-canvas-soft > *, .card) { border-color: var(--color-pressed); }
 
 @layer base {
   body {
@@ -154,7 +152,7 @@
   @media (min-width: 48rem) { .page-container { padding-inline: 2rem; } }
 
   /* Buttons: orange pill primary, white pill secondary. */
-  .btn-primary, .btn-brand, .btn-secondary, .btn-danger {
+  .btn-primary, .btn-secondary, .btn-danger {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -169,14 +167,14 @@
     text-align: center;
     text-decoration: none;
   }
-  .btn-primary, .btn-brand { background: var(--color-brand); color: var(--color-on-brand); }
-  .btn-primary:hover:not(:disabled), .btn-brand:hover:not(:disabled) { background: var(--color-brand-hover); }
+  .btn-primary { background: var(--color-brand); color: var(--color-on-brand); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-brand-hover); }
   .btn-secondary { border-color: var(--color-control); background: var(--color-canvas); color: var(--color-text); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-canvas-soft); }
   .btn-danger { background: #e11900; color: #fff; }
   .btn-danger:hover:not(:disabled) { background: #b81400; }
-  .btn-primary:disabled, .btn-brand:disabled, .btn-secondary:disabled, .btn-danger:disabled,
-  .btn-primary[aria-disabled='true'], .btn-brand[aria-disabled='true'] {
+  .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled,
+  .btn-primary[aria-disabled='true'] {
     border-color: transparent; background: var(--color-canvas-soft); color: var(--color-muted); cursor: not-allowed;
   }
   .btn-lg { min-height: 3.5rem; padding: 1rem 1.5rem; border-radius: 1rem; font-size: 1.125rem; line-height: 1.5rem; }
@@ -242,7 +240,7 @@
   .chip-row::-webkit-scrollbar { display: none; }
 
   /* Cards: white, radius 16, hairline border, flat unless they must float. */
-  .card { border: 1px solid var(--color-canvas-soft); border-radius: 1rem; background: var(--color-canvas); padding: 1rem; }
+  .card { border: 1px solid var(--color-line); border-radius: 1rem; background: var(--color-canvas); padding: 1rem; }
   @media (min-width: 48rem) { .card { padding: 1.5rem; } }
 
   /* Inputs: soft fill, radius 8, 2 px focus ring. */
@@ -279,8 +277,18 @@
   .notice-positive { background: color-mix(in srgb, var(--color-positive) 12%, var(--color-canvas)); color: color-mix(in srgb, var(--color-positive) 70%, var(--color-text)); }
   .notice-warning { background: color-mix(in srgb, var(--color-warning) 30%, var(--color-canvas)); color: var(--color-text); }
 
-  /* Tables: soft header, hairline rows. */
-  .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; line-height: 1.25rem; }
+  /* Title of a dashboard screen: the same size on all of them. */
+  .page-title { font-size: var(--text-title-card); font-weight: 700; line-height: var(--text-title-card--line-height); }
+  @media (min-width: 48rem) { .page-title { font-size: var(--text-display-section); line-height: var(--text-display-section--line-height); } }
+
+  /* Tables: a frame that scrolls sideways on its own, soft header, hairline rows. */
+  .table-frame { min-width: 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 1rem; background: var(--color-canvas); }
+  .data-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: .875rem; line-height: 1.25rem; }
+  .data-table :is(th, td) { padding: .75rem 1rem; }
+  .data-table tbody :is(th, td) { border-top: 1px solid var(--color-line); }
+  .data-table tr.is-selected { background: var(--color-canvas-soft); }
+  .data-table tr.is-selected > :first-child { box-shadow: inset 4px 0 0 var(--color-brand); }
+  .data-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .data-table thead th, table thead th { background: var(--color-canvas-softer); color: var(--color-body); font-weight: 500; }
 
   .section-kicker { display: block; color: var(--color-body); font-size: .875rem; font-weight: 500; line-height: 1rem; }

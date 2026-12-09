@@ -3,13 +3,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../../../auth/useAuth'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { ErrorNotice } from '../../../components/ErrorNotice'
+import { Skeleton, SkeletonBlock } from '../../../components/Skeleton'
 import { StoreIcon } from '../../../components/StoreIcon'
+import { Tooltip } from '../../../components/Tooltip'
 import { availableActions } from '../../../dashboard/orders/transitions'
 import type { OrderAction } from '../../../dashboard/orders/transitions'
 import { RELATIVE_TICK_MS, useNow, usePolling } from '../../../dashboard/orders/usePolling'
 import { formatDateTime, formatMoney, formatRelativeTime } from '../../../format'
 import type { OrderStatus } from '../../../gql/graphql'
-import { errorCodes, errorMessage } from '../../../graphql/errors'
+import { errorCodes } from '../../../graphql/errors'
 import { CancelOrderMutation, OrderQuery, UpdateOrderStatusMutation } from '../../../graphql/operations'
 import PaymentLabel from './PaymentLabel'
 import Separator from './Separator'
@@ -48,7 +52,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
   const [applied, setApplied] = useState<{ from: OrderStatus; to: OrderStatus } | null>(null)
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   // The failed action's error, kept as the error (not its text) so the message follows a language switch.
-  const [actionError, setActionError] = useState<{ error: unknown } | null>(null)
+  const [actionError, setActionError] = useState<{ error: unknown; operation: string } | null>(null)
   const order = data?.order ?? null
 
   // Bumped when a status change starts or ends and when this unmounts: a read that began before is out of date.
@@ -82,31 +86,22 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
     seenStatus.current = status
   }, [status, onChanged])
 
-  const cancelButton = useRef<HTMLButtonElement>(null)
-  const keepButton = useRef<HTMLButtonElement>(null)
+  // Once the order was cancelled (or could not be), its button is gone: the focus goes to the heading when the dialog closes.
   const heading = useRef<HTMLHeadingElement>(null)
-  const returnFocus = useRef(false)
+  const focusHeading = useRef(false)
   useEffect(() => {
-    if (confirmingCancel) {
-      keepButton.current?.focus()
-    } else if (returnFocus.current) {
-      returnFocus.current = false
-      cancelButton.current?.focus()
-    }
+    if (confirmingCancel || !focusHeading.current) return
+    focusHeading.current = false
+    heading.current?.focus()
   }, [confirmingCancel])
-  const dismissCancel = () => {
-    returnFocus.current = true
-    setConfirmingCancel(false)
-  }
 
-  const back = (
-    <Link
-      className="text-sm text-body hover:text-text"
-      to={{ pathname: '/app/sucursal/pedidos', search }}
-      aria-label={asPage ? undefined : t('orders.detail.close')}
-    >
-      {asPage ? t('orders.detail.back') : <StoreIcon name="x" size={18} />}
-    </Link>
+  const listPath = { pathname: '/app/sucursal/pedidos', search }
+  const back = asPage ? (
+    <Link className="btn-text" to={listPath}>{t('orders.detail.back')}</Link>
+  ) : (
+    <Tooltip text={t('orders.detail.close')}>
+      <Link className="icon-btn" to={listPath} aria-label={t('orders.detail.close')}><StoreIcon name="x" size={18} /></Link>
+    </Tooltip>
   )
 
   if (!order) {
@@ -114,14 +109,18 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       <div className="flex flex-col gap-3">
         <div className="flex">{back}</div>
         {error ? (
-          <div role="alert" className="flex flex-col items-start gap-2">
-            <p className="text-negative">{errorMessage(error)}</p>
-            <button className="btn-secondary" type="button" onClick={() => void refetch().catch(() => undefined)}>{t('orders.retry')}</button>
-          </div>
+          <ErrorNotice error={error} operation="BranchOrder" onRetry={() => void refetch().catch(() => undefined)} />
         ) : loading ? (
-          <p className="text-body">{t('orders.detail.loading')}</p>
+          <Skeleton label={t('orders.detail.loading')}>
+            <div className="grid gap-4">
+              <SkeletonBlock className="h-7 w-40" />
+              <SkeletonBlock className="h-5 w-56 max-w-full" />
+              <SkeletonBlock className="h-24" />
+              <SkeletonBlock className="h-40" />
+            </div>
+          </Skeleton>
         ) : (
-          <p role="alert" className="text-negative">{t('errors.NOT_FOUND')}</p>
+          <p role="alert" className="notice notice-negative">{t('errors.NOT_FOUND')}</p>
         )}
       </div>
     )
@@ -132,14 +131,17 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
   const shown = applied && applied.from === order.status ? { ...order, status: applied.to } : order
   const actions = availableActions(shown, permissions)
   const awaitsDelivery = shown.status === 'READY' && shown.mode === 'DELIVERY'
+  // On a page of its own this is the only title.
+  const Heading = asPage ? 'h1' : 'h2'
   const money = (amount: number) => formatMoney(amount, language)
 
   async function run(action: OrderAction) {
     epoch.current += 1
     setPending(true)
     setActionError(null)
+    if (action.kind === 'cancel') focusHeading.current = true
     try {
-      // The confirmation stays up while the request runs, so no stale buttons show in its place.
+      // The confirmation stays up while the request runs.
       const changed =
         action.kind === 'cancel'
           ? (await cancelOrder({ variables: { id } })).data?.cancelOrder.status
@@ -152,7 +154,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       onChanged()
     } catch (failure) {
       setConfirmingCancel(false)
-      setActionError({ error: failure })
+      setActionError({ error: failure, operation: action.kind === 'cancel' ? 'CancelOrder' : 'UpdateOrderStatus' })
       // The order moved under us (another person, or the other screen): show it as it is now.
       if (errorCodes(failure).some((code) => code === 'INVALID_STATUS_TRANSITION' || code === 'ORDER_ALREADY_IN_STATUS')) {
         await reloadDetail()
@@ -161,7 +163,6 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
     } finally {
       epoch.current += 1
       setPending(false)
-      if (action.kind === 'cancel') heading.current?.focus()
     }
   }
 
@@ -175,9 +176,9 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </div>
 
       <div>
-        <h2 id="order-detail-title" ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">{t('orders.detail.title', { number: order.number })}</h2>
+        <Heading id="order-detail-title" ref={heading} tabIndex={-1} className="text-title-small font-bold outline-none">{t('orders.detail.title', { number: order.number })}</Heading>
         <p className="text-sm text-body">
-          <time dateTime={order.createdAt} title={formatDateTime(order.createdAt, language)}>
+          <time dateTime={order.createdAt}>
             {formatRelativeTime(order.createdAt, now, language)}
           </time>
           <Separator />
@@ -213,12 +214,12 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
 
       <section aria-labelledby="order-items-title">
         <h3 id="order-items-title" className="mb-2 text-sm font-bold text-body">{t('orders.detail.items')}</h3>
-        <ul className="flex flex-col divide-y divide-canvas-soft rounded-2xl border border-canvas-soft">
+        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
           {order.items.map((item, index) => (
             <li key={index} className="flex flex-col gap-1 px-3 py-2 text-sm">
               <div className="flex justify-between gap-2">
                 <span className="font-medium">{item.name}</span>
-                <span className="font-medium whitespace-nowrap">{money(item.lineTotal)}</span>
+                <span className="font-medium whitespace-nowrap tabular-nums">{money(item.lineTotal)}</span>
               </div>
               <div className="text-body">
                 {item.quantity}
@@ -242,48 +243,28 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
         </ul>
       </section>
 
-      <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+      <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm tabular-nums">
         <dt className="text-body">{t('orders.detail.subtotal')}</dt>
         <dd className="text-right">{money(order.subtotal)}</dd>
         <dt className="text-body">{t('orders.detail.discount')}</dt>
         <dd className="text-right">{order.discountTotal > 0 ? t('orders.detail.negative', { amount: money(order.discountTotal) }) : money(0)}</dd>
         <dt className="text-body">{t('orders.detail.deliveryFee')}</dt>
         <dd className="text-right">{money(order.deliveryFee)}</dd>
-        <dt className="border-t border-canvas-soft pt-1 font-medium">{t('orders.detail.total')}</dt>
-        <dd className="border-t border-canvas-soft pt-1 text-right font-medium">{money(order.total)}</dd>
+        <dt className="border-t border-line pt-1 font-medium">{t('orders.detail.total')}</dt>
+        <dd className="border-t border-line pt-1 text-right font-medium">{money(order.total)}</dd>
       </dl>
 
       <OrderStatusHistory />
 
-      {actionError && <p role="alert" className="rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">{errorMessage(actionError.error)}</p>}
+      {actionError && <ErrorNotice error={actionError.error} operation={actionError.operation} />}
 
-      {confirmingCancel ? (
-        <div
-          role="alertdialog"
-          aria-labelledby="cancel-title"
-          aria-describedby="cancel-text"
-          className="flex flex-col gap-2 rounded-2xl border border-negative/40 bg-negative/10 p-3"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && !pending) {
-              event.stopPropagation()
-              dismissCancel()
-            }
-          }}
-        >
-          <p id="cancel-title" className="font-medium text-negative">{t('orders.cancel.title', { number: order.number })}</p>
-          <p id="cancel-text" className="text-sm text-negative">{t('orders.cancel.text')}</p>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn-danger" type="button" disabled={pending} onClick={() => void run({ kind: 'cancel' })}>{t('orders.cancel.confirm')}</button>
-            <button className="btn-secondary" type="button" disabled={pending} ref={keepButton} onClick={dismissCancel}>{t('orders.cancel.keep')}</button>
-          </div>
-        </div>
-      ) : (
+      {/* No buttons while it is being cancelled: they are about to be out of date. */}
+      {!(pending && confirmingCancel) && actions.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {actions.map((action) => (
+          {actions.map((action, index) => (
             <button
               key={action.kind === 'cancel' ? 'cancel' : action.to}
-              ref={action.kind === 'cancel' ? cancelButton : undefined}
-              className={action.kind === 'cancel' ? 'btn-secondary' : 'btn-primary'}
+              className={action.kind === 'cancel' || index > 0 ? 'btn-secondary' : 'btn-primary'}
               type="button"
               disabled={pending}
               onClick={() => onAction(action)}
@@ -293,7 +274,18 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
           ))}
         </div>
       )}
-      {awaitsDelivery && !confirmingCancel && <p className="text-sm text-body">{t('orders.detail.awaitingDelivery')}</p>}
+      {confirmingCancel && (
+        <ConfirmDialog
+          title={t('orders.cancel.title', { number: order.number })}
+          text={t('orders.cancel.text')}
+          confirmLabel={t('orders.cancel.confirm')}
+          cancelLabel={t('orders.cancel.keep')}
+          busy={pending}
+          onCancel={() => setConfirmingCancel(false)}
+          onConfirm={() => void run({ kind: 'cancel' })}
+        />
+      )}
+      {awaitsDelivery && <p className="text-sm text-body">{t('orders.detail.awaitingDelivery')}</p>}
     </article>
   )
 }

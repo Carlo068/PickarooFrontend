@@ -49,6 +49,8 @@ interface ErrorNoticeProps {
   error: unknown
   /** The GraphQL operation that failed, for the copied details. */
   operation: string
+  /** What could not be done, before the reason. */
+  title?: string
   /** Text for a failure without a precise one. */
   fallback?: string
   onRetry?: () => void
@@ -56,11 +58,11 @@ interface ErrorNoticeProps {
 }
 
 /** What failed, in at most two sentences, with what to do next: retry and, if it makes no sense, copy the details. */
-export function ErrorNotice({ error, operation, fallback, onRetry, className = '' }: ErrorNoticeProps) {
+export function ErrorNotice({ error, operation, title, fallback, onRetry, className = '' }: ErrorNoticeProps) {
   const { t } = useTranslation()
   return (
     <div className={`notice notice-negative ${className}`}>
-      <p role="alert">{fallback && isUnexplained(error) ? fallback : errorMessage(error)}</p>
+      <p role="alert">{title && <strong className="block">{title}</strong>}{fallback && isUnexplained(error) ? fallback : errorMessage(error)}</p>
       <div className="flex flex-wrap items-center gap-x-4">
         {onRetry && <button type="button" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" onClick={onRetry}>{t('common.retry')}</button>}
         <CopyErrorDetails error={error} operation={operation} />

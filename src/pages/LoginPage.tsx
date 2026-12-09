@@ -168,7 +168,7 @@ export function LoginPage() {
         </fieldset>
 
         <Link className="btn-text self-center" to="/password-recovery">{t('identity.forgotPassword')}</Link>
-        <div className="flex flex-col gap-3 border-t border-canvas-soft pt-5">
+        <div className="flex flex-col gap-3 border-t border-line pt-5">
           <Link className="btn-secondary" to="/registro">{t('login.createAccount')}</Link>
           <Link className="btn-text self-center" to="/">{t('login.backToStore')}</Link>
         </div>

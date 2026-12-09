@@ -23,7 +23,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
           <div className="state-box" role="alert">
             <h1 className="text-title-small font-bold text-text">{t('auth.unreachableTitle')}</h1>
             <p>{t('auth.unreachableText')}</p>
-            <button className="btn-brand" type="button" onClick={retry}>{t('auth.retry')}</button>
+            <button className="btn-primary" type="button" onClick={retry}>{t('auth.retry')}</button>
           </div>
         </main>
       )

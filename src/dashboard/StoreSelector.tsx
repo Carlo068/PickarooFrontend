@@ -11,14 +11,15 @@ function StoreSelector() {
   if (optionCount === 0) return null
   if (optionCount === 1) {
     return (
-      <span className="badge badge-neutral min-w-0 max-w-48 truncate text-sm" title={t('stores.label')}>
+      <span className="block max-w-64 min-w-0 truncate text-sm font-medium">
+        <span className="mr-1 font-normal text-body">{t('stores.label')}</span>
         {store ? store.name : t('stores.all')}
       </span>
     )
   }
   return (
     <select
-      className="form-control min-h-10 w-auto max-w-48 rounded-full py-2 text-sm"
+      className="form-control w-auto max-w-48"
       aria-label={t('stores.label')}
       value={scope.kind === 'store' ? scope.id : ALL_STORES_VALUE}
       disabled={loading}

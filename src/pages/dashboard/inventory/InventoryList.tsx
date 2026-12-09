@@ -40,7 +40,7 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
     return (
       <ul className="flex flex-col gap-3" aria-label={t('inventory.table')}>
         {rows.map((row) => (
-          <li key={row.id} className={`flex min-w-0 flex-col gap-2 rounded-2xl border border-canvas-soft bg-canvas p-4 ${row.isActive ? '' : 'opacity-80'}`}>
+          <li key={row.id} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-canvas p-4">
             <span className="flex items-start justify-between gap-2">
               <span className="min-w-0 font-medium break-words">{row.name}</span>
               <span className="text-sm whitespace-nowrap">{activeFlag(row)}</span>
@@ -60,34 +60,34 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-canvas-soft bg-canvas">
-      <table className="w-full text-left text-sm" aria-label={t('inventory.table')}>
-        <thead className="border-b border-canvas-soft text-xs text-body">
+    <div className="table-frame">
+      <table className="data-table" aria-label={t('inventory.table')}>
+        <thead>
           <tr>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.product')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.category')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.unit')}</th>
-            <th className="px-3 py-2 text-right font-medium" scope="col">{t('inventory.columns.price')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.active')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.stock')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.edit')}</th>
+            <th scope="col">{t('inventory.columns.product')}</th>
+            <th scope="col">{t('inventory.columns.category')}</th>
+            <th scope="col">{t('inventory.columns.unit')}</th>
+            <th className="num" scope="col">{t('inventory.columns.price')}</th>
+            <th scope="col">{t('inventory.columns.active')}</th>
+            <th className="num" scope="col">{t('inventory.columns.stock')}</th>
+            <th scope="col">{t('inventory.columns.edit')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className={`border-b border-canvas-soft align-top last:border-0 ${row.isActive ? '' : 'opacity-80'}`}>
-              <th className="px-3 py-2 font-medium" scope="row">{row.name}</th>
-              <td className="px-3 py-2">{row.category.name}</td>
-              <td className="px-3 py-2 whitespace-nowrap">{t(`inventory.unit.${row.unit}`, { count: 1 })}</td>
-              <td className="px-3 py-2 text-right whitespace-nowrap">{formatMoney(row.price, language)}</td>
-              <td className="px-3 py-2 whitespace-nowrap">{activeFlag(row)}</td>
-              <td className="px-3 py-2">
-                <span className="flex flex-col items-start gap-1">
-                  <span className="font-medium whitespace-nowrap">{stockText(row)}</span>
+            <tr key={row.id} className="align-top">
+              <th scope="row">{row.name}</th>
+              <td>{row.category.name}</td>
+              <td className="whitespace-nowrap">{t(`inventory.unit.${row.unit}`, { count: 1 })}</td>
+              <td className="num">{formatMoney(row.price, language)}</td>
+              <td className="whitespace-nowrap">{activeFlag(row)}</td>
+              <td className="num">
+                <span className="flex flex-col items-end gap-1">
+                  <span className="font-medium">{stockText(row)}</span>
                   <StockBadge stock={row.stock} />
                 </span>
               </td>
-              <td className="px-3 py-2">{editorFor(row)}</td>
+              <td>{editorFor(row)}</td>
             </tr>
           ))}
         </tbody>

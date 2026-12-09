@@ -11,7 +11,7 @@ export default function RequireShopperAuth({ children }: { children: ReactNode }
   const location = useLocation()
 
   if (status === 'loading' && unreachable) {
-    return <main className="mx-auto grid min-h-80 max-w-3xl place-items-center p-6"><div className="state-box" role="alert"><h1 className="text-title-small font-bold text-text">{t('auth.unreachableTitle')}</h1><p>{t('auth.unreachableText')}</p><button className="btn-brand" type="button" onClick={retry}>{t('auth.retry')}</button></div></main>
+    return <main className="mx-auto grid min-h-80 max-w-3xl place-items-center p-6"><div className="state-box" role="alert"><h1 className="text-title-small font-bold text-text">{t('auth.unreachableTitle')}</h1><p>{t('auth.unreachableText')}</p><button className="btn-primary" type="button" onClick={retry}>{t('auth.retry')}</button></div></main>
   }
   if (status === 'loading') return <main className="page-container min-h-80 py-10"><RowsSkeleton label={t('auth.loading')} /></main>
   if (status === 'signedOut') {

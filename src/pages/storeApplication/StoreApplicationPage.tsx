@@ -272,7 +272,7 @@ export default function StoreApplicationPage() {
   const stepProps = { form, update, view }
 
   const stepsNav = <nav aria-label={t('storeApplication.stepsLabel')}>
-    <ol className="chip-row lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:border lg:border-canvas-soft lg:bg-canvas lg:p-2">
+    <ol className="chip-row lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-canvas lg:p-2">
       {STEPS.map((id, i) => <li key={id} className="shrink-0">
         <button type="button" aria-current={id === step ? 'step' : undefined} disabled={navigationBlocked} onClick={() => void goTo(id, false)}
           className="chip lg:w-full lg:justify-start lg:bg-transparent lg:hover:bg-canvas-soft lg:aria-[current=step]:bg-brand">
@@ -325,7 +325,7 @@ export default function StoreApplicationPage() {
       </fieldset>
     </ErrorsContext.Provider>
 
-    <div className="flex flex-wrap items-center gap-3 border-t border-canvas-soft pt-4">
+    <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
       {index > 0 && <button type="button" className={buttonClass} disabled={navigationBlocked} onClick={() => void goTo(STEPS[index - 1], false)}>{t('storeApplication.back')}</button>}
       {step === 'review'
         ? <button type="button" className={primaryButtonClass} disabled={navigationBlocked} onClick={() => void submit()}>{t(submitting ? 'storeApplication.submitting' : 'storeApplication.submit')}</button>

@@ -9,7 +9,7 @@ type Address = { street?: string | null; exteriorNumber?: string | null; interio
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-5" aria-labelledby={id}>
+    <section className="rounded-2xl border border-line bg-canvas p-4 sm:p-5" aria-labelledby={id}>
       <h3 id={id} className="mb-3 text-base font-bold">{title}</h3>
       {children}
     </section>
@@ -90,7 +90,7 @@ function ApplicationSections({ application }: { application: Review }) {
         {application.branches.length === 0 && <p className="text-sm text-body">{t('applicationReview.none')}</p>}
         <div className="flex flex-col gap-4">
           {application.branches.map((branch, index) => (
-            <div key={index} className="rounded-2xl border border-canvas-soft p-3">
+            <div key={index} className="rounded-2xl border border-line p-3">
               <h4 className="mb-2 font-semibold">{branchName(index)}</h4>
               <Rows>
                 <Row label={field('address')} value={address(branch.address)} />
@@ -120,7 +120,7 @@ function ApplicationSections({ application }: { application: Review }) {
         {application.employees.length === 0 && <p className="text-sm text-body">{t('applicationReview.none')}</p>}
         <div className="flex flex-col gap-4">
           {application.employees.map((employee, index) => (
-            <div key={index} className="rounded-2xl border border-canvas-soft p-3">
+            <div key={index} className="rounded-2xl border border-line p-3">
               <h4 className="mb-2 font-semibold">{employee.name || t('applicationReview.employeeN', { number: index + 1 })}</h4>
               <Rows>
                 <Row label={field('email')} value={employee.email} />

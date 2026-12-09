@@ -81,7 +81,7 @@ function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: 
   const discount = Math.round(product.activeDiscountPercent)
   const hasDiscount = discount > 0
   return (
-    <article className="flex min-w-0 flex-col rounded-2xl border border-canvas-soft bg-canvas">
+    <article className="flex min-w-0 flex-col rounded-2xl border border-line bg-canvas">
       <div className="relative aspect-[4/3]">
         <CatalogImage imageUrl={product.imageUrl} alt={product.name} className="absolute inset-0 rounded-t-[15px]" />
         {hasDiscount && <span className="badge badge-ink absolute top-3 left-3 z-[1]">-{discount}%</span>}
@@ -117,7 +117,7 @@ function ProductGridSkeleton({ label }: { label: string }) {
     <Skeleton label={label} className="min-h-96">
       <div className={PRODUCT_GRID}>
         {Array.from({ length: 10 }, (_, card) => (
-          <div key={card} className="rounded-2xl border border-canvas-soft">
+          <div key={card} className="rounded-2xl border border-line">
             <SkeletonBlock className="aspect-[4/3] rounded-b-none rounded-t-[15px]" />
             <div className="grid gap-2 p-3 md:p-4"><SkeletonBlock className="h-5" /><SkeletonBlock className="h-5 w-2/3" /><SkeletonBlock className="h-5 w-1/2" /></div>
           </div>
@@ -263,7 +263,7 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
             <h1 id="hero-title" className="text-display-section font-bold md:text-display-hero">{t('hero.title')}</h1>
             <p className="mt-4 max-w-xl text-lead font-medium text-body">{t('hero.text')}</p>
           </div>
-          <div className="rounded-2xl border border-canvas-soft bg-canvas p-4 md:p-6">
+          <div className="rounded-2xl border border-line bg-canvas p-4 md:p-6">
             <h2 className="text-title-small font-bold">{t('hero.storeTitle')}</h2>
             <label className="mt-4 flex flex-col gap-2 text-sm font-medium" htmlFor="store-picker">{t('catalog.store')}</label>
             <select id="store-picker" className="form-control mt-2" value={storeId} onChange={e => onFilter({ store: e.target.value })}>
@@ -299,9 +299,9 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
     </section>
 
     {productId && <section className="page-container pt-10" aria-labelledby="destination-product-title">
-      {productQuery.loading && !productQuery.data && <Skeleton label={t('catalog.loading')}><div className="grid gap-6 rounded-2xl border border-canvas-soft p-4 md:grid-cols-2 md:gap-10 md:p-6"><SkeletonBlock className="aspect-[4/3]" /><div className="grid content-start gap-4 md:py-4"><SkeletonBlock className="h-10" /><SkeletonBlock className="h-6 w-2/3" /><SkeletonBlock className="h-14" /></div></div></Skeleton>}
+      {productQuery.loading && !productQuery.data && <Skeleton label={t('catalog.loading')}><div className="grid gap-6 rounded-2xl border border-line p-4 md:grid-cols-2 md:gap-10 md:p-6"><SkeletonBlock className="aspect-[4/3]" /><div className="grid content-start gap-4 md:py-4"><SkeletonBlock className="h-10" /><SkeletonBlock className="h-6 w-2/3" /><SkeletonBlock className="h-14" /></div></div></Skeleton>}
       {productQuery.error && <div role="alert" className="state-box"><p>{t('catalog.errorTitle')}</p><button className="btn-secondary" type="button" onClick={() => void productQuery.refetch()}>{t('catalog.retry')}</button><CopyErrorDetails error={productQuery.error} operation="ProductById" /></div>}
-      {destination && <article className="relative grid gap-6 rounded-2xl border border-canvas-soft bg-canvas p-4 md:grid-cols-2 md:gap-10 md:p-6">
+      {destination && <article className="relative grid gap-6 rounded-2xl border border-line bg-canvas p-4 md:grid-cols-2 md:gap-10 md:p-6">
         <CatalogImage imageUrl={destination.imageUrl} alt={destination.name} className="aspect-[4/3] w-full rounded-2xl" />
         <div className="flex flex-col gap-4 md:py-4">
           <h2 id="destination-product-title" className="pr-12 text-title-card font-bold md:text-display-promo">{destination.name}</h2>

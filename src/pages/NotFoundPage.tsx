@@ -11,7 +11,7 @@ function NotFoundPage() {
         <img src="/pickaroo-wordmark.png" alt="Pickaroo" width="240" height="60" className="mb-4 h-auto max-w-full" />
         <h1 className="text-display-promo font-bold">{t('notFound.title')}</h1>
         <p className="text-body">{t('notFound.text')}</p>
-        <Link className="btn-brand" to="/">{t('notFound.back')}</Link>
+        <Link className="btn-primary" to="/">{t('notFound.back')}</Link>
       </div>
     </div>
   )

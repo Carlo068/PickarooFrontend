@@ -18,11 +18,13 @@ interface DialogProps {
 /** Modal window over the page. The browser keeps the focus inside; it goes back to the opener, or to the page if that is gone. */
 export function Dialog({ role, labelledBy, describedBy, initialFocus, opener, onCancel, children }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  // Kept from the first run: when React repeats the effect (StrictMode) the focus is already inside the dialog.
+  const trigger = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     const element = dialog.current
-    const active = document.activeElement
-    const returnTo = opener ?? (active instanceof HTMLElement ? active : undefined)
+    if (!trigger.current && document.activeElement instanceof HTMLElement) trigger.current = document.activeElement
+    const returnTo = opener ?? trigger.current
     if (element && !element.open) {
       if (element.showModal) element.showModal()
       else element.setAttribute('open', '')

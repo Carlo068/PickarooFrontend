@@ -8,7 +8,7 @@ export function SkeletonBlock({ className }: { className: string }) {
 }
 
 export function SkeletonCard({ children }: { children: ReactNode }) {
-  return <div className="grid gap-4 rounded-2xl border border-canvas-soft bg-canvas p-4 md:p-6">{children}</div>
+  return <div className="grid gap-4 rounded-2xl border border-line bg-canvas p-4 md:p-6">{children}</div>
 }
 
 /** Placeholder of content that is loading, with the shape it will have. A quick answer never shows it; `label` is what a screen reader hears. */
@@ -33,6 +33,23 @@ export function RowsSkeleton({ label, heading = true, rows = 3, className }: { l
       {heading && <SkeletonBlock className="mb-6 h-8 w-56 max-w-full" />}
       <div className="grid gap-4">
         {Array.from({ length: rows }, (_, row) => <SkeletonCard key={row}><SkeletonBlock className="h-5 w-1/2" /><SkeletonBlock className="h-5 w-1/3" /></SkeletonCard>)}
+      </div>
+    </Skeleton>
+  )
+}
+
+/** A framed table that is loading. */
+export function TableSkeleton({ label, rows = 5 }: { label: string; rows?: number }) {
+  return (
+    <Skeleton label={label}>
+      <div className="rounded-2xl border border-pressed bg-canvas">
+        {Array.from({ length: rows }, (_, row) => (
+          <div key={row} className="flex items-center gap-4 border-b border-line p-4 last:border-0">
+            <SkeletonBlock className="h-5 w-1/4" />
+            <SkeletonBlock className="h-5 w-1/3" />
+            <SkeletonBlock className="ml-auto h-5 w-1/6" />
+          </div>
+        ))}
       </div>
     </Skeleton>
   )

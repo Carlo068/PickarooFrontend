@@ -52,7 +52,7 @@ function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={textId}
-        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-6 shadow-l2"
+        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-line bg-canvas p-6 shadow-l2"
       >
         <h2 id={titleId} className="text-title-small font-bold">{t('leaveGuard.title')}</h2>
         <p id={textId} className="text-sm text-body">{t('leaveGuard.text')}</p>

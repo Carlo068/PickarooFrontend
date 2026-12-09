@@ -134,7 +134,7 @@ export default function DocumentsStep({ view, token, branchNames, onApplied, onB
   return <FieldGroup legend={t('storeApplication.documents.legend')} description={t('storeApplication.documents.help')}>
     {slots.length === 0
       ? <p className="text-sm text-body">{t('storeApplication.documents.none')}</p>
-      : <ul className="flex flex-col divide-y divide-canvas-soft">
+      : <ul className="flex flex-col divide-y divide-line">
         {slots.map(slot => <DocumentRow key={documentPath(slot)} slot={slot} token={token} onApplied={onApplied} onBusyChange={onBusyChange}
           branchName={slot.branchIndex === null || slot.branchIndex === undefined ? null : branchNames[slot.branchIndex] ?? t('storeApplication.branches.branchLegend', { number: slot.branchIndex + 1 })} />)}
       </ul>}

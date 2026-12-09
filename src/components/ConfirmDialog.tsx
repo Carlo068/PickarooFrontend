@@ -7,6 +7,8 @@ interface ConfirmDialogProps {
   title: string
   text: string
   confirmLabel: string
+  /** The action destroys or takes something away (the red button). */
+  danger?: boolean
   cancelLabel: string
   busy?: boolean
   /** Why the last try failed. */
@@ -19,8 +21,8 @@ interface ConfirmDialogProps {
   onConfirm: () => void
 }
 
-/** Confirmation of an action that cannot be undone. The safe button has the focus; Escape and the backdrop cancel. */
-export function ConfirmDialog({ role = 'alertdialog', title, text, confirmLabel, cancelLabel, busy = false, error, opener, onCancel, onSafe = onCancel, onConfirm }: ConfirmDialogProps) {
+/** Confirmation of an action with consequences. The safe button has the focus; Escape and the backdrop cancel. */
+export function ConfirmDialog({ role = 'alertdialog', title, text, confirmLabel, danger = true, cancelLabel, busy = false, error, opener, onCancel, onSafe = onCancel, onConfirm }: ConfirmDialogProps) {
   const id = useId()
   const safeButton = useRef<HTMLButtonElement>(null)
   return (
@@ -30,7 +32,7 @@ export function ConfirmDialog({ role = 'alertdialog', title, text, confirmLabel,
       {error && <p role="alert" className="notice notice-negative mt-3">{error}</p>}
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button ref={safeButton} className="btn-secondary" type="button" disabled={busy} onClick={onSafe}>{cancelLabel}</button>
-        <button className="btn-danger" type="button" disabled={busy} onClick={onConfirm}>{confirmLabel}</button>
+        <button className={danger ? 'btn-danger' : 'btn-primary'} type="button" disabled={busy} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </Dialog>
   )

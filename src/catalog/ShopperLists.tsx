@@ -84,12 +84,12 @@ export function ShopperLists({
     {lists.loading && !lists.data && <Skeleton label={t('lists.loading')}><div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map(card => <SkeletonCard key={card}><SkeletonBlock className="h-7 w-1/2" /><SkeletonBlock className="h-5" /><SkeletonBlock className="h-11" /></SkeletonCard>)}</div></Skeleton>}
     {(lists.error || creating.error) && <ErrorNotice className="mb-4" error={lists.error ?? creating.error} operation={lists.error ? 'ShopperLists' : 'CreateShopperList'} fallback={t('lists.error')} onRetry={() => void lists.refetch().catch(() => undefined)} />}
     {lists.data?.shoppingLists.length === 0 && <EmptyState title={t('lists.empty')} text={t('lists.emptyText')} />}
-    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{lists.data?.shoppingLists.map(list => <li className="flex flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-4 md:p-6" key={list.id}>
+    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{lists.data?.shoppingLists.map(list => <li className="flex flex-col gap-3 rounded-2xl border border-line bg-canvas p-4 md:p-6" key={list.id}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-title-small font-bold">{list.name}</h3>
         <button type="button" className="btn-text" onClick={() => { removing.reset(); setDeleting(list) }}>{t('lists.delete')}</button>
       </div>
-      {list.items.length === 0 ? <p className="text-sm text-body">{t('lists.emptyItems')}</p> : <ul className="divide-y divide-canvas-soft">{list.items.map(item => {
+      {list.items.length === 0 ? <p className="text-sm text-body">{t('lists.emptyItems')}</p> : <ul className="divide-y divide-line">{list.items.map(item => {
         const product = item.product
         const packageItem = item.package
         const catalogItem = product ?? packageItem

@@ -196,12 +196,12 @@ export default function ShopperAccountPage() {
         </div>
       </div>
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label={t('shopper.accountSections')} className="rounded-2xl border border-canvas-soft p-2 lg:sticky lg:top-6">
+        <nav aria-label={t('shopper.accountSections')} className="rounded-2xl border border-line p-2 lg:sticky lg:top-6">
           <ul>
             {SECTIONS.map(section => <li key={section.id}><a className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-canvas-soft" href={`#${section.id}`}>{t(section.title)}</a></li>)}
           </ul>
         </nav>
-        <div className="grid min-w-0 gap-10 divide-y divide-canvas-soft [&>*:not(:last-child)]:pb-10">
+        <div className="grid min-w-0 gap-10 divide-y divide-line [&>*:not(:last-child)]:pb-10">
           <section id="perfil" className="scroll-mt-6" aria-labelledby="profile-heading">
             <h2 id="profile-heading" className="text-title-small font-bold">{t('identity.profileTitle')}</h2>
             <p className="mt-1 text-sm text-body">{t('identity.profileText')}</p>
@@ -238,7 +238,7 @@ export default function ShopperAccountPage() {
             {addressesQuery.loading && !addressesQuery.data && <RowsSkeleton heading={false} rows={2} className="mt-4" label={t('addresses.loading')} />}
             {addressesQuery.error && <ErrorNotice className="mt-4" error={addressesQuery.error} operation="ShopperAddresses" onRetry={() => void addressesQuery.refetch().catch(() => undefined)} />}
             {noAddresses && !showAddressForm && <div className="mt-4"><EmptyState title={t('addresses.emptyTitle')} text={t('addresses.emptyBody')}><button type="button" className="btn-primary mt-2" onClick={openAddressForm}>{t('addresses.add')}</button></EmptyState></div>}
-            {addresses.length > 0 && <ul className="mt-4 divide-y divide-canvas-soft rounded-2xl border border-canvas-soft bg-canvas">
+            {addresses.length > 0 && <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-canvas">
               {addresses.map(address => <li key={address.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <h3 className="font-bold">{address.label}</h3>
@@ -248,7 +248,7 @@ export default function ShopperAccountPage() {
                 <div className="flex flex-wrap gap-2"><button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => editAddress(address)}>{t('addresses.edit')}</button>{!address.isDefault && <button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => void setDefaultAddress(address.id)}>{t('addresses.makeDefault')}</button>}<button type="button" className="btn-secondary text-sm text-negative" disabled={savingAddress} onClick={() => { setDeleteError(''); setDeleting(address) }}>{t('addresses.delete')}</button></div>
               </li>)}
             </ul>}
-            {showAddressForm && <form key={editingAddressId} className="mt-4 grid max-w-xl gap-4 rounded-2xl border border-canvas-soft p-4 md:p-6" onSubmit={event => void saveAddress(event)} noValidate aria-busy={savingAddress}>
+            {showAddressForm && <form key={editingAddressId} className="mt-4 grid max-w-xl gap-4 rounded-2xl border border-line p-4 md:p-6" onSubmit={event => void saveAddress(event)} noValidate aria-busy={savingAddress}>
               <h3 className="font-bold">{t(editingAddressId ? 'addresses.editTitle' : 'addresses.addTitle')}</h3>
               <TextField label={t('addresses.label')} maxLength={60} autoFocus {...field('addressLabel', setAddressLabel)} />
               <TextField label={t('addresses.street')} autoComplete="address-line1" {...field('addressStreet', setAddressStreet)} />

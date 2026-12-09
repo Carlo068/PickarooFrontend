@@ -91,15 +91,15 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
         </p>
       </div>
       {/* Only the logo, search and actions bar sticks, so it never takes more than a strip of a phone screen. */}
-      <header className="site-header sticky top-0 z-[1000] border-b border-canvas-soft bg-canvas">
+      <header className="site-header sticky top-0 z-[1000] border-b border-line bg-canvas">
         <div className="page-container flex flex-wrap items-center gap-x-3 gap-y-3 py-3 lg:flex-nowrap lg:gap-8 lg:py-4">
           {!wide && <>
             <Tooltip below text={t('navbar.menu')}>
               <button ref={menuButton} className="icon-btn" type="button" aria-label={t('navbar.menu')} aria-expanded={menuOpen} aria-controls={menuId} onClick={() => setMenuAt(menuOpen ? undefined : location.key)}><StoreIcon name={menuOpen ? 'x' : 'menu'} size={20} /></button>
             </Tooltip>
-            <div id={menuId} hidden={!menuOpen} className="absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto border-b border-canvas-soft bg-canvas px-4 py-3 shadow-l2" onClick={onMenuClick}>
+            <div id={menuId} hidden={!menuOpen} className="absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto border-b border-line bg-canvas px-4 py-3 shadow-l2" onClick={onMenuClick}>
               <nav className="grid gap-1" aria-label={t('navbar.storeNav')}>{links}</nav>
-              <div className="mt-3 border-t border-canvas-soft px-3 pt-4"><LanguageSwitch /></div>
+              <div className="mt-3 border-t border-line px-3 pt-4"><LanguageSwitch /></div>
             </div>
           </>}
           <SectionLink className="inline-flex min-h-11 shrink-0 items-center" hash="#home" aria-label={t('navbar.homeLabel')}>
@@ -123,7 +123,7 @@ function Navbar({ onSubmitSearch, loginPath, cartCount, signedIn, search, onSear
           </div>
         </div>
       </header>
-      {wide && <div className="border-b border-canvas-soft">
+      {wide && <div className="border-b border-line">
         <nav className="page-container flex flex-wrap gap-x-6" aria-label={t('navbar.storeNav')}>{links}</nav>
       </div>}
     </>

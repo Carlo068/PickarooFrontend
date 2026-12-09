@@ -84,7 +84,7 @@ export function FieldGroup({ legend, children, path, description }: { legend: st
   const errorId = id && error ? `${id}-error` : undefined
   return <fieldset id={id} tabIndex={error ? -1 : undefined} aria-invalid={error ? true : undefined}
     aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}
-    className="flex min-w-0 flex-col gap-4 rounded-2xl border border-canvas-soft p-4 outline-none md:p-6">
+    className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line p-4 outline-none md:p-6">
     <legend className="px-1 text-base font-bold">{legend}</legend>
     {description && <p id={descriptionId} className="text-sm text-body">{description}</p>}
     {error && <p id={errorId} className="notice notice-negative">{ruleMessage(error)}</p>}

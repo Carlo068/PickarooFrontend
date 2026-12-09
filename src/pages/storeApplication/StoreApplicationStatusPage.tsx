@@ -70,7 +70,7 @@ export default function StoreApplicationStatusPage() {
     {application.editable && <Link className={`${primaryButtonClass} self-start`} to="/registrar-tienda">{t('storeApplication.status.continue')}</Link>}
     <section aria-labelledby="sa-history">
       <h2 id="sa-history" className="mb-3 text-title-small font-bold">{t('storeApplication.status.history')}</h2>
-      <ol className="divide-y divide-canvas-soft rounded-2xl border border-canvas-soft">
+      <ol className="divide-y divide-line rounded-2xl border border-line">
         {history.map((entry, i) => <li key={`${entry.at}:${i}`} className="p-4 text-sm">
           <strong>{t(`storeApplication.statuses.${entry.status}`)}</strong> · <time dateTime={entry.at}>{formatDateTime(entry.at, i18n.language)}</time>
           {entry.reason && <p className="mt-1 whitespace-pre-line">{entry.reason}</p>}

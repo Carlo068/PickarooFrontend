@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
@@ -67,10 +67,10 @@ it('loads the shared directory and details, and requires explicit confirmation b
   await user.selectOptions(screen.getByLabelText('Rol'), 'STAFF')
   await user.click(screen.getByRole('button', { name: 'Cambiar rol' }))
 
-  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  const dialog = await screen.findByRole('alertdialog', { name: '¿Cambiar el rol de Ana Gómez a Personal?' })
   expect(screen.getByText(/revocará las sesiones y tokens de actualización/)).toBeInTheDocument()
   expect(fixture.getRole()).toBe('CUSTOMER')
-  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Cambiar rol' }))
   await waitFor(() => expect(fixture.getRole()).toBe('STAFF'))
   expect(await screen.findByText('Se actualizó el rol de Ana Gómez.')).toBeInTheDocument()
   expect(await screen.findByText('orders:prepare')).toBeInTheDocument()
@@ -85,9 +85,10 @@ it('confirms store assignment and refreshes the access shown for the account', a
   await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
   await user.selectOptions(await screen.findByRole('combobox', { name: 'Asignar sucursal' }), 's2')
   await user.click(screen.getByRole('button', { name: 'Asignar sucursal' }))
-  expect(await screen.findByRole('dialog')).toHaveTextContent('Se asignará la sucursal Norte.')
+  const dialog = await screen.findByRole('alertdialog', { name: '¿Asignar Norte a Ana Gómez?' })
+  expect(dialog).toHaveTextContent('Se asignará la sucursal Norte.')
   expect(fixture.getStores()).toEqual([centro])
-  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Asignar sucursal' }))
 
   await waitFor(() => expect(fixture.getStores()).toEqual([centro, norte]))
   expect(await screen.findByText('Se asignó la sucursal.')).toBeInTheDocument()
@@ -117,17 +118,20 @@ it('requires confirmation to deactivate and reactivate an account, and preserves
 
   await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
   await user.click(screen.getByRole('button', { name: 'Desactivar cuenta' }))
-  expect(await screen.findByRole('dialog')).toHaveTextContent('se conservarán sus pedidos e historial.')
+  const deactivate = await screen.findByRole('alertdialog', { name: '¿Desactivar la cuenta de Ana Gómez?' })
+  expect(deactivate).toHaveTextContent('se conservarán sus pedidos e historial.')
+  expect(within(deactivate).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
   expect(fixture.getActive()).toBe(true)
-  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  await user.click(within(deactivate).getByRole('button', { name: 'Desactivar cuenta' }))
 
   expect(await screen.findByText('Se desactivó la cuenta de Ana Gómez y se cerraron sus sesiones.')).toBeInTheDocument()
   expect(await screen.findByText('Inactiva')).toBeInTheDocument()
   expect(fixture.getActive()).toBe(false)
 
   await user.click(screen.getByRole('button', { name: 'Reactivar cuenta' }))
-  expect(await screen.findByRole('dialog')).toHaveTextContent('tendrá que hacerlo de nuevo en cada dispositivo.')
-  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  const reactivate = await screen.findByRole('alertdialog', { name: '¿Reactivar la cuenta de Ana Gómez?' })
+  expect(reactivate).toHaveTextContent('tendrá que hacerlo de nuevo en cada dispositivo.')
+  await user.click(within(reactivate).getByRole('button', { name: 'Reactivar cuenta' }))
   expect(await screen.findByText('Se reactivó la cuenta de Ana Gómez. Debe iniciar sesión de nuevo.')).toBeInTheDocument()
   expect(fixture.getActive()).toBe(true)
 })
@@ -153,9 +157,11 @@ it('confirms before removing a branch assignment', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'Seleccionar Ana Gómez, ana@pickaroo.test' }))
   await user.click(await screen.findByRole('button', { name: 'Quitar' }))
-  expect(await screen.findByRole('dialog')).toHaveTextContent('Se quitará la sucursal Centro.')
+  const dialog = await screen.findByRole('alertdialog', { name: '¿Quitar Centro a Ana Gómez?' })
+  expect(dialog).toHaveTextContent('Se quitará la sucursal Centro.')
+  expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
   expect(fixture.getStores()).toEqual([centro])
-  await user.click(screen.getByRole('button', { name: 'Confirmar cambio' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Quitar sucursal' }))
 
   await waitFor(() => expect(fixture.getStores()).toEqual([]))
   expect(await screen.findByText('Se quitó la asignación de sucursal.')).toBeInTheDocument()

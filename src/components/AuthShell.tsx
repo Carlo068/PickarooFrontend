@@ -18,7 +18,7 @@ function AuthShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-text">
-      <header className="border-b border-canvas-soft">
+      <header className="border-b border-line">
         <div className="page-container flex h-16 items-center">
           <Link className="inline-flex min-h-11 items-center" to="/" aria-label="Pickaroo">
             <img src="/pickaroo-wordmark.png" alt="" width="144" height="36" className="h-8 w-32 object-contain object-left" />

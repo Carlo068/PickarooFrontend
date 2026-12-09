@@ -27,8 +27,9 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
   const language = i18n.language
 
   const placed = (row: OrderRow) => (
-    <time dateTime={row.createdAt} title={formatDateTime(row.createdAt, language)}>
+    <time dateTime={row.createdAt}>
       {formatRelativeTime(row.createdAt, now, language)}
+      <span className="block text-xs text-body">{formatDateTime(row.createdAt, language)}</span>
     </time>
   )
 
@@ -38,8 +39,8 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
         {rows.map((row) => (
           <li key={row.id}>
             <Link
-              className={`flex flex-col gap-1 rounded-2xl border bg-canvas p-4 hover:border-ink ${
-                row.id === selectedId ? 'border-ink' : 'border-canvas-soft'
+              className={`flex flex-col gap-1 rounded-2xl border bg-canvas p-4 hover:bg-canvas-soft ${
+                row.id === selectedId ? 'border-brand' : 'border-control'
               }`}
               to={detailPath(row.id, search)}
             >
@@ -59,7 +60,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               </span>
               <span className="flex items-center justify-between gap-2 text-sm text-body">
                 {placed(row)}
-                <span className="font-medium text-text">{formatMoney(row.total, language)}</span>
+                <span className="font-medium text-text tabular-nums">{formatMoney(row.total, language)}</span>
               </span>
             </Link>
           </li>
@@ -69,44 +70,44 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-canvas-soft bg-canvas">
-      <table className="w-full min-w-160 text-left text-sm" aria-label={t('orders.table')}>
-        <thead className="border-b border-canvas-soft text-xs text-body">
+    <div className="table-frame">
+      <table className="data-table min-w-160" aria-label={t('orders.table')}>
+        <thead>
           <tr>
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.number')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.placed')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.customer')}</th>
-            {showStore && <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.store')}</th>}
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.mode')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.status')}</th>
-            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.payment')}</th>
-            <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.items')}</th>
-            <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.total')}</th>
+            <th scope="col">{t('orders.columns.number')}</th>
+            <th scope="col">{t('orders.columns.placed')}</th>
+            <th scope="col">{t('orders.columns.customer')}</th>
+            {showStore && <th scope="col">{t('orders.columns.store')}</th>}
+            <th scope="col">{t('orders.columns.mode')}</th>
+            <th scope="col">{t('orders.columns.status')}</th>
+            <th scope="col">{t('orders.columns.payment')}</th>
+            <th className="num" scope="col">{t('orders.columns.items')}</th>
+            <th className="num" scope="col">{t('orders.columns.total')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr
               key={row.id}
-              className={`border-b border-canvas-soft last:border-0 ${row.id === selectedId ? 'bg-canvas-softer' : ''}`}
+              className={row.id === selectedId ? 'is-selected' : undefined}
             >
-              <td className="px-3 py-2 font-medium whitespace-nowrap">
+              <td className="whitespace-nowrap">
                 <Link
-                  className="hover:text-text"
+                  className="btn-text"
                   to={detailPath(row.id, search)}
                   aria-current={row.id === selectedId ? 'true' : undefined}
                 >
                   {row.number}
                 </Link>
               </td>
-              <td className="px-3 py-2 whitespace-nowrap">{placed(row)}</td>
-              <td className="px-3 py-2">{row.user.name}</td>
-              {showStore && <td className="px-3 py-2">{row.store.name}</td>}
-              <td className="px-3 py-2 whitespace-nowrap">{t(`orders.mode.${row.mode}`)}</td>
-              <td className="px-3 py-2"><StatusBadge status={row.status} /></td>
-              <td className="px-3 py-2 whitespace-nowrap"><PaymentLabel method={row.paymentMethod} status={row.paymentStatus} /></td>
-              <td className="px-3 py-2 text-right whitespace-nowrap">{t('orders.itemCount', { count: row.items.length })}</td>
-              <td className="px-3 py-2 text-right font-medium whitespace-nowrap">{formatMoney(row.total, language)}</td>
+              <td className="whitespace-nowrap">{placed(row)}</td>
+              <td>{row.user.name}</td>
+              {showStore && <td>{row.store.name}</td>}
+              <td className="whitespace-nowrap">{t(`orders.mode.${row.mode}`)}</td>
+              <td><StatusBadge status={row.status} /></td>
+              <td className="whitespace-nowrap"><PaymentLabel method={row.paymentMethod} status={row.paymentStatus} /></td>
+              <td className="num">{t('orders.itemCount', { count: row.items.length })}</td>
+              <td className="num font-medium">{formatMoney(row.total, language)}</td>
             </tr>
           ))}
         </tbody>

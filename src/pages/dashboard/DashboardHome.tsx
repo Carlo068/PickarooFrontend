@@ -12,7 +12,7 @@ function DashboardHome() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-title-card font-bold md:text-display-section">{t('dashboard.welcome', { name: user?.name ?? '' })}</h1>
+        <h1 className="page-title">{t('dashboard.welcome', { name: user?.name ?? '' })}</h1>
         <p className="mt-2 text-lead text-body">{t('dashboard.welcomeText')}</p>
       </div>
       {screens.length === 0 ? (
@@ -22,13 +22,11 @@ function DashboardHome() {
           {screens.map((screen) => (
             <li key={screen.id}>
               <Link
-                className="flex h-full flex-col gap-2 rounded-2xl border border-canvas-soft bg-canvas p-5 transition-shadow hover:shadow-l1 md:p-6"
+                className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-canvas p-4 hover:bg-canvas-soft md:p-6"
                 to={screenRoute(screen)}
               >
                 <span className="text-title-small font-bold">{t(`menu.${screen.id}`)}</span>
-                <span className={`badge ${screen.implemented ? 'badge-positive' : 'badge-warning'}`}>
-                  {t(screen.implemented ? 'dashboard.available' : 'dashboard.comingSoon')}
-                </span>
+                {!screen.implemented && <span className="badge badge-warning">{t('dashboard.comingSoon')}</span>}
                 <span className="text-sm text-body">{t(`dashboard.screens.${screen.id}`)}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium underline underline-offset-4">{t(screen.implemented ? 'dashboard.open' : 'dashboard.preview')}</span>
               </Link>

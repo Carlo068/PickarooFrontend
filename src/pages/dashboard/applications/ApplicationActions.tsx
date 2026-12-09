@@ -216,7 +216,7 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
           <p className="mt-2 text-sm text-body">{t('applicationReview.changes.help')}</p>
           <div className="mt-4 flex flex-col gap-4">
             {reasons.map((item, index) => (
-              <fieldset key={item.id} className="rounded-2xl border border-canvas-soft p-3">
+              <fieldset key={item.id} className="rounded-2xl border border-line p-3">
                 <legend className="px-1 text-sm font-medium">{t('applicationReview.changes.reasonN', { number: index + 1 })}</legend>
                 <label className="block text-sm font-medium" htmlFor={`reason-section-${item.id}`}>{t('applicationReview.changes.section')}</label>
                 <select id={`reason-section-${item.id}`} className="form-control mt-1" value={item.section} onChange={event => patchReason(item.id, { section: event.target.value as StoreApplicationReviewSection })}>

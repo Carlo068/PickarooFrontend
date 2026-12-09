@@ -86,7 +86,7 @@ function ApplicationDetail({ id }: { id: string }) {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl font-bold">{applicationName({ ...application.company, applicantEmail: application.applicantEmail })}</h2>
-          <p className="text-sm text-body">{application.applicantEmail}</p>
+          <p className="text-sm break-words text-body">{application.applicantEmail}</p>
           <p className="mt-1 text-xs text-body">
             {t('applicationReview.detail.submitted', { date: formatDateTime(application.submittedAt, lang) || '—' })}
             {application.reviewer?.name && ` · ${t('applicationReview.detail.reviewer', { name: application.reviewer.name })}`}
@@ -100,7 +100,7 @@ function ApplicationDetail({ id }: { id: string }) {
       <ApplicationActions application={application} onUpdated={setUpdated} onApproved={setApproval} onStale={() => void reload()} />
       <Warnings application={application} />
 
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,.7fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,.7fr)]">
         <ApplicationSections application={application} />
         <div className="flex flex-col gap-4">
           <DocumentList application={application} />

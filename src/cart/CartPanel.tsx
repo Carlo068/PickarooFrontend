@@ -18,7 +18,7 @@ import { Tooltip } from '../components/Tooltip'
 /** One card of the checkout column (items, fulfilment and payment method). */
 function CheckoutSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 md:p-6" aria-labelledby={id}>
+    <section className="rounded-2xl border border-line bg-canvas p-4 md:p-6" aria-labelledby={id}>
       <h2 id={id} className="text-title-small font-bold">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -48,7 +48,7 @@ const FIX_ID: Record<Missing, string> = {
 const ADDRESS_CAUSES: Missing[] = ['address', 'addressesFailed', 'addressesLoading']
 const MESSAGE_ID = 'cart-missing-message'
 
-const OPTION_CARD = 'flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-canvas-soft p-4 font-medium has-[:checked]:border-brand'
+const OPTION_CARD = 'flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line p-4 font-medium has-[:checked]:border-brand'
 const LINK_BUTTON = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4'
 
 export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> }) {
@@ -122,7 +122,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
           <div className="grid min-w-0 gap-4">
             <CheckoutSection id="cart-items-heading" title={t('cart.itemsTitle')}>
               {isBlockedBy(['items']) && <div className="mb-4">{message('items')}</div>}
-              <ul className="divide-y divide-canvas-soft">{[...lines, ...cart.unavailable].map(line => {
+              <ul className="divide-y divide-line">{[...lines, ...cart.unavailable].map(line => {
                 const id = { productId: line.productId, packageId: line.packageId }
                 const imageUrl = 'imageUrl' in line ? line.imageUrl : null
                 const unavailable = 'availableQuantity' in line
@@ -176,10 +176,10 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
             <section className="rounded-2xl bg-canvas p-4 md:p-6 lg:rounded-none lg:p-0" aria-labelledby="cart-summary-heading">
               <h2 id="cart-summary-heading" className="text-title-small font-bold">{t('cart.summaryTitle')}</h2>
               {cart.store && <p className="mt-2 text-sm text-body"><span className="font-medium text-text">{cart.store.name}</span> · {state.mode === 'DELIVERY' ? t('cart.deliveryRequirements', { fee: formatMoney(cart.store.deliveryFee, i18n.language), threshold: cart.store.freeDeliveryThreshold == null ? t('cart.noFreeDelivery') : formatMoney(cart.store.freeDeliveryThreshold, i18n.language) }) : t('cart.pickupRequirements')}</p>}
-              {quote && <dl className="mt-4 grid gap-2 border-t border-canvas-soft pt-4">
+              {quote && <dl className="mt-4 grid gap-2 border-t border-line pt-4">
                 <SummaryRow label={t('cart.subtotal')} value={formatMoney(quote.subtotal, i18n.language)} />
                 {state.mode === 'DELIVERY' && <SummaryRow label={t('cart.deliveryFeeLabel')} value={formatMoney(quote.deliveryFee, i18n.language)} />}
-                <div className="mt-2 border-t border-canvas-soft pt-3"><SummaryRow strong label={t('cart.total')} value={formatMoney(quote.total, i18n.language)} /></div>
+                <div className="mt-2 border-t border-line pt-3"><SummaryRow strong label={t('cart.total')} value={formatMoney(quote.total, i18n.language)} /></div>
               </dl>}
               {cart.quote && !quote && <p role="status" className="mt-4 text-sm text-body">{t('cart.requoteForMode')}</p>}
               {cart.quoteError && <p role="alert" className="notice notice-negative mt-4">{t('cart.quoteFailed')}</p>}
@@ -187,7 +187,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
               {state.redirecting && <p role="status" className="notice mt-4 bg-canvas-soft">{t('cart.redirecting')}</p>}
               {state.checkoutError && <CheckoutErrorNotice error={state.checkoutError} />}
             </section>
-            <div className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-canvas-soft bg-canvas px-4 py-3 shadow-l2 md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mt-6 lg:border-0 lg:p-0 lg:shadow-none">
+            <div className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-line bg-canvas px-4 py-3 shadow-l2 md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mt-6 lg:border-0 lg:p-0 lg:shadow-none">
               {message('quote')}
               <div className="flex flex-col gap-2 sm:flex-row-reverse lg:flex-col">
                 {state.reviewed && <button type="button" className="btn-primary btn-lg flex-1" disabled={state.redirecting} aria-disabled={busy || undefined} aria-busy={busy || state.redirecting} onClick={confirmOrder}>{t(state.paymentMethod === 'CARD' ? 'cart.checkoutCard' : 'cart.checkout')}</button>}

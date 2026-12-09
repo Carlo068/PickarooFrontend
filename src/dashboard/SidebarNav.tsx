@@ -14,8 +14,8 @@ const STOREFRONT_GROUP = 'tienda'
 const byOrder = (a: MenuNode, b: MenuNode) => a.order - b.order
 
 function itemClass({ isActive }: { isActive: boolean }) {
-  return `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-ink text-canvas' : 'text-text hover:bg-canvas-soft'
+  return `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium ${
+    isActive ? 'bg-brand text-on-brand' : 'text-text hover:bg-canvas-soft'
   }`
 }
 

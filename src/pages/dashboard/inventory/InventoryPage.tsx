@@ -1,6 +1,9 @@
 import { useQuery } from '@apollo/client/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EmptyState } from '../../../components/EmptyState'
+import { ErrorNotice } from '../../../components/ErrorNotice'
+import { RowsSkeleton, TableSkeleton } from '../../../components/Skeleton'
 import UnsavedChangesGuard from '../../../components/UnsavedChangesGuard'
 import { useCurrentStore } from '../../../dashboard/useCurrentStore'
 import { useInventoryFilters } from '../../../dashboard/inventory/inventoryFilters'
@@ -9,7 +12,6 @@ import { isLowStock } from '../../../dashboard/inventory/stock'
 import { useStockEditor } from '../../../dashboard/inventory/useStockEditor'
 import { useStoreProducts } from '../../../dashboard/inventory/useStoreProducts'
 import { useMediaQuery } from '../../../dashboard/orders/useMediaQuery'
-import { errorMessage } from '../../../graphql/errors'
 import { InventoryStoreQuery } from '../../../graphql/operations'
 import { useDocumentTitle } from '../../../i18n/useDocumentTitle'
 import InventoryList from './InventoryList'
@@ -20,7 +22,7 @@ export const SEARCH_DEBOUNCE_MS = 300
 
 function Title() {
   const { t } = useTranslation()
-  return <h1 className="text-2xl font-bold">{t('menu.inventario')}</h1>
+  return <h1 className="page-title">{t('menu.inventario')}</h1>
 }
 
 /** The inventory of one store: filters, the product list with inline stock editing, and the read-only packages. */
@@ -87,6 +89,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
   const loadError = products.error ?? catalog.error
   const categories = catalog.data?.store?.categories ?? []
   const packages = catalog.data?.store?.packages
+  const filtered = Boolean(filters.category || search || filters.lowOnly)
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -97,8 +100,8 @@ function InventoryScreen({ storeId }: { storeId: string }) {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 text-sm">
-        <label className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-end gap-4 text-sm">
+        <label className="grid min-w-0 gap-2 font-medium">
           {t('inventory.filters.search')}
           <input
             className="form-control"
@@ -108,7 +111,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
             onChange={(event) => setSearchText(event.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="grid min-w-0 gap-2 font-medium">
           {t('inventory.filters.category')}
           <select
             className="form-control"
@@ -121,7 +124,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="grid min-w-0 gap-2 font-medium">
           {t('inventory.filters.sort')}
           <select
             className="form-control"
@@ -132,7 +135,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
             <option value="stock">{t('inventory.filters.sortStock')}</option>
           </select>
         </label>
-        <label className="flex items-center gap-2 pb-1">
+        <label className="flex min-h-11 items-center gap-2">
           <input type="checkbox" checked={filters.lowOnly} onChange={(event) => filters.setLowOnly(event.target.checked)} />
           {t('inventory.filters.lowOnly')}
         </label>
@@ -142,12 +145,12 @@ function InventoryScreen({ storeId }: { storeId: string }) {
           move the rows, and a live region that already exists is announced reliably when its text appears. */}
       <div role="status" className="min-h-9">
         {unsaved > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning/25 px-3 py-2 text-sm text-text">
+          <div className="notice notice-warning flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{t('inventory.unsaved', { count: unsaved })}</span>
             {hidden > 0 && (
               <>
                 <span>{t('inventory.unsavedHidden', { count: hidden })}</span>
-                <button className="font-medium underline" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
+                <button className="btn-text -my-3" type="button" onClick={showHidden}>{t('inventory.showHidden')}</button>
               </>
             )}
           </div>
@@ -155,16 +158,17 @@ function InventoryScreen({ storeId }: { storeId: string }) {
       </div>
 
       {loadError != null && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">
-          <span>{t('inventory.loadError')}: {errorMessage(loadError)}</span>
-          <button className="btn-secondary" type="button" onClick={refresh}>{t('inventory.retry')}</button>
-        </div>
+        <ErrorNotice error={loadError} operation={products.error ? 'InventoryProducts' : 'InventoryStore'} title={t('inventory.loadError')} onRetry={refresh} />
       )}
 
       {products.loading ? (
-        <p className="text-body">{t('inventory.loading')}</p>
+        asTable ? <TableSkeleton label={t('inventory.loading')} /> : <RowsSkeleton label={t('inventory.loading')} heading={false} />
       ) : rows.length === 0 ? (
-        !products.error && <p className="text-body">{t('inventory.empty')}</p>
+        !products.error && (
+          <EmptyState level="h2" title={t('inventory.emptyTitle')} text={t(filtered ? 'inventory.empty' : 'inventory.noProducts')}>
+            {filtered && <button className="btn-secondary" type="button" onClick={showHidden}>{t('inventory.clearFilters')}</button>}
+          </EmptyState>
+        )
       ) : (
         <InventoryList rows={rows} editor={editor} asTable={asTable} />
       )}
@@ -195,21 +199,18 @@ function InventoryPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-6">
         <Title />
-        <p className="text-body">{t('inventory.loading')}</p>
+        <TableSkeleton label={t('inventory.loading')} />
       </div>
     )
   }
   if (scope.kind === 'none' || scope.kind === 'all') {
     const none = scope.kind === 'none'
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-6">
         <Title />
-        <div className="state-box" role="status">
-          <h2 className="text-xl font-bold text-text">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
-          <p>{t(none ? 'inventory.noStoreText' : 'inventory.pickStoreText')}</p>
-        </div>
+        <EmptyState level="h2" title={t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')} text={t(none ? 'inventory.noStoreText' : 'inventory.pickStoreText')} />
       </div>
     )
   }
