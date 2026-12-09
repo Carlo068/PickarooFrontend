@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -132,4 +132,45 @@ it('shows translated text for card errors, never the API message, and starts a n
   expect(await within(region).findByText(/ya no espera un pago/)).toBeVisible()
   expect(keys[3]).not.toBe(keys[2])
   expect(redirectToExternal).not.toHaveBeenCalled()
+})
+
+it('ends the redirect state when the shopper comes back from Stripe, and gives a changed cart a new idempotency key', async () => {
+  const user = userEvent.setup()
+  const keys: string[] = []
+  const region = await openCart(true)
+  server.use(
+    gateway.mutation('SubmitShopperCheckout', ({ variables }) => {
+      keys.push(variables.input.idempotencyKey as string)
+      return HttpResponse.json({ data: { checkoutCart: {
+        __typename: 'Order', id: 'order-9', number: 'PK-9', mode: 'PICKUP', status: 'PENDING', total: 90, deliveryFee: 0,
+        paymentMethod: 'CARD', paymentStatus: 'REQUIRES_PAYMENT', checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
+      } } })
+    }),
+    gateway.mutation('ChangeCartQuantity', () => HttpResponse.json({ data: { setCartItemQuantity: cartFor(true) } })),
+  )
+  await user.click(within(region).getByRole('radio', { name: /Tarjeta/ }))
+  await user.click(within(region).getByRole('button', { name: 'Pagar con tarjeta' }))
+  expect(await within(region).findByText('Te llevamos a la página de pago seguro…')).toBeVisible()
+  expect(within(region).getByRole('button', { name: 'Pagar con tarjeta' })).toBeDisabled()
+
+  // Back from Stripe out of the back/forward cache: the page is the same, so the redirect state must not stay.
+  const pageshow = new Event('pageshow')
+  Object.defineProperty(pageshow, 'persisted', { value: true })
+  act(() => { window.dispatchEvent(pageshow) })
+  await waitFor(() => expect(within(region).getByRole('button', { name: 'Pagar con tarjeta' })).toBeEnabled())
+  expect(within(region).queryByText('Te llevamos a la página de pago seguro…')).not.toBeInTheDocument()
+
+  // The same cart again replays the same order (no second order) ...
+  await user.click(within(region).getByRole('button', { name: 'Pagar con tarjeta' }))
+  await waitFor(() => expect(keys).toHaveLength(2))
+  expect(keys[1]).toBe(keys[0])
+
+  // ... but once the cart changes, the old order (old items, old total) must not be replayed.
+  act(() => { window.dispatchEvent(pageshow) })
+  await waitFor(() => expect(within(region).getByRole('button', { name: 'Aumentar cantidad de Manzanas Rojas' })).toBeEnabled())
+  await user.click(within(region).getByRole('button', { name: 'Aumentar cantidad de Manzanas Rojas' }))
+  await user.click(await within(region).findByRole('button', { name: 'Revalidar precio y disponibilidad' }))
+  await user.click(await within(region).findByRole('button', { name: 'Pagar con tarjeta' }))
+  await waitFor(() => expect(keys).toHaveLength(3))
+  expect(keys[2]).not.toBe(keys[1])
 })

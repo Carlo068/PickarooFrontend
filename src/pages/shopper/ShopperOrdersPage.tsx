@@ -24,7 +24,7 @@ export default function ShopperOrdersPage() {
   const location = useLocation()
   useDocumentTitle(id ? 'shopper.orderTitle' : 'shopper.ordersTitle')
   const list = useQuery(ShopperOrdersQuery, { variables: { userId: user!.id, limit: 50, offset: 0 }, skip: !!id, fetchPolicy: 'cache-and-network' })
-  const detail = useQuery(ShopperOrderQuery, { variables: { id: id ?? '' }, skip: !id, fetchPolicy: 'cache-and-network' })
+  const detail = useQuery(ShopperOrderQuery, { variables: { id: id ?? '' }, skip: !id, fetchPolicy: 'no-cache' })
   const [cancelOrder, { loading: cancelling }] = useMutation(CancelOrderMutation)
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const [cancelError, setCancelError] = useState<unknown>(null)

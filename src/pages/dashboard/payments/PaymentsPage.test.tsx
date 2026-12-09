@@ -11,7 +11,7 @@ import { server } from '../../../test/server'
 
 // Stripe's Connect.js loads a script from js.stripe.com: tests replace both libraries with stand-ins.
 type Options = { publishableKey: string; locale: string; fetchClientSecret: () => Promise<string> }
-vi.mock('@stripe/connect-js/pure', () => ({ loadConnectAndInitialize: vi.fn((options: Options) => ({ options })) }))
+vi.mock('@stripe/connect-js/pure', () => ({ loadConnectAndInitialize: vi.fn((options: Options) => ({ options, logout: async () => undefined })) }))
 vi.mock('@stripe/react-connect-js', async () => {
   const React = await import('react')
   return {

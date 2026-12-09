@@ -1,7 +1,8 @@
 import { loadConnectAndInitialize } from '@stripe/connect-js/pure'
+import type { StripeConnectInstance } from '@stripe/connect-js/pure'
 import { ConnectAccountOnboarding, ConnectComponentsProvider, ConnectNotificationBanner } from '@stripe/react-connect-js'
 import { useApolloClient } from '@apollo/client/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CreateStorePaymentOnboardingSession } from '../../../payments/operations'
 
 export interface OnboardingSession {
@@ -26,16 +27,20 @@ interface OnboardingPanelProps {
  */
 function OnboardingPanel({ storeId, session, locale, onExit, onLoadError }: OnboardingPanelProps) {
   const client = useApolloClient()
-  const [connect] = useState(() => {
-    let first: string | null = session.clientSecret
-    return loadConnectAndInitialize({
-      publishableKey: session.publishableKey,
+  const [connect, setConnect] = useState<StripeConnectInstance | null>(null)
+  // The session the click already created is handed out once; any later secret (an expired session, or a second instance
+  // under StrictMode's double effect) is a new onboarding session.
+  const firstSecret = useRef<string | null>(session.clientSecret)
+  const { publishableKey } = session
+  useEffect(() => {
+    const instance = loadConnectAndInitialize({
+      publishableKey,
       locale,
       appearance: { variables: { colorPrimary: '#d94310' } },
       fetchClientSecret: async () => {
-        if (first) {
-          const secret = first
-          first = null
+        if (firstSecret.current) {
+          const secret = firstSecret.current
+          firstSecret.current = null
           return secret
         }
         const { data } = await client.mutate({ mutation: CreateStorePaymentOnboardingSession, variables: { storeId }, fetchPolicy: 'no-cache' })
@@ -43,7 +48,13 @@ function OnboardingPanel({ storeId, session, locale, onExit, onLoadError }: Onbo
         return data.createStorePaymentOnboardingSession.clientSecret
       },
     })
-  })
+    setConnect(instance)
+    return () => {
+      setConnect(null)
+      void instance.logout().catch(() => undefined)
+    }
+  }, [client, storeId, publishableKey, locale])
+  if (!connect) return null
   return (
     <ConnectComponentsProvider connectInstance={connect}>
       <ConnectNotificationBanner onLoadError={onLoadError} />
