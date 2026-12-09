@@ -26,6 +26,7 @@ const AdminReportsPage = lazy(() => import('./pages/dashboard/reports/AdminRepor
 const AdminStoresPage = lazy(() => import('./pages/dashboard/stores/AdminStoresPage'))
 const AdminUsersPage = lazy(() => import('./pages/dashboard/users/AdminUsersPage'))
 const AdminAuditPage = lazy(() => import('./pages/dashboard/audit/AdminAuditPage'))
+const ApplicationReviewPage = lazy(() => import('./pages/dashboard/applications/ApplicationReviewPage'))
 const DeliveriesPage = lazy(() => import('./pages/dashboard/deliveries/DeliveriesPage'))
 const StoreStaffPage = lazy(() => import('./pages/dashboard/stores/StoreStaffPage'))
 const PickupConfigPage = lazy(() => import('./pages/dashboard/stores/PickupConfigPage'))
@@ -55,6 +56,7 @@ const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   'sucursales-owner': { path: 'sucursal/sucursales', element: <Suspense fallback={<DashboardLoading />}><PickupConfigPage /></Suspense> },
   usuarios: { path: 'admin/usuarios', element: <Suspense fallback={<DashboardLoading />}><AdminUsersPage /></Suspense> },
   auditoria: { path: 'admin/auditoria', element: <Suspense fallback={<DashboardLoading />}><AdminAuditPage /></Suspense> },
+  'solicitudes-tiendas': { path: 'admin/solicitudes/:id?', element: <Suspense fallback={<DashboardLoading />}><ApplicationReviewPage /></Suspense> },
   entregas: { path: 'reparto/entregas', element: <Suspense fallback={<DashboardLoading />}><DeliveriesPage /></Suspense> },
 }
 

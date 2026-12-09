@@ -1,8 +1,11 @@
+import { useQuery } from '@apollo/client/react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { menuTitle } from '../auth/menu'
 import type { MenuNode } from '../auth/menu'
 import { useAuth } from '../auth/useAuth'
+import { PendingStoreApplicationsCountQuery } from '../applicationReview/operations'
 import { DASHBOARD_SCREENS, screenRoute } from './screens'
 
 /** Storefront features: the header's "Ir a la tienda" link covers them, so they are not dashboard screens. */
@@ -14,6 +17,34 @@ function itemClass({ isActive }: { isActive: boolean }) {
   return `block rounded-lg px-3 py-2 text-sm hover:bg-(--pickaroo-surface) hover:text-(--pickaroo-orange) ${
     isActive ? 'bg-(--pickaroo-surface) font-bold text-(--pickaroo-coral)' : ''
   }`
+}
+
+const PENDING_APPLICATIONS_ITEM = 'solicitudes-tiendas'
+const PENDING_POLL_MS = 60_000
+
+/** How many store applications wait for a decision; nothing is shown at zero or while the count is unavailable. */
+function PendingCount() {
+  const { t } = useTranslation()
+  const { data, refetch } = useQuery(PendingStoreApplicationsCountQuery, { fetchPolicy: 'cache-and-network' })
+  // Polls only while the tab is visible, and refreshes as soon as it becomes visible again.
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) void refetch().catch(() => undefined)
+    }
+    const timer = window.setInterval(refresh, PENDING_POLL_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [refetch])
+  const count = data?.pendingStoreApplicationsCount ?? 0
+  if (count <= 0) return null
+  return (
+    <span className="ml-2 inline-block min-w-5 rounded-full bg-(--pickaroo-coral) px-1.5 py-0.5 text-center text-[10px] font-bold text-white" aria-label={t('applicationReview.pendingBadge', { count })}>
+      {count}
+    </span>
+  )
 }
 
 function MenuItems({ items }: { items: MenuNode[] }) {
@@ -39,6 +70,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
           <li key={item.id}>
             <NavLink className={itemClass} to={screenRoute(screen)}>
               <span>{menuTitle(t, item)}</span>
+              {item.id === PENDING_APPLICATIONS_ITEM && <PendingCount />}
               {!screen.implemented && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">{t('dashboard.comingSoon')}</span>}
             </NavLink>
           </li>

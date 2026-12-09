@@ -679,6 +679,191 @@
     "close": "Cerrar",
     "values": { "SECURITY": "Seguridad", "ADMIN": "Administración", "CATALOG": "Catálogo", "ORDER": "Pedidos", "ADMINISTRATOR": "Administrador", "STAFF": "Personal", "DELIVERY": "Reparto" }
   },
+  "applicationReview": {
+    "kicker": "ALTA DE TIENDAS",
+    "interior": "int. {{number}}",
+    "description": "Revisa las solicitudes de alta de tienda: verifica sus datos y documentos, pide cambios, rechaza o aprueba.",
+    "retry": "Reintentar",
+    "back": "Volver a la lista",
+    "none": "Sin datos.",
+    "yes": "Sí",
+    "no": "No",
+    "branchN": "Sucursal {{number}}",
+    "employeeN": "Empleado {{number}}",
+    "cancel": "Cancelar",
+    "sending": "Enviando…",
+    "messageRequired": "Escribe el motivo.",
+    "pendingBadge_one": "{{count}} solicitud pendiente",
+    "pendingBadge_other": "{{count}} solicitudes pendientes",
+    "consentAccepted": "aceptado (versión {{version}}, {{date}})",
+    "consentOutdated": "aceptó una versión anterior ({{version}}, {{date}})",
+    "consentMissing": "sin aceptar",
+    "list": {
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "search": "Buscar",
+      "searchPlaceholder": "Nombre comercial, RFC o correo",
+      "searchButton": "Buscar",
+      "loading": "Cargando solicitudes…",
+      "emptyTitle": "No hay solicitudes",
+      "emptyText": "Ninguna solicitud coincide con estos filtros.",
+      "business": "Negocio",
+      "rfc": "RFC",
+      "applicant": "Solicitante",
+      "state": "Estado",
+      "submitted": "Enviada",
+      "reviewer": "Revisor",
+      "counts": "{{branches}} sucursales · {{employees}} empleados",
+      "staleData": "No pudimos actualizar la lista; se muestra la última carga.",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "total_one": "{{count}} solicitud",
+      "total_other": "{{count}} solicitudes"
+    },
+    "sections": {
+      "COMPANY": "Empresa",
+      "LEGAL_REPRESENTATIVE": "Representante legal",
+      "BRANCHES": "Sucursales",
+      "BANK": "Datos bancarios",
+      "EMPLOYEES": "Empleados",
+      "DOCUMENTS": "Documentos",
+      "CONSENTS": "Consentimientos",
+      "OTHER": "Otro"
+    },
+    "fields": {
+      "personType": "Tipo de persona",
+      "legalName": "Razón social o nombre",
+      "tradeName": "Nombre comercial",
+      "rfc": "RFC",
+      "taxRegime": "Régimen fiscal",
+      "fiscalAddress": "Domicilio fiscal",
+      "invoiceEmail": "Correo de facturación",
+      "scianCode": "Código SCIAN",
+      "website": "Sitio web",
+      "socialLinks": "Redes sociales",
+      "deedNumber": "Número de escritura",
+      "notary": "Notario",
+      "deedDate": "Fecha de la escritura",
+      "mercantileFolio": "Folio mercantil",
+      "name": "Nombre",
+      "curp": "CURP",
+      "birthDate": "Fecha de nacimiento",
+      "position": "Cargo",
+      "email": "Correo",
+      "mobilePhone": "Celular",
+      "idDocument": "Identificación",
+      "powerDeed": "Número de poder",
+      "powerDate": "Fecha del poder",
+      "address": "Dirección",
+      "phone": "Teléfono",
+      "schedule": "Horario",
+      "pickup": "Recoger en tienda",
+      "delivery": "Entrega a domicilio",
+      "deliveryFee": "Costo de envío",
+      "freeDeliveryThreshold": "Envío gratis desde",
+      "sanitaryPermit": "Permiso sanitario",
+      "bankName": "Banco",
+      "clabe": "CLABE",
+      "resolvedBank": "Banco de la CLABE",
+      "accountHolder": "Titular de la cuenta",
+      "role": "Puesto",
+      "worksAt": "Trabaja en",
+      "vehicle": "Vehículo",
+      "driverLicense": "Licencia de conducir"
+    },
+    "documents": {
+      "help": "Cada vez que abres un documento queda registrado. El enlace dura 5 minutos.",
+      "issuedOn": "emitida el {{date}}",
+      "viewLabel": "Ver documento: {{document}}",
+      "view": "Ver",
+      "opening": "Abriendo…",
+      "badUrl": "No se pudo abrir el documento: el enlace no es seguro."
+    },
+    "checklist": {
+      "title": "Lista de verificación",
+      "help": "Solo para tu apoyo: no se guarda ni se envía.",
+      "rfc": "El RFC coincide con la constancia de situación fiscal",
+      "holder": "El titular de la CLABE coincide con la empresa",
+      "id": "La identificación está vigente",
+      "permit": "COFEPRIS o licencia municipal vigente: {{branch}}",
+      "progress": "{{done}} de {{total}} verificados"
+    },
+    "history": {
+      "title": "Historial de estados",
+      "by": "Por {{name}}",
+      "byApplicant": "Por el solicitante"
+    },
+    "detail": {
+      "loading": "Cargando solicitud…",
+      "submitted": "Enviada: {{date}}",
+      "reviewer": "Revisor: {{name}}"
+    },
+    "actions": {
+      "start": "Tomar en revisión",
+      "starting": "Tomando…",
+      "requestChanges": "Pedir cambios",
+      "reject": "Rechazar",
+      "approve": "Aprobar",
+      "completeApproval": "Completar el alta"
+    },
+    "changes": {
+      "title": "Pedir cambios",
+      "help": "El solicitante recibirá estos motivos por correo y podrá corregir y volver a enviar su solicitud.",
+      "reasonN": "Motivo {{number}}",
+      "section": "Sección",
+      "field": "Campo (opcional)",
+      "message": "Qué debe cambiar",
+      "remove": "Quitar motivo {{number}}",
+      "add": "Agregar otro motivo",
+      "send": "Enviar solicitud de cambios"
+    },
+    "reject": {
+      "title": "Rechazar solicitud",
+      "help": "La solicitud se cierra y el solicitante recibe el motivo por correo. Podrá empezar otra con el mismo correo.",
+      "reason": "Motivo del rechazo",
+      "confirm": "Rechazar solicitud"
+    },
+    "approve": {
+      "title": "Aprobar solicitud",
+      "intro": "Al aprobar se crea lo siguiente:",
+      "stores_one": "{{count}} sucursal",
+      "stores_other": "{{count}} sucursales",
+      "owner": "La cuenta OWNER de {{name}} ({{email}}), que elegirá su contraseña con su invitación.",
+      "ownerExisting": "Ese correo ya tiene cuenta: no se crea otra y la invitación le suma el rol y las sucursales.",
+      "invitations_one": "{{count}} invitación a empleado (válida 7 días).",
+      "invitations_other": "{{count}} invitaciones a empleados (válidas 7 días).",
+      "employeesExisting": "Algunos correos ya tienen cuenta: no se duplican.",
+      "inactive": "Las sucursales se crean inactivas.",
+      "hasWarnings_one": "Hay {{count}} aviso en la solicitud: revísalo antes de aprobar.",
+      "hasWarnings_other": "Hay {{count}} avisos en la solicitud: revísalos antes de aprobar.",
+      "confirm": "Aprobar y crear"
+    },
+    "approved": {
+      "done_one": "Solicitud aprobada: se creó {{count}} sucursal.",
+      "done_other": "Solicitud aprobada: se crearon {{count}} sucursales.",
+      "incomplete": "Solicitud aprobada, pero el alta quedó a medias. Usa «Completar el alta» para terminarla."
+    },
+    "notices": {
+      "OWNER_EXISTING_ACCOUNT": "El correo del propietario ({{email}}) ya tenía cuenta: no se duplicó y su invitación le sumará el rol y las sucursales.",
+      "EMPLOYEE_EXISTING_ACCOUNT": "El correo del empleado {{email}} ya tenía cuenta: no se duplicó y su invitación le sumará el rol y las sucursales.",
+      "EMAIL_DELIVERY_FAILED": "No se pudo enviar el correo a {{email}}. Hay que reenviar su invitación.",
+      "generic": "Hay un aviso sobre el alta."
+    },
+    "warnings": {
+      "title": "Avisos para decidir",
+      "generic": "Revisa este dato de la solicitud.",
+      "DOCUMENT_EXPIRED": "La constancia de situación fiscal tiene más de 90 días.",
+      "APPLICANT_HAS_ACCOUNT": "El correo del representante ya tiene cuenta: al aprobar no se crea otra.",
+      "EMPLOYEE_HAS_ACCOUNT": "Un correo de empleado ya tiene cuenta ({{field}}).",
+      "RFC_ALREADY_APPROVED": "Otra solicitud aprobada tiene el mismo RFC.",
+      "EMPLOYEE_BRANCHES_PRUNED": "Un empleado perdió sucursales que ya no existen ({{field}}).",
+      "DOCUMENTS_DROPPED": "Se borró un documento que ya no aplica ({{field}})."
+    },
+    "errors": {
+      "emailRepresentative": "El correo del representante pertenece a una cuenta desactivada. Reactívala o pide cambiar el correo antes de aprobar.",
+      "emailEmployee": "El correo del empleado {{number}} pertenece a una cuenta desactivada. Reactívala o pide cambiar el correo antes de aprobar."
+    }
+  },
   "adminUsers": {
     "kicker": "OPERACIÓN DE PICKAROO",
     "title": "Usuarios y roles",
@@ -763,7 +948,8 @@
       "reportes": "Consulta las ventas y la demanda.",
       "sucursales": "Crea y edita las sucursales.",
       "usuarios": "Asigna roles y sucursales a los usuarios.",
-      "auditoria": "Revisa la bitácora de cambios."
+      "auditoria": "Revisa la bitácora de cambios.",
+      "solicitudes-tiendas": "Revisa, aprueba o rechaza las solicitudes de alta de tienda."
     }
   },
   "leaveGuard": {
@@ -818,6 +1004,9 @@
     "INVALID_DAY_FORMAT": "El día debe tener el formato AAAA-MM-DD.",
     "DUPLICATE_VALUE": "Ya existe un registro con ese valor.",
     "EMAIL_ALREADY_REGISTERED": "Ya hay un usuario con ese correo.",
+    "APPLICATION_NOT_FOUND": "La solicitud ya no existe.",
+    "APPLICATION_INVALID_TRANSITION": "La solicitud cambió de estado mientras la veías. La actualizamos.",
+    "DOCUMENT_NOT_UPLOADED": "Ese documento no está cargado.",
     "ITEM_UNAVAILABLE": "El artículo {{name}} no está disponible.",
     "ITEM_WITHOUT_STORE": "El artículo {{name}} no pertenece a ninguna sucursal.",
     "PACKAGE_SIZE_OUT_OF_RANGE": "El paquete debe tener entre {{min}} y {{max}} productos.",
@@ -882,7 +1071,8 @@
     "reportes": "Reportes",
     "sucursales": "Sucursales",
     "usuarios": "Usuarios",
-    "auditoria": "Auditoría"
+    "auditoria": "Auditoría",
+    "solicitudes-tiendas": "Solicitudes de tiendas"
   },
   "stores": {
     "label": "Sucursal",
