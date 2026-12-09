@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router'
 import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
 import { ShopperAddressesQuery } from '../graphql/operations'
+import { PaymentMethodSelector } from './PaymentMethodSelector'
 import type { useShopperCart } from './useShopperCart'
 import { CatalogImage } from '../components/CatalogImage'
 
@@ -59,6 +60,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
         <label><input type="radio" name="order-mode" checked={state.mode === 'PICKUP'} onChange={() => state.setMode('PICKUP')} /> {t('cart.pickup')}</label>
         <label><input type="radio" name="order-mode" checked={state.mode === 'DELIVERY'} onChange={() => state.setMode('DELIVERY')} /> {t('cart.delivery')}</label>
       </fieldset>}
+      {!!cart?.itemCount && <PaymentMethodSelector value={state.paymentMethod} onChange={state.setPaymentMethod} acceptsCard={!!cart.store?.acceptsCardPayments} disabled={busy || state.redirecting} />}
       {state.mode === 'DELIVERY' && !!cart?.itemCount && <div className="my-3">
         {addressesQuery.loading && <p role="status">{t('auth.loading')}</p>}
         {addressesQuery.error && <p role="alert">{errorMessage(addressesQuery.error)}</p>}
@@ -77,9 +79,12 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
       </div>}
       {!!cart?.itemCount && <button type="button" className="btn-brand" disabled={busy} onClick={state.review}>{t('cart.review')}</button>}
       {state.reviewed && <p role="status">{t(ready ? 'cart.reviewed' : 'cart.needsReview')}</p>}
-      {!!cart?.itemCount && state.reviewed && <button type="button" className="btn-brand mt-3" disabled={busy || !ready || (state.mode === 'DELIVERY' && (!addressId || addressesQuery.loading || !!addressesQuery.error))} onClick={() => state.checkout(addressId)}>{t('cart.checkout')}</button>}
+      {!!cart?.itemCount && state.reviewed && <button type="button" className="btn-brand mt-3" disabled={busy || state.redirecting || !ready || (state.mode === 'DELIVERY' && (!addressId || addressesQuery.loading || !!addressesQuery.error))} onClick={() => state.checkout(addressId)}>{t(state.paymentMethod === 'CARD' ? 'cart.checkoutCard' : 'cart.checkout')}</button>}
+      {state.redirecting && <p role="status">{t('cart.redirecting')}</p>}
       {state.checkoutError && <p role="alert">{t('cart.checkoutFailed')} {errorMessage(state.checkoutError)}</p>}
-      {state.completedOrder && <p role="status">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>}
+      {state.completedOrder && (state.completedOrder.awaitingPayment
+        ? <p role="status">{t('cart.awaitingPayment', { number: state.completedOrder.number })} <Link className="font-medium text-(--pickaroo-orange) underline" to={`/mis-pedidos/${state.completedOrder.id}`}>{t('cart.viewOrder')}</Link></p>
+        : <p role="status">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>)}
     </section>
   )
 }

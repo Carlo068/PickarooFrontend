@@ -33,17 +33,24 @@ export function hasErrorCode(error: unknown, code: string): boolean {
   return errorCodes(error).includes(code)
 }
 
+/** The code's `extensions` field that picks a more specific text. */
+const REFINED_BY: Record<string, string> = {
+  FORBIDDEN: 'reason',
+  CARD_PAYMENTS_UNAVAILABLE: 'reason',
+  PAYMENT_CAPTURE_FAILED: 'reason',
+  SERVICE_UNAVAILABLE: 'service',
+}
+
 /**
  * Translation key for an error: its API code when we have text for it, `NETWORK` for transport failures.
- * `FORBIDDEN` is refined by its `extensions.reason` (`errors.FORBIDDEN_<reason>`) when that text exists.
+ * Codes in `REFINED_BY` are refined by one of their `extensions` (`errors.FORBIDDEN_<reason>`) when that text exists.
  */
 export function errorKey(error: unknown): string {
   const [first] = errorExtensions(error)
   if (first) {
     const code = first.code as string
-    if (code === 'FORBIDDEN' && typeof first.reason === 'string' && i18n.exists(`errors.FORBIDDEN_${first.reason}`)) {
-      return `errors.FORBIDDEN_${first.reason}`
-    }
+    const refinement = Object.hasOwn(REFINED_BY, code) ? first[REFINED_BY[code]] : undefined
+    if (typeof refinement === 'string' && i18n.exists(`errors.${code}_${refinement}`)) return `errors.${code}_${refinement}`
     return i18n.exists(`errors.${code}`) ? `errors.${code}` : 'errors.UNKNOWN'
   }
   if (CombinedGraphQLErrors.is(error)) return 'errors.UNKNOWN'
@@ -55,7 +62,7 @@ export function errorKey(error: unknown): string {
  * spreading all of `extensions` would let the server set its own options (`lng`, `count`, `defaultValue`,
  * `interpolation`...).
  */
-export const ERROR_TEXT_FIELDS = ['name', 'requested', 'available', 'minLength', 'maxLength', 'retryAfterSeconds', 'min', 'max', 'field'] as const
+export const ERROR_TEXT_FIELDS = ['name', 'requested', 'available', 'minLength', 'maxLength', 'retryAfterSeconds', 'min', 'max', 'field', 'minimumAmount'] as const
 
 function textValues(extensions: ErrorExtensions | undefined): Record<string, string | number> {
   const values: Record<string, string | number> = {}

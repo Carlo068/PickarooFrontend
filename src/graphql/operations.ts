@@ -531,6 +531,8 @@ export const OrdersQuery = graphql(`
       mode
       createdAt
       total
+      paymentMethod
+      paymentStatus
       user {
         id
         name
@@ -561,6 +563,8 @@ export const OrderQuery = graphql(`
       deliveryFee
       total
       notes
+      paymentMethod
+      paymentStatus
       user {
         id
         name
@@ -608,6 +612,8 @@ export const ShopperOrdersQuery = graphql(`
       mode
       createdAt
       total
+      paymentMethod
+      paymentStatus
       store { id name }
       items { quantity }
     }
@@ -625,6 +631,10 @@ export const ShopperOrderQuery = graphql(`
       subtotal
       deliveryFee
       total
+      paymentMethod
+      paymentStatus
+      paymentExpiresAt
+      checkoutUrl
       store { id name }
       items { name quantity unit unitPrice lineTotal }
     }
