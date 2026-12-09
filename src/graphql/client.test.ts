@@ -5,6 +5,7 @@ import { clearToken, getToken, setToken } from '../auth/tokenStorage'
 import { server } from '../test/server'
 import { createApolloClient } from './client'
 import { CategoriesQuery } from './operations'
+import { StartStoreApplicationMutation } from '../storeApplication/operations'
 
 function captureAuthorization() {
   const seen: Array<string | null> = []
@@ -30,6 +31,17 @@ describe('auth link', () => {
     setToken('secret-token')
     await createApolloClient('http://localhost:4000/').query({ query: CategoriesQuery })
     expect(seen).toEqual(['Bearer secret-token'])
+  })
+
+  it('never sends the session token with the public store application operations', async () => {
+    const seen: Array<string | null> = []
+    server.use(gateway.mutation('StartStoreApplication', ({ request }) => {
+      seen.push(request.headers.get('authorization'))
+      return HttpResponse.json({ data: { startStoreApplication: { accepted: true } } })
+    }))
+    setToken('secret-token')
+    await createApolloClient('http://localhost:4000/').mutate({ mutation: StartStoreApplicationMutation, variables: { email: 'a@b.test' } })
+    expect(seen).toEqual([null])
   })
 
   it('retries a late UNAUTHENTICATED response with the current token without clearing a newer login', async () => {

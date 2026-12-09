@@ -29,10 +29,19 @@ const AdminAuditPage = lazy(() => import('./pages/dashboard/audit/AdminAuditPage
 const DeliveriesPage = lazy(() => import('./pages/dashboard/deliveries/DeliveriesPage'))
 const StoreStaffPage = lazy(() => import('./pages/dashboard/stores/StoreStaffPage'))
 const PickupConfigPage = lazy(() => import('./pages/dashboard/stores/PickupConfigPage'))
+const StoreApplicationPage = lazy(() => import('./pages/storeApplication/StoreApplicationPage'))
+const StoreApplicationStatusPage = lazy(() => import('./pages/storeApplication/StoreApplicationStatusPage'))
+const LegalTextPage = lazy(() => import('./pages/storeApplication/LegalTextPage'))
 
 function DashboardLoading() {
   const { t } = useTranslation()
   return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('adminContent.loading')}</div>
+}
+
+/** Fallback of the public lazy pages (the store application): neutral text, not the dashboard's. */
+function PublicLoading() {
+  const { t } = useTranslation()
+  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('storeApplication.pageLoading')}</div>
 }
 
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */
@@ -60,6 +69,9 @@ function App() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/password-recovery" element={<PasswordRecoveryPage />} />
         <Route path="/reset-password" element={<PasswordRecoveryPage />} />
+        <Route path="/registrar-tienda" element={<Suspense fallback={<PublicLoading />}><StoreApplicationPage /></Suspense>} />
+        <Route path="/registrar-tienda/estado" element={<Suspense fallback={<PublicLoading />}><StoreApplicationStatusPage /></Suspense>} />
+        <Route path="/legal/:kind" element={<Suspense fallback={<PublicLoading />}><LegalTextPage /></Suspense>} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />
         <Route path="/mis-pedidos/:id?" element={<RequireShopperAuth><ShopperOrdersPage /></RequireShopperAuth>} />
         <Route path="/app" element={<RequireAuth><DashboardLayout /></RequireAuth>}>
