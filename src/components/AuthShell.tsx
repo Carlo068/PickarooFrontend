@@ -20,7 +20,7 @@ function AuthShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-canvas text-text">
       <header className="border-b border-canvas-soft">
         <div className="page-container flex h-16 items-center">
-          <Link className="inline-flex items-center" to="/" aria-label="Pickaroo">
+          <Link className="inline-flex min-h-11 items-center" to="/" aria-label="Pickaroo">
             <img src="/pickaroo-wordmark.png" alt="" width="144" height="36" className="h-8 w-32 object-contain object-left" />
           </Link>
         </div>
@@ -35,7 +35,7 @@ function AuthShell({ children }: { children: ReactNode }) {
             <ul className="mt-10 flex flex-col gap-6">
               {POINTS.map(point => (
                 <li key={point.key} className="flex items-center gap-4 text-lead font-medium">
-                  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-ink-hover"><StoreIcon name={point.icon} size={22} /></span>
+                  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15"><StoreIcon name={point.icon} size={22} /></span>
                   {t(`authShell.points.${point.key}`)}
                 </li>
               ))}

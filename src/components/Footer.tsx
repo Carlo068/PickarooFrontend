@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-const linkClass = 'text-sm text-muted transition-colors hover:text-white'
+const linkClass = 'inline-flex min-h-11 items-center text-sm text-white/80 hover:text-white hover:underline'
 
 /** Petrol full-bleed footer: brand column plus link columns (4 on desktop, 2 on tablet, 1 on mobile). */
 function Footer() {
@@ -29,20 +29,20 @@ function Footer() {
       <div className="page-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
         <div className="flex flex-col gap-3">
           <img src="/pickaroo-wordmark.png" alt="Pickaroo" className="h-8 w-32 object-contain object-left" width="128" height="32" />
-          <p className="text-sm text-muted">{t('footer.tagline')}</p>
+          <p className="text-sm text-white/80">{t('footer.tagline')}</p>
           <p className="text-lead font-medium">{t('footer.slogan')}</p>
         </div>
         {columns.map(column => (
           <nav key={column.title} aria-label={column.title}>
             <h2 className="text-base font-medium">{column.title}</h2>
-            <ul className="mt-4 flex flex-col gap-3">
+            <ul className="mt-2 flex flex-col">
               {column.links.map(link => <li key={link.to}><Link className={linkClass} to={link.to}>{link.label}</Link></li>)}
             </ul>
           </nav>
         ))}
       </div>
       <div className="border-t border-white/15">
-        <p className="page-container py-6 text-xs text-muted">{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        <p className="page-container py-6 text-xs text-white/80">{t('footer.copyright', { year: new Date().getFullYear() })}</p>
       </div>
     </footer>
   )

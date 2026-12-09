@@ -12,6 +12,14 @@
     "legalTitle": "Pickaroo | {{document}}",
     "invitationTitle": "Pickaroo | Your invitation"
   },
+  "common": {
+    "skipToContent": "Skip to content",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "copyError": "Copy error details",
+    "copied": "Error details copied.",
+    "copyFailed": "We could not copy the details."
+  },
   "language": {
     "label": "Language",
     "es": "ES",
@@ -36,6 +44,7 @@
     "resettingPassword": "Updating…",
     "passwordResetComplete": "Your password was updated. Sign in again on your devices.",
     "recoveryInvalidLink": "This recovery link is invalid or expired. Request a new one.",
+    "requestNewLink": "Request a new link",
     "passwordMismatch": "The passwords do not match.",
     "passwordMinimum": "Use at least 10 characters.",
     "passwordMaximum": "Use 1024 characters at most.",
@@ -46,13 +55,16 @@
     "resendingVerification": "Resending…",
     "recoveryUnavailable": "We couldn’t complete the request. Check your connection and try again.",
     "changePassword": "Change password",
+    "changePasswordText": "You will sign in again on your devices.",
     "currentPassword": "Current password",
+    "currentPasswordRequired": "Enter your current password.",
     "newPassword": "New password",
     "passwordChanged": "Password updated. Sign in again on your devices.",
     "register": "Create account",
     "registered": "If an account can be created for this email, we’ll send a verification message. If you already have an account, sign in.",
     "resend": "Resend verification email",
     "resendNotice": "If there is a pending account for that email, another link will be sent.",
+    "verifyTitle": "Verify your email",
     "backToLogin": "Back to sign in",
     "verifying": "Verifying your email…",
     "verified": "Email verified. You can sign in now.",
@@ -65,7 +77,11 @@
     "profileEmailUnchanged": "Enter a different email address to request a change.",
     "saveEmail": "Request email change",
     "emailPending": "Verify the new email from your inbox before it becomes your login email.",
-    "registerStore": "Have a store? Register it"
+    "registerStore": "Have a store? Register it",
+    "profileTitle": "Profile",
+    "profileText": "The name on your orders.",
+    "emailTitle": "Sign-in email",
+    "emailText": "We will send a link to the new address to confirm it."
   },
   "invitation": {
     "title": "You are invited to Pickaroo",
@@ -131,6 +147,7 @@
     "profile": "Profile",
     "cart": "Cart",
     "storeNav": "Store navigation",
+    "menu": "Menu",
     "categories": "Categories",
     "home": "Home",
     "shop": "Shop",
@@ -155,6 +172,7 @@
   "shopper": {
     "accountTitle": "My account",
     "accountKicker": "Your profile",
+    "accountSections": "Account sections",
     "orderTitle": "Order details | Pickaroo",
     "ordersTitle": "My orders",
     "backToStore": "Back to store",
@@ -198,7 +216,7 @@
     "cancelOrder": "Cancel order",
     "confirmCancelTitle": "Cancel order {{number}}?",
     "confirmCancelText": "You can cancel only before the store accepts it. This action cannot be undone.",
-    "confirmCancel": "Yes, cancel order",
+    "confirmCancel": "Cancel order",
     "keepOrder": "Keep order",
     "cancelling": "Cancelling…",
     "cancelUnavailable": "The store has accepted this order, so it can no longer be cancelled."
@@ -213,28 +231,29 @@
     "label": "Label (Home, Work…)",
     "street": "Street and number",
     "city": "City",
-    "state": "State",
-    "zip": "Postal code",
+    "state": "State (optional)",
+    "zip": "Postal code (optional)",
     "setDefault": "Use as my default address",
     "default": "Default",
     "makeDefault": "Make default",
     "edit": "Edit",
     "delete": "Delete",
-    "confirmDeleteTitle": "Confirm address removal",
-    "confirmDelete": "Remove {{label}} from your saved addresses?",
-    "confirmDeleteAction": "Remove address",
+    "confirmDeleteTitle": "Delete the address {{label}}?",
+    "confirmDelete": "You will no longer be able to choose it for your orders. This cannot be undone.",
+    "confirmDeleteAction": "Delete address",
     "cancel": "Cancel",
     "save": "Save address",
     "loading": "Loading saved addresses…",
     "retry": "Retry",
     "emptyTitle": "No saved addresses yet",
     "emptyBody": "Add an address to make delivery checkout faster.",
-    "required": "Enter a label, street, and city.",
-    "limit": "You can save up to 25 addresses.",
+    "labelRequired": "Enter a label for the address.",
+    "streetRequired": "Enter the street and number.",
+    "cityRequired": "Enter the city.",
     "saved": "Address saved.",
     "updated": "Address updated.",
     "defaultSaved": "Default address updated.",
-    "removed": "Address removed."
+    "removed": "Address deleted."
   },
   "banners": {
     "ariaLabel": "Pickaroo promotions",
@@ -398,7 +417,8 @@
   "storefrontContent": {
     "loading": "Loading collections and portfolios...",
     "error": "We could not load store content.",
-    "emptyPortfolios": "New collections will be here soon."
+    "emptyPortfolios": "New collections are on the way",
+    "emptyPortfoliosText": "Meanwhile, explore everything in the catalog."
   },
   "categories": {
     "kicker": "Explore Pickaroo",
@@ -410,7 +430,7 @@
   },
   "catalog": {
     "filters": "Active filters",
-    "clear": "Clear filters",
+    "clear": "Clear all filters",
     "collections": {
       "fresh": "Fresh essentials",
       "pantry": "Pantry",
@@ -426,7 +446,7 @@
     "page": "Page {{page}}",
     "kicker": "Pickaroo selection",
     "title": "New favorites",
-    "searchPlaceholder": "Search the catalog...",
+    "searchPlaceholder": "whole milk",
     "searchLabel": "Search the catalog",
     "themeToggle": "Toggle theme",
     "loading": "Loading products...",
@@ -448,9 +468,11 @@
   },
   "product": {
     "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
     "addNamedToFavorites": "Add {{name}} to favorites",
     "removeNamedFromFavorites": "Remove {{name}} from favorites",
     "addToCart": "Add {{name}} to cart",
+    "addToCartShort": "Add to cart",
     "inStock": "{{count}} available",
     "noImage": "No image"
   },
@@ -475,7 +497,8 @@
     "listsHint": "Organize your shopping",
     "orders": "My orders",
     "ordersHint": "Check your history",
-    "favoritesEmpty": "You have no saved favorites yet."
+    "favoritesEmpty": "You have no saved favorites yet",
+    "favoritesEmptyText": "Tap the heart on a product to find it here."
   },
   "cart": {
     "reasons": {
@@ -540,9 +563,6 @@
     "added": "Product added to your cart.",
     "viewCart": "View cart",
     "closeNotice": "Close",
-    "copyError": "Copy error details",
-    "copied": "Error details copied.",
-    "copyFailed": "We could not copy the details.",
     "missing": {
       "items": "Some products are not available in that quantity. Adjust or remove them to continue.",
       "quote": "The total is not up to date. Recheck price and availability to continue.",
@@ -559,6 +579,8 @@
     "email": "Email address",
     "createAccount": "Create a customer account",
     "password": "Password",
+    "emailRequired": "Enter your email address.",
+    "passwordRequired": "Enter your password.",
     "submit": "Sign in",
     "backToStore": "Back to the store",
     "submitting": "Signing in...",
@@ -1428,13 +1450,19 @@
   },
   "lists": {
     "title": "Shopping lists",
-    "empty": "Create your first list.",
+    "loading": "Loading your lists…",
+    "empty": "Create your first list",
+    "emptyText": "Name it and add the products you buy often.",
     "emptyItems": "No items in this list yet.",
     "name": "List name",
+    "nameRequired": "Enter a name for the list.",
     "create": "Create list",
     "remove": "Remove",
     "delete": "Delete list",
+    "confirmDeleteTitle": "Delete the list {{list}}?",
+    "confirmDelete": "The products saved in it will be lost. This cannot be undone.",
     "addProduct": "Add a product to {{list}}",
+    "chooseProduct": "Choose a product",
     "error": "Unable to load or save your lists.",
     "addAll": "Add this branch's items to cart",
     "chooseStore": "Choose a branch for the cart",
@@ -1590,6 +1618,9 @@
       "choose": "Choose file: {{document}}",
       "replace": "Replace file: {{document}}",
       "remove": "Remove {{document}}",
+      "confirmRemoveTitle": "Remove {{document}}?",
+      "confirmRemove": "The file will be deleted and you will have to upload it again.",
+      "confirmRemoveAction": "Delete file",
       "removing": "Removing…",
       "issuedOn": "Certificate issue date",
       "issuedOnHint": "It must be 90 days old or less.",

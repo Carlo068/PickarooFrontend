@@ -1,7 +1,9 @@
 import { useApolloClient } from '@apollo/client/react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { CopyErrorDetails } from '../../components/ErrorNotice'
+import { FormSkeleton } from '../../components/Skeleton'
 import { useFragment as unmask } from '../../gql'
 import type { StoreApplicationInput } from '../../gql/graphql'
 import { hasErrorCode } from '../../graphql/errors'
@@ -46,8 +48,10 @@ export default function StoreApplicationPage() {
   const [baseline, setBaseline] = useState<StoreApplicationInput>({})
   const [step, setStep] = useState<StepId>('company')
   const [errors, setErrors] = useState<FieldErrors>({})
+  // The list of everything to fix shows after trying to go on, not while the fields are being filled.
+  const [showSummary, setShowSummary] = useState(false)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
-  const [apiError, setApiError] = useState<string | null>(null)
+  const [apiError, setApiError] = useState<{ text: string; cause: unknown; operation: string } | null>(null)
   const [warnings, setWarnings] = useState<ApplicationView['warnings']>([])
   const [savedForLater, setSavedForLater] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -98,7 +102,7 @@ export default function StoreApplicationPage() {
     }, cause => {
       if (!active) return
       if (hasErrorCode(cause, 'APPLICATION_TOKEN_INVALID')) backToVerify(t('storeApplication.tokenInvalid'))
-      else { setApiError(applicationErrorMessage(cause)); setPhase('loadError') }
+      else { setApiError({ text: applicationErrorMessage(cause), cause, operation: 'StoreApplicationStatus' }); setPhase('loadError') }
     })
     return () => { active = false }
   }, [applyView, backToVerify, client, phase, requestFocus, t, token])
@@ -119,8 +123,6 @@ export default function StoreApplicationPage() {
     return next
   }), [])
 
-  const errorsContext = useMemo(() => ({ errors, clear: clearError }), [errors, clearError])
-
   const context = (complete: boolean) => ({
     applicantEmail: view?.applicantEmail,
     complete,
@@ -129,20 +131,28 @@ export default function StoreApplicationPage() {
     documents: view?.documents ?? [],
   })
 
+  // A field left without its data, or with a wrong one, says so right away.
+  const checkField = (path: string) => {
+    const error = validateStep(step, form, context(true))[path]
+    if (error) setErrors(current => ({ ...current, [path]: error }))
+  }
+  const errorsContext = { errors, clear: clearError, check: checkField }
+
   function showErrors(next: FieldErrors) {
     setErrors(next)
+    setShowSummary(true)
     const first = firstStepOf(next)
     if (first) setStep(first)
     requestFocus('error')
   }
 
   /** The API failed: field errors go to their fields, an expired token back to the email, the rest to an alert. */
-  function handleError(cause: unknown) {
+  function handleError(cause: unknown, operation: string) {
     if (hasErrorCode(cause, 'APPLICATION_TOKEN_INVALID')) { backToVerify(t('storeApplication.tokenInvalid')); return }
     if (hasErrorCode(cause, 'APPLICATION_NOT_EDITABLE') && token) { setPhase('loading'); return }
     const fieldErrors = fieldErrorsOf(cause)
     if (fieldErrors) { setApiError(null); showErrors(fieldErrors); return }
-    setApiError(applicationErrorMessage(cause))
+    setApiError({ text: applicationErrorMessage(cause), cause, operation })
     requestFocus('error')
   }
 
@@ -163,7 +173,7 @@ export default function StoreApplicationPage() {
       return true
     } catch (cause) {
       setSaveState('idle')
-      handleError(cause)
+      handleError(cause, 'SaveStoreApplicationDraft')
       return false
     }
   }
@@ -181,6 +191,7 @@ export default function StoreApplicationPage() {
     const stepErrors = validateStep(step, form, context(complete))
     if (Object.keys(stepErrors).length) { setApiError(null); showErrors(stepErrors); return }
     setErrors({})
+    setShowSummary(false)
     setSavedForLater(false)
     setWarnings([])
     if (!(await persist())) return
@@ -209,7 +220,7 @@ export default function StoreApplicationPage() {
       setPhase('submitted')
       requestFocus('heading')
     } catch (cause) {
-      handleError(cause)
+      handleError(cause, 'SubmitStoreApplication')
     } finally {
       setSubmitting(false)
     }
@@ -223,17 +234,17 @@ export default function StoreApplicationPage() {
   }
 
   if (phase === 'verify') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <h2 className="text-lg font-bold">{t('storeApplication.verify.title')}</h2>
+    <h2 className="text-title-small font-bold">{t('storeApplication.verify.title')}</h2>
     <VerifyEmail onVerified={onVerified} notice={notice} />
   </StoreApplicationShell>
 
   if (phase === 'loading') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <p role="status">{t('storeApplication.loading')}</p>
+    <FormSkeleton label={t('storeApplication.loading')} />
   </StoreApplicationShell>
 
   if (phase === 'loadError') return <StoreApplicationShell title={t('storeApplication.title')}>
-    <p role="alert" className="notice notice-negative">{apiError ?? t('errors.UNKNOWN')}</p>
-    <button type="button" className={`${buttonClass} self-start`} onClick={() => { setApiError(null); setPhase('loading') }}>{t('catalog.retry')}</button>
+    <div className="notice notice-negative"><p role="alert">{apiError?.text ?? t('errors.UNKNOWN')}</p>{apiError && <CopyErrorDetails error={apiError.cause} operation={apiError.operation} />}</div>
+    <button type="button" className={`${buttonClass} self-start`} onClick={() => { setApiError(null); setPhase('loading') }}>{t('common.retry')}</button>
   </StoreApplicationShell>
 
   if (phase === 'submitted' || phase === 'closed') return <StoreApplicationShell title={t('storeApplication.title')}>
@@ -255,6 +266,7 @@ export default function StoreApplicationPage() {
 
   const index = STEPS.indexOf(step)
   const stepErrorPaths = Object.keys(errors).filter(path => stepOfPath(path) === step)
+  const listedErrors = showSummary ? stepErrorPaths : []
   const otherStepErrors = Object.keys(errors).length - stepErrorPaths.length
   const branchNames = form.branches.map((branch, i) => branch.name.trim() || t('storeApplication.branches.branchLegend', { number: i + 1 }))
   const stepProps = { form, update, view }
@@ -287,12 +299,12 @@ export default function StoreApplicationPage() {
       <ul>{warnings.map(warning => <li key={`${warning.code}:${warning.field}`}>{warningText(warning)}</li>)}</ul>
     </div>}
 
-    {(stepErrorPaths.length > 0 || apiError) && <div id="sa-error-summary" tabIndex={-1} className="notice notice-negative outline-none">
-      {apiError && <p>{apiError}</p>}
-      {stepErrorPaths.length > 0 && <>
-        <p className="font-medium">{t('storeApplication.errorSummary', { count: stepErrorPaths.length })}</p>
+    {(listedErrors.length > 0 || apiError) && <div id="sa-error-summary" tabIndex={-1} className="notice notice-negative outline-none">
+      {apiError && <><p>{apiError.text}</p><CopyErrorDetails error={apiError.cause} operation={apiError.operation} /></>}
+      {listedErrors.length > 0 && <>
+        <p className="font-medium">{t('storeApplication.errorSummary', { count: listedErrors.length })}</p>
         <ul className="list-disc pl-5">
-          {stepErrorPaths.map(path => <li key={path}><a className="underline" href={`#${fieldId(path)}`}
+          {listedErrors.map(path => <li key={path}><a className="inline-flex min-h-11 items-center underline underline-offset-4" href={`#${fieldId(path)}`}
             onClick={event => { const target = document.getElementById(fieldId(path)); if (target) { event.preventDefault(); target.focus() } }}>
             {pathLabel(path)}: {ruleMessage(errors[path])}
           </a></li>)}

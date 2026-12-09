@@ -1,20 +1,32 @@
 import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FocusEvent, FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
 import AuthShell from '../components/AuthShell'
+import { CopyErrorDetails } from '../components/ErrorNotice'
+import { FormSkeleton } from '../components/Skeleton'
+import { validatesOnBlur } from '../forms/blur'
+import { TextField } from '../forms/TextField'
 import { errorKey, hasErrorCode } from '../graphql/errors'
 import { ResendCustomerVerificationMutation } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
-const inputClass = 'form-control'
-
 const LOGIN_REQUEST_TIMEOUT_MS = 90_000
 const LOGIN_SLOW_NOTICE_MS = 12_000
+
+type Field = 'email' | 'password'
+const ORDER: Field[] = ['email', 'password']
+
+function validate(form: Record<Field, string>): Partial<Record<Field, string>> {
+  return {
+    email: !form.email.trim() ? 'login.emailRequired' : /^\S+@\S+$/.test(form.email.trim()) ? undefined : 'errors.INVALID_EMAIL',
+    password: form.password ? undefined : 'login.passwordRequired',
+  }
+}
 
 export function LoginPage() {
   const { t } = useTranslation()
@@ -30,7 +42,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [slowLogin, setSlowLogin] = useState(false)
-  const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ key: string; cause?: unknown } | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({})
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
   const [resend, setResend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'failed'; errorKey?: string }>({ status: 'idle' })
   const client = useApolloClient()
@@ -48,21 +61,23 @@ export function LoginPage() {
   if (status === 'signedIn') return <Navigate to={landingPath(access, next)} replace />
   if (status === 'loading' && !unreachable) {
     return (
-      <div className="grid min-h-screen place-items-center bg-canvas text-body" role="status">
-        {t('auth.loading')}
-      </div>
+      <AuthShell><FormSkeleton label={t('auth.loading')} /></AuthShell>
     )
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const errors = validate({ email, password })
+    setFieldErrors(errors)
+    const firstInvalid = ORDER.find(field => errors[field])
+    if (firstInvalid) return document.getElementById(`login-${firstInvalid}`)?.focus()
     const submittedEmail = email.trim()
     const submittedPassword = password
     // The password is not kept in component state after submit, whatever the outcome.
     setPassword('')
     setSubmitting(true)
     setSlowLogin(false)
-    setErrorMessageKey(null)
+    setFailure(null)
     setUnverifiedEmail(null)
     setResend({ status: 'idle' })
     const controller = new AbortController()
@@ -75,7 +90,7 @@ export function LoginPage() {
       await signIn(submittedEmail, submittedPassword, controller.signal)
     } catch (error) {
       if (pendingLogin.current === controller) {
-        setErrorMessageKey(controller.signal.aborted ? 'login.requestTimedOut' : errorKey(error))
+        setFailure(controller.signal.aborted ? { key: 'login.requestTimedOut' } : { key: errorKey(error), cause: error })
         if (hasErrorCode(error, 'EMAIL_NOT_VERIFIED')) setUnverifiedEmail(submittedEmail)
       }
     } finally {
@@ -100,9 +115,22 @@ export function LoginPage() {
     }
   }
 
+  /** The behaviour of a field: checked when it is left, clean again as soon as it is edited. */
+  const field = (name: Field, set: (value: string) => void) => ({
+    id: `login-${name}`,
+    error: fieldErrors[name] && t(fieldErrors[name]),
+    onBlur: (event: FocusEvent) => {
+      if (!submitting && validatesOnBlur(event)) setFieldErrors(current => ({ ...current, [name]: validate({ email, password })[name] }))
+    },
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      set(event.target.value)
+      setFieldErrors(current => ({ ...current, [name]: undefined }))
+    },
+  })
+
   return (
     <AuthShell>
-      <form className="flex w-full min-w-0 max-w-sm flex-col gap-5" onSubmit={handleSubmit} aria-busy={submitting}>
+      <form className="flex w-full min-w-0 max-w-sm flex-col gap-5" onSubmit={handleSubmit} noValidate aria-busy={submitting}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-display-promo font-bold">{t('login.title')}</h1>
           <LanguageSwitch />
@@ -111,8 +139,11 @@ export function LoginPage() {
         {expired && (
           <p className="notice notice-warning" role="status">{t('login.sessionExpired')}</p>
         )}
-        {errorMessageKey && (
-          <p className="notice notice-negative" role="alert">{t(errorMessageKey)}</p>
+        {failure && (
+          <div className="notice notice-negative">
+            <p role="alert">{t(failure.key)}</p>
+            {failure.cause !== undefined && <CopyErrorDetails error={failure.cause} operation="Login" />}
+          </div>
         )}
         {slowLogin && submitting && (
           <p className="text-sm text-body" role="status">{t('login.takingLonger')}</p>
@@ -128,25 +159,18 @@ export function LoginPage() {
         )}
 
         <fieldset className="flex flex-col gap-4" disabled={submitting}>
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            <span>{t('login.email')}</span>
-            <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            <span>{t('login.password')}</span>
-            <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          </label>
+          <TextField label={t('login.email')} type="email" autoComplete="email" value={email} {...field('email', setEmail)} />
+          <TextField label={t('login.password')} type="password" autoComplete="current-password" value={password} {...field('password', setPassword)} />
 
           <button className="btn-primary btn-lg mt-2" type="submit">
             {submitting ? t('login.submitting') : t('login.submit')}
           </button>
         </fieldset>
 
-        <Link className="text-center text-sm font-medium underline underline-offset-4" to="/password-recovery">{t('identity.forgotPassword')}</Link>
+        <Link className="btn-text self-center" to="/password-recovery">{t('identity.forgotPassword')}</Link>
         <div className="flex flex-col gap-3 border-t border-canvas-soft pt-5">
           <Link className="btn-secondary" to="/registro">{t('login.createAccount')}</Link>
-          <Link className="text-center text-sm text-body hover:text-text" to="/">{t('login.backToStore')}</Link>
+          <Link className="btn-text self-center" to="/">{t('login.backToStore')}</Link>
         </div>
       </form>
     </AuthShell>

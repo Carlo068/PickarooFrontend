@@ -98,7 +98,7 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
         {(addNotice === 'added' || (addNotice === 'failed' && state.error)) && <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-pressed bg-canvas py-2 pr-2 pl-4 shadow-l2">
           <p className="min-w-0 flex-1 text-sm font-medium">{addNotice === 'added' ? t('cart.added') : errorMessage(state.error)}</p>
           {addNotice === 'added' && <Link className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4" to={cartPath(location.search)}>{t('cart.viewCart')}</Link>}
-          <Tooltip text={t('cart.closeNotice')}><button className="icon-btn" type="button" aria-label={t('cart.closeNotice')} onClick={() => setAddNotice(undefined)}><StoreIcon name="x" size={20} /></button></Tooltip>
+          <Tooltip end text={t('cart.closeNotice')}><button className="icon-btn" type="button" aria-label={t('cart.closeNotice')} onClick={() => setAddNotice(undefined)}><StoreIcon name="x" size={20} /></button></Tooltip>
         </div>}
       </div>}
       <Footer />

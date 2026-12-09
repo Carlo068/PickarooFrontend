@@ -5,8 +5,8 @@ import { ErrorsContext, inputClass, useFieldA11y } from './fieldContext'
 
 function Messages({ hint, hintId, errorId, message }: { hint?: string; hintId: string | null; errorId: string | null; message: string | null }) {
   return <>
-    {hint && <small id={hintId ?? undefined} className="text-sm text-body">{hint}</small>}
-    {message && <small id={errorId ?? undefined} className="text-sm text-negative">{message}</small>}
+    {hint && <p id={hintId ?? undefined} className="text-sm text-body">{hint}</p>}
+    {message && <p id={errorId ?? undefined} className="text-sm text-negative">{message}</p>}
   </>
 }
 
@@ -30,7 +30,7 @@ export function TextField({ path, label, value, onChange, hint, type = 'text', i
   const field = useFieldA11y(path, hint)
   const common = { ...field.inputProps, className: inputClass, value, required, readOnly, maxLength, autoComplete: autoComplete ?? 'off' }
   const change = (next: string) => { field.clear(); onChange(next) }
-  return <div className={`flex min-w-0 flex-col gap-1 ${className ?? ''}`}>
+  return <div className={`flex min-w-0 flex-col gap-2 ${className ?? ''}`}>
     <label className="text-sm font-medium" htmlFor={field.id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
     {multiline
       ? <textarea {...common} rows={3} onChange={e => change(e.target.value)} />
@@ -53,7 +53,7 @@ interface SelectFieldProps {
 
 export function SelectField({ path, label, value, onChange, options, placeholder, hint, required, className }: SelectFieldProps) {
   const field = useFieldA11y(path, hint)
-  return <div className={`flex min-w-0 flex-col gap-1 ${className ?? ''}`}>
+  return <div className={`flex min-w-0 flex-col gap-2 ${className ?? ''}`}>
     <label className="text-sm font-medium" htmlFor={field.id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
     <select {...field.inputProps} className={inputClass} value={value} required={required} onChange={e => { field.clear(); onChange(e.target.value) }}>
       <option value="">{placeholder}</option>
@@ -66,9 +66,9 @@ export function SelectField({ path, label, value, onChange, options, placeholder
 export function CheckboxField({ path, label, checked, onChange, children }: { path: string; label: ReactNode; checked: boolean; onChange: (checked: boolean) => void; children?: ReactNode }) {
   const field = useFieldA11y(path)
   return <div className="flex flex-col gap-1">
-    <div className="flex items-start gap-2">
-      <input {...field.inputProps} type="checkbox" className="mt-0.5 shrink-0" checked={checked} onChange={e => { field.clear(); onChange(e.target.checked) }} />
-      <label htmlFor={field.id}>{label}</label>
+    <div className="flex min-h-11 items-center gap-3">
+      <input {...field.inputProps} type="checkbox" className="shrink-0" checked={checked} onChange={e => { field.clear(); onChange(e.target.checked) }} />
+      <label className="flex-1 py-2" htmlFor={field.id}>{label}</label>
       {children}
     </div>
     <Messages hintId={null} errorId={field.errorId} message={field.message} />

@@ -13,6 +13,6 @@ export default function LegalTextPage() {
   useDocumentTitle(consent ? 'meta.legalTitle' : 'meta.notFoundTitle', consent ? { document: t(`storeApplication.legal.${consent.field}`) } : undefined)
   if (!consent) return <NotFoundPage />
   return <StoreApplicationShell title={t(`storeApplication.legal.${consent.field}`)}>
-    <p>{t('storeApplication.legal.inReview')}</p>
+    <p className="max-w-[70ch]">{t('storeApplication.legal.inReview')}</p>
   </StoreApplicationShell>
 }

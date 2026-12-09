@@ -17,8 +17,8 @@ export default function CompanyStep({ form, update, view }: StepProps) {
   return <>
     <FieldGroup legend={t('storeApplication.company.personTypeLegend')} path="company.personType">
       <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-        {(['FISICA', 'MORAL'] as const).map(type => <label key={type} className="flex items-center gap-2">
-          <input type="radio" name="sa-person-type" className="h-4 w-4 accent-ink" value={type} checked={company.personType === type}
+        {(['FISICA', 'MORAL'] as const).map(type => <label key={type} className="flex min-h-11 items-center gap-2">
+          <input type="radio" name="sa-person-type" className="shrink-0" value={type} checked={company.personType === type}
             onChange={() => update(draft => {
               draft.company.personType = type
               // A regime of the other person type no longer applies.
@@ -27,12 +27,12 @@ export default function CompanyStep({ form, update, view }: StepProps) {
           {t(`storeApplication.personTypes.${type}`)}
         </label>)}
       </div>
-      {moralDocuments.length > 0 && <p role="status" className="rounded-lg border border-warning p-2 text-sm">
+      {moralDocuments.length > 0 && <p role="status" className="notice notice-warning">
         {t('storeApplication.company.documentsWillDrop', { documents: moralDocuments.map(slot => t(`storeApplication.documentKinds.${slot.kind}`)).join(', ') })}
       </p>}
     </FieldGroup>
     <FieldGroup legend={t('storeApplication.company.identityLegend')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path="company.legalName" label={t(isMoral ? 'storeApplication.fields.legalNameMoral' : 'storeApplication.fields.legalNameFisica')}
           value={company.legalName} onChange={v => update(d => { d.company.legalName = v })} maxLength={200} required />
         <TextField path="company.tradeName" label={t('storeApplication.fields.tradeName')} value={company.tradeName} onChange={v => update(d => { d.company.tradeName = v })} maxLength={120} required />
@@ -54,7 +54,7 @@ export default function CompanyStep({ form, update, view }: StepProps) {
       <AddressFields prefix="company.fiscalAddress" value={company.fiscalAddress} onChange={change => update(d => { Object.assign(d.company.fiscalAddress, change) })} />
     </FieldGroup>
     {isMoral && <FieldGroup legend={t('storeApplication.company.deedLegend')} path="company.incorporationDeed" description={t('storeApplication.company.deedHelp')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path="company.incorporationDeed.deedNumber" label={t('storeApplication.fields.deedNumber')} value={deed.deedNumber} onChange={v => update(d => { d.company.incorporationDeed.deedNumber = v })} maxLength={40} required />
         <TextField path="company.incorporationDeed.date" label={t('storeApplication.fields.date')} type="date" value={deed.date} onChange={v => update(d => { d.company.incorporationDeed.date = v })} required />
         <TextField path="company.incorporationDeed.notaryName" label={t('storeApplication.fields.notaryName')} value={deed.notaryName} onChange={v => update(d => { d.company.incorporationDeed.notaryName = v })} maxLength={120} required />

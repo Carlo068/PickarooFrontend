@@ -1,6 +1,7 @@
 import { useApolloClient } from '@apollo/client/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { formatDateTime } from '../../../format'
 import { documentErrorMessage } from '../../../storeApplication/errors'
 import type { ApplicationView } from '../../../storeApplication/form'
@@ -31,6 +32,7 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
   const [issuedOn, setIssuedOn] = useState(slot.issuedOn ?? '')
   const [progress, setProgress] = useState<{ phase: 'uploading' | 'verifying'; percent: number } | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // The chosen file's name is shown here only; it is never sent anywhere.
   const [fileName, setFileName] = useState<string | null>(null)
@@ -66,6 +68,7 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
     try {
       onApplied(await removeDocument(client, token, slot))
       setFileName(null)
+      setConfirmingRemoval(false)
     } catch (cause) {
       setError(documentErrorMessage(cause))
     } finally {
@@ -74,8 +77,8 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
     }
   }
 
-  const describedBy = [field.inputProps['aria-describedby'], error ? localErrorId : null, `${field.id}-status`].filter(Boolean).join(' ')
-  return <li className="flex flex-col gap-2 py-3">
+  const describedBy = [field.inputProps['aria-describedby'], error && !confirmingRemoval ? localErrorId : null, `${field.id}-status`].filter(Boolean).join(' ')
+  return <li className="flex flex-col gap-3 py-4">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <span className="font-medium">{name}</span>
       <span className="text-sm text-body">{t(slot.required ? 'storeApplication.documents.required' : 'storeApplication.documents.optional')}</span>
@@ -89,28 +92,38 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
         : t('storeApplication.documentStatus.MISSING')}
       {uploaded && fileName && <span className="text-body"> · {fileName}</span>}
     </p>
-    {needsDate && <div className="flex flex-col gap-1">
-      <label htmlFor={issuedField.id}>{t('storeApplication.documents.issuedOn')}</label>
+    {needsDate && <div className="flex flex-col gap-2">
+      <label className="text-sm font-medium" htmlFor={issuedField.id}>{t('storeApplication.documents.issuedOn')}</label>
       <input {...issuedField.inputProps} type="date" className={`${inputClass} sm:w-56`} value={issuedOn} disabled={busy}
         onChange={e => { issuedField.clear(); setIssuedOn(e.target.value) }} />
-      <small id={issuedField.hintId ?? undefined} className="text-body">{t('storeApplication.documents.issuedOnHint')}</small>
-      {issuedField.message && <small id={issuedField.errorId ?? undefined} className="text-negative">{issuedField.message}</small>}
+      <p id={issuedField.hintId ?? undefined} className="text-sm text-body">{t('storeApplication.documents.issuedOnHint')}</p>
+      {issuedField.message && <p id={issuedField.errorId ?? undefined} className="text-sm text-negative">{issuedField.message}</p>}
     </div>}
-    <div className="flex flex-col gap-1">
-      <label htmlFor={field.id}>{t(uploaded ? 'storeApplication.documents.replace' : 'storeApplication.documents.choose', { document: name })}</label>
-      <input ref={inputRef} id={field.id} type="file" accept={DOCUMENT_CONTENT_TYPES.join(',')} disabled={busy} className="max-w-full text-sm"
+    <div className="flex flex-col gap-2">
+      <label className="text-sm font-medium" htmlFor={field.id}>{t(uploaded ? 'storeApplication.documents.replace' : 'storeApplication.documents.choose', { document: name })}</label>
+      <input ref={inputRef} id={field.id} type="file" accept={DOCUMENT_CONTENT_TYPES.join(',')} disabled={busy} className="min-h-11 max-w-full text-sm"
         aria-invalid={field.inputProps['aria-invalid'] ?? (error ? true : undefined)} aria-describedby={describedBy}
         onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file) }} />
-      {field.message && <small id={field.errorId ?? undefined} className="text-negative">{field.message}</small>}
+      {field.message && <p id={field.errorId ?? undefined} className="text-sm text-negative">{field.message}</p>}
     </div>
     {progress && <div role="status" className="flex items-center gap-2 text-sm">
       <progress max={100} value={progress.percent} aria-label={t('storeApplication.documents.progressLabel', { document: name })} />
       <span>{t(progress.phase === 'uploading' ? 'storeApplication.documents.uploading' : 'storeApplication.documents.verifying', { percent: progress.percent })}</span>
     </div>}
-    {error && <p id={localErrorId} role="alert" className="text-sm text-negative">{error}</p>}
-    {uploaded && <button type="button" className={`${buttonClass} self-start`} disabled={busy} onClick={() => void remove()}>
+    {error && !confirmingRemoval && <p id={localErrorId} role="alert" className="text-sm text-negative">{error}</p>}
+    {uploaded && <button type="button" className={`${buttonClass} self-start text-negative`} disabled={busy} onClick={() => { setError(null); setConfirmingRemoval(true) }}>
       {t(removing ? 'storeApplication.documents.removing' : 'storeApplication.documents.remove', { document: name })}
     </button>}
+    {confirmingRemoval && <ConfirmDialog
+      title={t('storeApplication.documents.confirmRemoveTitle', { document: name })}
+      text={t('storeApplication.documents.confirmRemove')}
+      confirmLabel={t(removing ? 'storeApplication.documents.removing' : 'storeApplication.documents.confirmRemoveAction')}
+      cancelLabel={t('common.cancel')}
+      busy={removing}
+      error={error ?? undefined}
+      onCancel={() => { setError(null); setConfirmingRemoval(false) }}
+      onConfirm={() => void remove()}
+    />}
   </li>
 }
 

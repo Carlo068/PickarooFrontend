@@ -15,7 +15,7 @@ export function AddressFields({ prefix, value, onChange }: { prefix: string; val
   const { t } = useTranslation()
   const states = MEXICAN_STATES.map(state => ({ value: state.code, label: t(`storeApplication.states.${state.code}`) }))
     .sort((a, b) => a.label.localeCompare(b.label))
-  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <TextField className="sm:col-span-2" path={`${prefix}.street`} label={t('storeApplication.fields.street')} value={value.street} onChange={street => onChange({ street })} autoComplete="address-line1" maxLength={120} required />
     <TextField path={`${prefix}.exteriorNumber`} label={t('storeApplication.fields.exteriorNumber')} value={value.exteriorNumber} onChange={exteriorNumber => onChange({ exteriorNumber })} maxLength={20} required />
     <TextField path={`${prefix}.interiorNumber`} label={t('storeApplication.fields.interiorNumber')} value={value.interiorNumber} onChange={interiorNumber => onChange({ interiorNumber })} maxLength={20} />

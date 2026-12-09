@@ -44,7 +44,7 @@ function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center p-4" onKeyDown={trapTab}>
+    <div className="fixed inset-0 z-[1100] grid place-items-center p-4" onKeyDown={trapTab}>
       <div className="absolute inset-0 bg-scrim/40" aria-hidden="true" onClick={onStay} />
       <div
         ref={dialog}
@@ -52,11 +52,11 @@ function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={textId}
-        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-5 shadow-xl"
+        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-6 shadow-l2"
       >
-        <h2 id={titleId} className="text-lg font-bold">{t('leaveGuard.title')}</h2>
+        <h2 id={titleId} className="text-title-small font-bold">{t('leaveGuard.title')}</h2>
         <p id={textId} className="text-sm text-body">{t('leaveGuard.text')}</p>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <button ref={stay} className="btn-secondary" type="button" onClick={onStay}>{t('leaveGuard.stay')}</button>
           <button className="btn-danger" type="button" onClick={onLeave}>{t('leaveGuard.leave')}</button>
         </div>

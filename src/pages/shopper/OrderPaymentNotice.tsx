@@ -25,13 +25,13 @@ function OrderPaymentNotice({ method, status, checkoutUrl, expiresAt, returned, 
   const { t, i18n } = useTranslation()
   if (method !== 'CARD') return null
   const payUrl = externalUrl(checkoutUrl)
-  const payLink = (label: string, extraClass = '') => payUrl && <a className={`btn-brand mt-3 inline-block ${extraClass}`} href={payUrl}>{t(label)}</a>
+  const payLink = (label: string) => payUrl && <a className="btn-primary mt-3" href={payUrl}>{t(label)}</a>
   const box = (tone: 'info' | 'good' | 'warn', title: string, text: string, extra?: ReactNode) => (
     <section
       aria-labelledby="order-payment-title"
-      className={`mt-5 rounded-xl border p-4 ${tone === 'good' ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : tone === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-(--pickaroo-border) bg-(--pickaroo-surface)'}`}
+      className={`mt-5 rounded-2xl p-4 ${tone === 'good' ? 'notice-positive' : tone === 'warn' ? 'notice-warning' : 'bg-canvas-softer'}`}
     >
-      <h2 id="order-payment-title" className="font-semibold">{t(title)}</h2>
+      <h2 id="order-payment-title" className="font-bold">{t(title)}</h2>
       <p role="status" className="mt-1 text-sm">{t(text)}</p>
       {extra}
     </section>
@@ -41,15 +41,15 @@ function OrderPaymentNotice({ method, status, checkoutUrl, expiresAt, returned, 
     case 'REQUIRES_PAYMENT':
       if (returned === 'completed') {
         return gaveUp
-          ? box('warn', 'shopper.payment.confirmingSlow', 'shopper.payment.confirmingSlowText', <>
+          ? box('warn', 'shopper.payment.confirmingSlow', 'shopper.payment.confirmingSlowText', <div className="flex flex-wrap gap-x-3">
               <button className="btn-secondary mt-3" type="button" onClick={onCheckAgain}>{t('shopper.payment.checkAgain')}</button>
-              {payLink('shopper.payment.retry', 'ml-2')}
-            </>)
+              {payLink('shopper.payment.retry')}
+            </div>)
           : box('info', 'shopper.payment.confirming', 'shopper.payment.confirmingText')
       }
       if (returned === 'cancelled') return box('warn', 'shopper.payment.cancelled', 'shopper.payment.cancelledText', payLink('shopper.payment.retry'))
       return box('info', 'shopper.payment.awaiting', 'shopper.payment.awaitingText', <>
-        {expiresAt && <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('shopper.payment.payBefore', { time: formatDateTime(expiresAt, i18n.language) })}</p>}
+        {expiresAt && <p className="mt-1 text-sm text-body">{t('shopper.payment.payBefore', { time: formatDateTime(expiresAt, i18n.language) })}</p>}
         {payLink('shopper.payment.pay')}
       </>)
     case 'AUTHORIZED':

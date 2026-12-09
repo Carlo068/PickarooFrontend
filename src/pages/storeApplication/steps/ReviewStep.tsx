@@ -10,7 +10,7 @@ import type { StepProps } from './shared'
 
 function Section({ title, step, onEdit, children }: { title: string; step: StepId; onEdit: (step: StepId) => void; children: ReactNode }) {
   const { t } = useTranslation()
-  return <section className="flex flex-col gap-2 rounded-2xl border border-canvas-soft p-4" aria-label={title}>
+  return <section className="flex flex-col gap-3 rounded-2xl border border-canvas-soft p-4" aria-label={title}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-bold">{title}</h3>
       <button type="button" className={buttonClass} onClick={() => onEdit(step)}>{t('storeApplication.review.edit', { section: title })}</button>
@@ -73,8 +73,8 @@ export default function ReviewStep({ form, update, view, onEdit }: StepProps & {
         onChange={checked => update(d => { d.consents[consent.field] = checked })}
         label={<>
           {t(`storeApplication.consents.${consent.field}`)}{' '}
-          <Link className="text-text underline" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
-          {versions[consent.field] && <small className="block text-body">{t('storeApplication.review.version', { version: versions[consent.field] })}</small>}
+          <Link className="font-medium underline underline-offset-4" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
+          {versions[consent.field] && <small className="block text-sm text-body">{t('storeApplication.review.version', { version: versions[consent.field] })}</small>}
         </>} />)}
     </FieldGroup>
   </>

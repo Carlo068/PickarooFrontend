@@ -29,9 +29,9 @@ function ScheduleDay({ index, dayIndex, openIndex, branch, update }: { index: nu
   const set = (change: Partial<typeof day>) => update(d => { Object.assign(d.branches[index].schedule[dayIndex], change) })
   const toggleId = `${fieldId(`branches[${index}]`)}-day-${day.day}`
   return <li className="flex flex-wrap items-center gap-x-4 gap-y-1">
-    <span className="flex w-36 items-center gap-2">
-      <input id={toggleId} type="checkbox" className="h-4 w-4 accent-ink" checked={day.open} onChange={e => set({ open: e.target.checked })} />
-      <label htmlFor={toggleId}>{t('storeApplication.branches.openOn', { day: dayName })}</label>
+    <span className="flex min-h-11 w-36 items-center gap-2">
+      <input id={toggleId} type="checkbox" className="shrink-0" checked={day.open} onChange={e => set({ open: e.target.checked })} />
+      <label className="flex-1 py-2" htmlFor={toggleId}>{t('storeApplication.branches.openOn', { day: dayName })}</label>
     </span>
     {day.open && <span className="flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor={field.id}>{t('storeApplication.branches.opensAt', { day: dayName })}</label>
@@ -41,7 +41,7 @@ function ScheduleDay({ index, dayIndex, openIndex, branch, update }: { index: nu
       <input id={`${field.id}-close`} type="time" className={`${inputClass} w-32`} aria-invalid={field.inputProps['aria-invalid']} aria-describedby={field.inputProps['aria-describedby']}
         value={day.to} onChange={e => { field.clear(); set({ to: e.target.value }) }} />
     </span>}
-    {field.message && <small id={field.errorId ?? undefined} className="w-full text-negative">{field.message}</small>}
+    {field.message && <p id={field.errorId ?? undefined} className="w-full text-sm text-negative">{field.message}</p>}
   </li>
 }
 
@@ -65,14 +65,14 @@ function BranchFields({ index, branch, update, canRemove, onRemove, hasDocuments
   }
 
   return <FieldGroup legend={t('storeApplication.branches.branchLegend', { number: index + 1 })} path={p}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <TextField path={`${p}.name`} label={t('storeApplication.fields.branches_name')} value={branch.name} onChange={v => set(b => { b.name = v })} maxLength={120} required />
       <TextField path={`${p}.phone`} label={t('storeApplication.fields.branches_phone')} type="tel" inputMode="tel" value={branch.phone} onChange={v => set(b => { b.phone = v })} hint={t('storeApplication.hints.phone')} required />
     </div>
     <FieldGroup legend={t('storeApplication.branches.addressLegend')} path={`${p}.address`}>
       <AddressFields prefix={`${p}.address`} value={branch.address} onChange={change => set(b => { Object.assign(b.address, change) })} />
       <p className="text-sm text-body">{t('storeApplication.branches.locationHelp')}</p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path={`${p}.address.lat`} label={t('storeApplication.fields.lat')} inputMode="decimal" value={branch.address.lat} onChange={v => set(b => { b.address.lat = v })} required />
         <TextField path={`${p}.address.lng`} label={t('storeApplication.fields.lng')} inputMode="decimal" value={branch.address.lng} onChange={v => set(b => { b.address.lng = v })} required />
       </div>
@@ -85,13 +85,13 @@ function BranchFields({ index, branch, update, canRemove, onRemove, hasDocuments
     <FieldGroup legend={t('storeApplication.branches.servicesLegend')}>
       <CheckboxField path={`${p}.pickupEnabled`} label={t('storeApplication.fields.pickupEnabled')} checked={branch.pickupEnabled} onChange={v => set(b => { b.pickupEnabled = v })} />
       <CheckboxField path={`${p}.deliveryEnabled`} label={t('storeApplication.fields.deliveryEnabled')} checked={branch.deliveryEnabled} onChange={v => set(b => { b.deliveryEnabled = v })} />
-      {branch.deliveryEnabled && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {branch.deliveryEnabled && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path={`${p}.deliveryFee`} label={t('storeApplication.fields.deliveryFee')} inputMode="decimal" value={branch.deliveryFee} onChange={v => set(b => { b.deliveryFee = v })} hint={t('storeApplication.hints.money')} required />
         <TextField path={`${p}.freeDeliveryThreshold`} label={t('storeApplication.fields.freeDeliveryThreshold')} inputMode="decimal" value={branch.freeDeliveryThreshold} onChange={v => set(b => { b.freeDeliveryThreshold = v })} hint={t('storeApplication.hints.optional')} />
       </div>}
     </FieldGroup>
     <FieldGroup legend={t('storeApplication.branches.permitLegend')} path={`${p}.sanitaryPermit`} description={t('storeApplication.branches.permitHelp')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField path={`${p}.sanitaryPermit.type`} label={t('storeApplication.fields.sanitaryPermit_type')} value={branch.sanitaryPermit.type} onChange={v => set(b => { b.sanitaryPermit.type = v })}
           options={SANITARY_PERMIT_TYPES.map(type => ({ value: type, label: t(`storeApplication.permitTypes.${type}`) }))} placeholder={t('storeApplication.choose')} required />
         <TextField path={`${p}.sanitaryPermit.number`} label={t('storeApplication.fields.sanitaryPermit_number')} value={branch.sanitaryPermit.number} onChange={v => set(b => { b.sanitaryPermit.number = v })} maxLength={60} required />

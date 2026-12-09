@@ -1,12 +1,16 @@
 import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FocusEvent, FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
 import AuthShell from '../components/AuthShell'
+import { CopyErrorDetails } from '../components/ErrorNotice'
+import { FormSkeleton } from '../components/Skeleton'
+import { validatesOnBlur } from '../forms/blur'
+import { FieldError } from '../forms/FieldError'
 import type { StoreInvitationQuery } from '../gql/graphql'
 import { errorExtensions, errorMessage, hasErrorCode } from '../graphql/errors'
 import i18n from '../i18n'
@@ -98,7 +102,7 @@ function InvitationLoader({ token }: { token: string }) {
     return () => { current = false }
   }, [client, token, attempt])
 
-  if (result?.attempt !== attempt) return <Shell title={t('invitation.title')}><p role="status" className="text-body">{t('invitation.loading')}</p></Shell>
+  if (result?.attempt !== attempt) return <Shell title={t('invitation.title')}><FormSkeleton label={t('invitation.loading')} /></Shell>
   const { outcome } = result
   if (outcome.status === 'failed') return <Failed cause={outcome.cause} onRetry={() => setAttempt(n => n + 1)} />
   return <Invitation key={token} token={token} preview={outcome.preview} onEnded={cause => setResult({ attempt, outcome: { status: 'failed', cause } })} onReload={() => setAttempt(n => n + 1)} />
@@ -112,11 +116,14 @@ function Failed({ cause, onRetry }: { cause: unknown; onRetry: () => void }) {
     return <Shell title={t(`invitation.${text}.title`)}>
       <p role="alert">{t(`invitation.${text}.text`)}</p>
       {ended === 'INVITATION_USED' && <Link className={button} to="/login">{t('identity.goLogin')}</Link>}
-      <Link className="text-center text-sm font-medium underline underline-offset-4" to="/">{t('invitation.backToStore')}</Link>
+      <Link className="btn-text self-center" to="/">{t('invitation.backToStore')}</Link>
     </Shell>
   }
   return <Shell title={t('invitation.title')}>
-    <p role="alert" className="notice notice-negative">{errorMessage(cause)}</p>
+    <div className="notice notice-negative">
+      <p role="alert">{errorMessage(cause)}</p>
+      <CopyErrorDetails error={cause} operation="StoreInvitation" />
+    </div>
     <button type="button" className={button} onClick={onRetry}>{t('invitation.retry')}</button>
   </Shell>
 }
@@ -138,16 +145,16 @@ function PrivacyConsent({ preview, checked, error, onChange, inputRef }: {
 }) {
   const { t } = useTranslation()
   return <div className="flex flex-col gap-1">
-    <label className="flex items-start gap-2" htmlFor="invitation-privacy">
-      <input id="invitation-privacy" ref={inputRef} type="checkbox" className="mt-1" checked={checked} aria-invalid={error ? true : undefined}
+    <label className="flex min-h-11 items-start gap-2 py-2" htmlFor="invitation-privacy">
+      <input id="invitation-privacy" ref={inputRef} type="checkbox" className="mt-1 shrink-0" checked={checked} aria-invalid={error ? true : undefined}
         aria-describedby={error ? 'invitation-privacy-error' : undefined} onChange={event => onChange(event.target.checked)} />
       <span>
         {t('invitation.privacyNotice')}{' '}
         <Link className="font-medium underline underline-offset-4" to="/legal/privacy-notice" target="_blank" rel="noopener">{t('invitation.readText')}</Link>
-        {preview.privacyNoticeVersion && <small className="block text-body">{t('invitation.privacyVersion', { version: preview.privacyNoticeVersion })}</small>}
+        {preview.privacyNoticeVersion && <small className="block text-sm text-body">{t('invitation.privacyVersion', { version: preview.privacyNoticeVersion })}</small>}
       </span>
     </label>
-    {error && <small id="invitation-privacy-error" className="text-sm text-negative">{t(error)}</small>}
+    {error && <FieldError id="invitation-privacy-error">{t(error)}</FieldError>}
   </div>
 }
 
@@ -212,9 +219,7 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     navigate(landingPath(payload.access, null), { replace: true })
   }
 
-  async function createAccount(event: FormEvent) {
-    event.preventDefault()
-    setApiError(null)
+  function validate(): FieldErrors {
     const errors: FieldErrors = {}
     if (name.trim().length < 1) errors.name = 'invitation.fieldErrors.nameRequired'
     else if (name.trim().length > NAME_MAX) errors.name = 'invitation.fieldErrors.nameTooLong'
@@ -222,6 +227,17 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     else if (password.length > PASSWORD_MAX) errors.password = 'identity.passwordMaximum'
     if (confirm !== password) errors.confirm = 'identity.passwordMismatch'
     if (preview.privacyNoticeRequired && !privacy) errors.privacy = 'invitation.fieldErrors.privacyRequired'
+    return errors
+  }
+
+  function onBlur(field: Field, event: FocusEvent) {
+    if (!submitting && validatesOnBlur(event)) setFieldErrors(current => ({ ...current, [field]: validate()[field] }))
+  }
+
+  async function createAccount(event: FormEvent) {
+    event.preventDefault()
+    setApiError(null)
+    const errors = validate()
     setFieldErrors(errors)
     const firstInvalid = ORDER.find(field => errors[field])
     if (firstInvalid) { refs.current[firstInvalid]?.focus(); return }
@@ -271,7 +287,7 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
   const alert = apiError && <p ref={alertRef} tabIndex={-1} role="alert" className="notice notice-negative outline-none">{apiError}</p>
 
   if (preview.accountExists) {
-    if (status === 'loading' && !unreachable) return <Shell title={t('invitation.title')}><p role="status" className="text-body">{t('invitation.loading')}</p></Shell>
+    if (status === 'loading' && !unreachable) return <Shell title={t('invitation.title')}><FormSkeleton label={t('invitation.loading')} /></Shell>
     const signedIn = status === 'signedIn' && !!user
     const sameAccount = signedIn && user.email.toLowerCase() === preview.email.toLowerCase()
     return <Shell title={t('invitation.title')}>
@@ -298,33 +314,33 @@ function Invitation({ token, preview, onEnded, onReload }: InvitationProps) {
     <Summary preview={preview} />
     <form className="flex flex-col gap-4" onSubmit={event => void createAccount(event)} noValidate aria-busy={submitting}>
       <fieldset disabled={submitting} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <label className="text-sm font-medium" htmlFor="invitation-name">{t('identity.name')}</label>
         <input id="invitation-name" ref={node => { refs.current.name = node }} className={`${input} w-full min-w-0`} type="text" autoComplete="name" value={name}
           aria-invalid={fieldErrors.name ? true : undefined} aria-describedby={fieldErrors.name ? 'invitation-name-error' : undefined}
-          onChange={event => { setName(event.target.value); setFieldErrors(current => ({ ...current, name: undefined })) }} />
-        {fieldErrors.name && <small id="invitation-name-error" className="text-sm text-negative">{t(fieldErrors.name)}</small>}
+          onBlur={event => onBlur('name', event)} onChange={event => { setName(event.target.value); setFieldErrors(current => ({ ...current, name: undefined })) }} />
+        {fieldErrors.name && <FieldError id="invitation-name-error">{t(fieldErrors.name)}</FieldError>}
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <label className="text-sm font-medium" htmlFor="invitation-email">{t('invitation.emailLabel')}</label>
         <input id="invitation-email" className={`${input} w-full min-w-0`} type="email" autoComplete="username" value={preview.email} readOnly aria-describedby="invitation-email-hint" />
-        <small id="invitation-email-hint" className="text-body">{t('invitation.emailHint')}</small>
+        <small id="invitation-email-hint" className="text-sm text-body">{t('invitation.emailHint')}</small>
       </div>
       {(['password', 'confirm'] as const).map(field => {
         const error = fieldErrors[field]
         const errorId = `invitation-${field}-error`
         const describedBy = [field === 'password' ? 'invitation-password-hint' : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
-        return <div key={field} className="flex flex-col gap-1">
+        return <div key={field} className="flex flex-col gap-2">
           <label className="text-sm font-medium" htmlFor={`invitation-${field}`}>{t(field === 'confirm' ? 'identity.confirmPassword' : 'identity.password')}</label>
           <div className="flex gap-2">
             <input id={`invitation-${field}`} ref={node => { refs.current[field] = node }} className={`${input} w-full min-w-0 flex-1`} type={passwordType} autoComplete="new-password"
               value={field === 'password' ? password : confirm} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
-              onChange={event => { (field === 'password' ? setPassword : setConfirm)(event.target.value); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
+              onBlur={event => onBlur(field, event)} onChange={event => { (field === 'password' ? setPassword : setConfirm)(event.target.value); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
             {field === 'password' && <button type="button" className="btn-secondary shrink-0 px-4 text-sm" aria-pressed={showPassword}
               aria-controls="invitation-password invitation-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
           </div>
-          {field === 'password' && <small id="invitation-password-hint" className="text-body">{t('identity.passwordHint')}</small>}
-          {error && <small id={errorId} className="text-sm text-negative">{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</small>}
+          {field === 'password' && <small id="invitation-password-hint" className="text-sm text-body">{t('identity.passwordHint')}</small>}
+          {error && <FieldError id={errorId}>{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</FieldError>}
         </div>
       })}
       {preview.privacyNoticeRequired && <PrivacyConsent preview={preview} checked={privacy} error={fieldErrors.privacy}

@@ -2,6 +2,8 @@ import { useApolloClient } from '@apollo/client/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { CopyErrorDetails } from '../../components/ErrorNotice'
+import { RowsSkeleton } from '../../components/Skeleton'
 import { formatDateTime } from '../../format'
 import { useFragment as unmask } from '../../gql'
 import { hasErrorCode } from '../../graphql/errors'
@@ -16,7 +18,7 @@ import StoreApplicationShell from './Shell'
 type State =
   | { kind: 'noToken'; forgotten?: boolean }
   | { kind: 'loading' }
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; message: string; cause?: unknown }
   | { kind: 'loaded'; application: ApplicationView }
 
 /** /registrar-tienda/estado: status, history and the reviewer's requested changes of the application in this tab. */
@@ -36,7 +38,7 @@ export default function StoreApplicationStatusPage() {
     }, cause => {
       if (!active) return
       if (hasErrorCode(cause, 'APPLICATION_TOKEN_INVALID')) { clearDraftToken(); setState({ kind: 'noToken' }) }
-      else setState({ kind: 'error', message: applicationErrorMessage(cause) })
+      else setState({ kind: 'error', message: applicationErrorMessage(cause), cause })
     })
     return () => { active = false }
   }, [client, state.kind, t, token])
@@ -48,11 +50,11 @@ export default function StoreApplicationStatusPage() {
     <Link className={`${primaryButtonClass} self-start`} to="/registrar-tienda">{t('storeApplication.status.verify')}</Link>
   </StoreApplicationShell>
 
-  if (state.kind === 'loading') return <StoreApplicationShell title={title}><p role="status">{t('storeApplication.loading')}</p></StoreApplicationShell>
+  if (state.kind === 'loading') return <StoreApplicationShell title={title}><RowsSkeleton label={t('storeApplication.loading')} /></StoreApplicationShell>
 
   if (state.kind === 'error') return <StoreApplicationShell title={title}>
-    <p role="alert" className="text-negative">{state.message}</p>
-    <button type="button" className={`${buttonClass} self-start`} onClick={() => setState({ kind: 'loading' })}>{t('catalog.retry')}</button>
+    <div className="notice notice-negative"><p role="alert">{state.message}</p><CopyErrorDetails error={state.cause} operation="StoreApplicationStatus" /></div>
+    <button type="button" className={`${buttonClass} self-start`} onClick={() => setState({ kind: 'loading' })}>{t('common.retry')}</button>
   </StoreApplicationShell>
 
   const { application } = state
@@ -60,16 +62,16 @@ export default function StoreApplicationStatusPage() {
   const requested = application.status === 'CHANGES_REQUESTED' ? history.find(entry => entry.status === 'CHANGES_REQUESTED')?.reason : null
   return <StoreApplicationShell title={title}>
     <p className="text-lg">{t('storeApplication.status.current')} <strong>{t(`storeApplication.statuses.${application.status}`)}</strong></p>
-    <p className="text-sm text-body">{t(`storeApplication.statusHelp.${application.status}`)}</p>
-    {requested && <section className="rounded-lg border border-warning p-3" aria-labelledby="sa-requested">
+    <p className="max-w-[70ch] text-body">{t(`storeApplication.statusHelp.${application.status}`)}</p>
+    {requested && <section className="notice notice-warning" aria-labelledby="sa-requested">
       <h2 id="sa-requested" className="font-bold">{t('storeApplication.status.requestedChanges')}</h2>
-      <p className="whitespace-pre-line">{requested}</p>
+      <p className="max-w-[70ch] whitespace-pre-line">{requested}</p>
     </section>}
     {application.editable && <Link className={`${primaryButtonClass} self-start`} to="/registrar-tienda">{t('storeApplication.status.continue')}</Link>}
     <section aria-labelledby="sa-history">
-      <h2 id="sa-history" className="mb-2 font-bold">{t('storeApplication.status.history')}</h2>
-      <ol className="flex flex-col gap-2">
-        {history.map((entry, i) => <li key={`${entry.at}:${i}`} className="rounded-lg border border-canvas-soft p-3 text-sm">
+      <h2 id="sa-history" className="mb-3 text-title-small font-bold">{t('storeApplication.status.history')}</h2>
+      <ol className="divide-y divide-canvas-soft rounded-2xl border border-canvas-soft">
+        {history.map((entry, i) => <li key={`${entry.at}:${i}`} className="p-4 text-sm">
           <strong>{t(`storeApplication.statuses.${entry.status}`)}</strong> · <time dateTime={entry.at}>{formatDateTime(entry.at, i18n.language)}</time>
           {entry.reason && <p className="mt-1 whitespace-pre-line">{entry.reason}</p>}
         </li>)}

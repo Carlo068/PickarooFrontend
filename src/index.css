@@ -14,18 +14,23 @@
   --breakpoint-lg: 70rem;
   --breakpoint-xl: 80rem;
 
-  /* Pickaroo petrol (#0F4457), the complement of the brand orange: dark bands, never buttons. */
-  --color-ink: #0f4457;
-  --color-ink-hover: #165b73;
+  /* Pickaroo petrol (#0F4457), the complement of the brand orange: the footer and dark bands only. */
   --color-band: #0f4457;
+  /* Neutral dark of the dashboard's bars and selected rows. */
+  --color-ink: #1a1a1a;
   --color-text: #1a1a1a;
-  --color-scrim: #0b2530;
+  --color-scrim: #000000;
   --color-canvas: #ffffff;
   --color-canvas-soft: #efefef;
   --color-canvas-softer: #f3f3f3;
   --color-pressed: #e2e2e2;
   --color-body: #4f5f66;
+  /* Disabled controls and the fine print of the petrol bands; text on a light background is `body`. */
   --color-muted: #afafaf;
+  /* Border of inputs, selectable cards and secondary buttons: 3:1 on every canvas. */
+  --color-control: #76858c;
+  /* Small links and prices: the brand orange alone is not readable on white. */
+  --color-link: #8a3f00;
   /* Brand orange: primary buttons and selected states. Text on it (and on its hover) is always on-brand, 4.6:1 or more. */
   --color-brand: #f15a24;
   --color-brand-hover: #e5521d;
@@ -60,7 +65,7 @@
   --pickaroo-onyx: var(--color-text);
   --pickaroo-white: var(--color-canvas);
   --pickaroo-orange: var(--color-brand);
-  --pickaroo-coral: var(--color-ink);
+  --pickaroo-coral: var(--color-brand);
   --pickaroo-amber: var(--color-body);
   --pickaroo-secondary: var(--color-body);
   --pickaroo-muted: var(--color-body);
@@ -75,15 +80,21 @@
 /* The storefront's dark mode swaps the neutral tokens; the dashboard never sets it. */
 :root[data-theme='dark'] {
   --color-ink: #ffffff;
-  --color-ink-hover: #e2e2e2;
   --color-text: #ffffff;
-  --color-canvas: #0b2530;
-  --color-canvas-soft: #143a4a;
-  --color-canvas-softer: #102f3d;
-  --color-pressed: #25505f;
-  --color-body: #bfd0d6;
-  --color-muted: #8ea6af;
+  --color-canvas: #101010;
+  --color-canvas-soft: #1b1b1b;
+  --color-canvas-softer: #151515;
+  --color-pressed: #343434;
+  --color-body: #b4b4b4;
+  --color-muted: #8a8a8a;
+  --color-control: #8a8a8a;
+  --color-link: #ffa079;
+  --color-negative: #ff6a55;
+  --color-positive: #2fae6d;
+  --color-positive-ink: #4cc38a;
 }
+/* The hairlines are drawn with the soft canvas, which is not visible on the dark one. */
+:root[data-theme='dark'] :is(.border-canvas-soft, .divide-canvas-soft > *, .card) { border-color: var(--color-pressed); }
 
 @layer base {
   body {
@@ -100,7 +111,7 @@
   b, strong { font-weight: 500; }
   a { color: inherit; text-decoration: none; }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
-  input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; accent-color: var(--color-ink); }
+  input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; accent-color: var(--color-brand); }
   th { font-weight: 500; }
 
   /* Unstyled controls get the spec's input and secondary pill, so no screen falls back to browser defaults. */
@@ -109,7 +120,7 @@
   textarea:not([class]) {
     min-height: 2.75rem;
     padding: .625rem 1rem;
-    border: 0;
+    border: 1px solid var(--color-control);
     border-radius: .5rem;
     background: var(--color-canvas-soft);
     color: var(--color-text);
@@ -121,7 +132,7 @@
     justify-content: center;
     gap: .5rem;
     padding: .625rem 1rem;
-    border: 1px solid var(--color-pressed);
+    border: 1px solid var(--color-control);
     border-radius: 999px;
     background: var(--color-canvas);
     color: var(--color-text);
@@ -133,6 +144,8 @@
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
   .bg-band :where(a, button):focus-visible { outline-color: #fff; }
+  /* Focused by the skip link, only to move the reading position. */
+  main:focus { outline: none; }
 }
 
 @layer components {
@@ -155,13 +168,12 @@
     line-height: 1.25rem;
     text-align: center;
     text-decoration: none;
-    transition: background-color .15s ease, border-color .15s ease;
   }
   .btn-primary, .btn-brand { background: var(--color-brand); color: var(--color-on-brand); }
   .btn-primary:hover:not(:disabled), .btn-brand:hover:not(:disabled) { background: var(--color-brand-hover); }
-  .btn-secondary { border-color: var(--color-pressed); background: var(--color-canvas); color: var(--color-text); }
+  .btn-secondary { border-color: var(--color-control); background: var(--color-canvas); color: var(--color-text); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-canvas-soft); }
-  .btn-danger { background: var(--color-negative); color: #fff; }
+  .btn-danger { background: #e11900; color: #fff; }
   .btn-danger:hover:not(:disabled) { background: #b81400; }
   .btn-primary:disabled, .btn-brand:disabled, .btn-secondary:disabled, .btn-danger:disabled,
   .btn-primary[aria-disabled='true'], .btn-brand[aria-disabled='true'] {
@@ -181,22 +193,31 @@
     border-radius: 999px;
     background: var(--color-canvas-soft);
     color: var(--color-text);
-    transition: background-color .15s ease;
   }
   .icon-btn:hover:not(:disabled) { background: var(--color-pressed); }
   .icon-btn:disabled { color: var(--color-muted); cursor: not-allowed; }
   .icon-btn-float { background: var(--color-canvas); box-shadow: var(--shadow-l3); }
   .icon-btn-float:hover:not(:disabled) { background: var(--color-canvas-soft); }
 
+  /* Text button inside a line or a row: a link-like label with the full 44 px of touch height. */
+  .btn-text { display: inline-flex; min-height: 2.75rem; flex: 0 0 auto; align-items: center; border: 0; background: none; color: var(--color-text); font-size: .875rem; font-weight: 500; line-height: 1.25rem; text-decoration: underline; text-underline-offset: 4px; }
+  .btn-text:disabled { color: var(--color-muted); cursor: not-allowed; }
+
   /*
    * Tooltip of an icon-only button (components/Tooltip.tsx), on keyboard focus and, with a real pointer, on hover. The
-   * padding under the bubble joins it to the button, so the pointer can move onto it.
+   * padding beside the bubble joins it to the button, so the pointer can move onto it.
    */
   .tooltip-host { position: relative; display: inline-flex; }
-  .tooltip { position: absolute; bottom: 100%; left: 50%; z-index: 20; padding-bottom: .5rem; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s ease, visibility .15s ease; }
+  .tooltip { position: absolute; bottom: 100%; left: 50%; z-index: 20; padding-bottom: .5rem; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s ease; }
+  .tooltip-below { top: 100%; bottom: auto; padding-top: .5rem; padding-bottom: 0; }
+  .tooltip-end { right: 0; left: auto; transform: none; }
   .tooltip > span { display: block; padding: .25rem .5rem; border-radius: .5rem; background: var(--color-text); color: var(--color-canvas); font-size: .75rem; line-height: 1rem; white-space: nowrap; }
   .tooltip-host:has(:focus-visible):not([data-dismissed]) .tooltip { visibility: visible; opacity: 1; }
   @media (hover: hover) { .tooltip-host:hover:not([data-dismissed]) .tooltip { visibility: visible; opacity: 1; } }
+
+  /* First stop of the keyboard on every page; out of sight until it has the focus. */
+  .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 1200; transform: translateY(-200%); }
+  .skip-link:focus { transform: none; }
 
   /* Chips: soft pill; the selected one takes the brand orange. */
   .chip {
@@ -214,10 +235,9 @@
     font-weight: 500;
     line-height: 1rem;
     white-space: nowrap;
-    transition: background-color .15s ease;
   }
   .chip:hover { background: var(--color-pressed); }
-  .chip[aria-pressed='true'], .chip[aria-current='page'], .chip[aria-current='step'], .chip.is-selected { background: var(--color-brand); color: #0b2530; }
+  .chip[aria-pressed='true'], .chip[aria-current='page'], .chip[aria-current='step'], .chip.is-selected { background: var(--color-brand); color: var(--color-on-brand); }
   .chip-row { display: flex; gap: .75rem; overflow-x: auto; padding-bottom: .25rem; scrollbar-width: none; }
   .chip-row::-webkit-scrollbar { display: none; }
 
@@ -231,7 +251,7 @@
     min-width: 0;
     min-height: 2.75rem;
     padding: .625rem 1rem;
-    border: 1px solid transparent;
+    border: 1px solid var(--color-control);
     border-radius: .5rem;
     background: var(--color-canvas-soft);
     color: var(--color-text);
@@ -248,16 +268,16 @@
   /* Status badges: semantic colours only. */
   .badge { display: inline-flex; align-items: center; gap: .25rem; width: fit-content; padding: .25rem .625rem; border-radius: 999px; font-size: .75rem; font-weight: 500; line-height: 1rem; white-space: nowrap; }
   .badge-neutral { background: var(--color-canvas-soft); color: var(--color-text); }
-  .badge-ink { background: var(--color-ink); color: var(--color-canvas); }
-  .badge-positive { background: color-mix(in srgb, var(--color-positive) 14%, white); color: color-mix(in srgb, var(--color-positive) 70%, #0b2530); }
-  .badge-negative { background: color-mix(in srgb, var(--color-negative) 12%, white); color: color-mix(in srgb, var(--color-negative) 75%, #0b2530); }
-  .badge-warning { background: color-mix(in srgb, var(--color-warning) 35%, white); color: #0b2530; }
+  .badge-ink { background: var(--color-text); color: var(--color-canvas); }
+  .badge-positive { background: color-mix(in srgb, var(--color-positive) 14%, var(--color-canvas)); color: color-mix(in srgb, var(--color-positive) 70%, var(--color-text)); }
+  .badge-negative { background: color-mix(in srgb, var(--color-negative) 12%, var(--color-canvas)); color: color-mix(in srgb, var(--color-negative) 75%, var(--color-text)); }
+  .badge-warning { background: color-mix(in srgb, var(--color-warning) 35%, var(--color-canvas)); color: var(--color-text); }
 
   /* Notices (status banners inside a page). */
   .notice { border-radius: .5rem; padding: .75rem 1rem; font-size: .875rem; line-height: 1.25rem; }
-  .notice-negative { background: color-mix(in srgb, var(--color-negative) 10%, white); color: color-mix(in srgb, var(--color-negative) 75%, #0b2530); }
-  .notice-positive { background: color-mix(in srgb, var(--color-positive) 12%, white); color: color-mix(in srgb, var(--color-positive) 70%, #0b2530); }
-  .notice-warning { background: color-mix(in srgb, var(--color-warning) 30%, white); color: #0b2530; }
+  .notice-negative { background: color-mix(in srgb, var(--color-negative) 10%, var(--color-canvas)); color: color-mix(in srgb, var(--color-negative) 75%, var(--color-text)); }
+  .notice-positive { background: color-mix(in srgb, var(--color-positive) 12%, var(--color-canvas)); color: color-mix(in srgb, var(--color-positive) 70%, var(--color-text)); }
+  .notice-warning { background: color-mix(in srgb, var(--color-warning) 30%, var(--color-canvas)); color: var(--color-text); }
 
   /* Tables: soft header, hairline rows. */
   .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; line-height: 1.25rem; }
@@ -267,16 +287,16 @@
 
   .state-box { display: grid; justify-items: center; gap: .75rem; padding: 3rem 1rem; color: var(--color-body); text-align: center; }
   .state-note { margin-top: 1rem; color: var(--color-body); text-align: center; }
-  .spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--color-ink); border-right-color: transparent; border-radius: 50%; animation: spinner-rotate .75s linear infinite; }
+  .spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--color-brand); border-right-color: transparent; border-radius: 50%; animation: spinner-rotate .75s linear infinite; }
 
-  .catalog-image { display: grid; min-width: 0; min-height: 0; place-items: center; overflow: hidden; background: var(--color-canvas-softer); color: var(--color-muted); }
+  .catalog-image { display: grid; min-width: 0; min-height: 0; place-items: center; overflow: hidden; background: var(--color-canvas-softer); color: var(--color-body); }
   .catalog-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .catalog-image svg { width: clamp(1.5rem, 22%, 3.25rem); height: auto; }
   .cart-line-image { width: 4rem; height: 4rem; flex: 0 0 4rem; border-radius: .5rem; }
 
   .lang-switch { display: inline-flex; flex: 0 0 auto; padding: .25rem; border-radius: 999px; background: var(--color-canvas-soft); }
-  .lang-switch button { min-width: 2.25rem; min-height: 2.25rem; padding: 0 .625rem; border-radius: 999px; color: var(--color-body); font-size: .875rem; font-weight: 500; }
-  .lang-switch button[aria-pressed='true'] { background: var(--color-canvas); color: var(--color-text); box-shadow: var(--shadow-l3); }
+  .lang-switch button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .625rem; border-radius: 999px; color: var(--color-body); font-size: .875rem; font-weight: 500; }
+  .lang-switch button[aria-pressed='true'] { background: var(--color-brand); color: var(--color-on-brand); }
 }
 
 @keyframes spinner-rotate { to { transform: rotate(360deg); } }

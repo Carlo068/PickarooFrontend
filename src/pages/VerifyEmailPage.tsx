@@ -19,7 +19,8 @@ export default function VerifyEmailPage() {
       .catch(() => setResult('invalid'))
   }, [client, token])
   return <AuthShell><section className="flex w-full min-w-0 max-w-sm flex-col gap-6">
-    <p role="status" className="text-lead font-medium">{result === 'loading' ? t('identity.verifying') : result === 'verified' ? t('identity.verified') : t('identity.invalidLink')}</p>
+    <h1 className="text-title-card font-bold md:text-display-promo">{t('identity.verifyTitle')}</h1>
+    <p role="status" className={result === 'invalid' ? 'notice notice-negative' : result === 'verified' ? 'notice notice-positive' : 'text-body'}>{result === 'loading' ? t('identity.verifying') : result === 'verified' ? t('identity.verified') : t('identity.invalidLink')}</p>
     {result !== 'loading' && <Link className="btn-primary btn-lg" to="/login">{t('identity.goLogin')}</Link>}
   </section></AuthShell>
 }

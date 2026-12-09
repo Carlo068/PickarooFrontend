@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse, delay } from 'msw'
+import { HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { gateway } from '../test/fixtures'
 import { renderApp } from '../test/render'
@@ -268,12 +268,16 @@ describe('register and login review fixes (PIC-153)', () => {
     let release: () => void = () => {}
     const gate = new Promise<void>(resolve => { release = resolve })
     let resends = 0
+    // Each email stays "sending" until the test lets its answer go.
+    let finishSending: () => void = () => {}
+    const holdAnswer = () => new Promise<void>(resolve => { finishSending = resolve })
+    let sending = holdAnswer()
     server.use(
       gateway.mutation('RegisterCustomer', async () => { await gate; return HttpResponse.json({ data: { registerCustomer: { accepted: true } } }) }),
       gateway.mutation('ResendCustomerVerification', async ({ variables }) => {
         resends++
         expect(variables.email).toBe('ana@example.test')
-        await delay(50)
+        await sending
         return HttpResponse.json({ data: { resendCustomerVerification: true } })
       }),
     )
@@ -289,21 +293,26 @@ describe('register and login review fixes (PIC-153)', () => {
     const resend = await screen.findByRole('button', { name: 'Reenviar correo de verificación' })
     await user.click(resend)
     expect(screen.getByRole('button', { name: 'Reenviando…' })).toBeDisabled()
+    finishSending()
     expect(await screen.findByText('Si hay una cuenta pendiente con ese correo, se enviará otro enlace.')).toBeInTheDocument()
+    sending = holdAnswer()
     await user.click(screen.getByRole('button', { name: 'Reenviar correo de verificación' }))
     expect(screen.queryByText('Si hay una cuenta pendiente con ese correo, se enviará otro enlace.')).not.toBeInTheDocument()
+    finishSending()
     await screen.findByText('Si hay una cuenta pendiente con ese correo, se enviará otro enlace.')
     expect(resends).toBe(2)
   })
 
   it('login: sends the trimmed email once while sending (aria-disabled keeps focus) and resets the resend UI on a new attempt', async () => {
     let resends = 0
+    let finishSending: () => void = () => {}
+    const sending = new Promise<void>(resolve => { finishSending = resolve })
     server.use(
       gateway.mutation('Login', () => HttpResponse.json({ errors: [{ message: 'x', extensions: { code: 'EMAIL_NOT_VERIFIED' } }] })),
       gateway.mutation('ResendCustomerVerification', async ({ variables }) => {
         resends++
         expect(variables.email).toBe('ana@example.test')
-        await delay(50)
+        await sending
         return HttpResponse.json({ data: { resendCustomerVerification: true } })
       }),
     )
@@ -314,15 +323,69 @@ describe('register and login review fixes (PIC-153)', () => {
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
     const resend = await screen.findByRole('button', { name: 'Reenviar correo de verificación' })
     await user.click(resend)
-    const sending = screen.getByRole('button', { name: 'Reenviando…' })
-    expect(sending).toHaveAttribute('aria-disabled', 'true')
-    expect(sending).not.toBeDisabled()
-    await user.click(sending)
+    const sendingButton = screen.getByRole('button', { name: 'Reenviando…' })
+    expect(sendingButton).toHaveAttribute('aria-disabled', 'true')
+    expect(sendingButton).not.toBeDisabled()
+    await user.click(sendingButton)
+    finishSending()
     expect(await screen.findByRole('status')).toHaveTextContent('Si hay una cuenta pendiente')
     expect(resends).toBe(1)
     await user.type(screen.getByLabelText('Contraseña'), 'long-password-123')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
     await screen.findByRole('button', { name: 'Reenviar correo de verificación' })
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('fields check themselves (PIC-173)', () => {
+  it('login: says what is wrong when a field is left and clears it on editing', async () => {
+    const user = userEvent.setup()
+    renderApp('/login')
+    const email = screen.getByLabelText('Correo electrónico')
+    await user.type(email, 'ana')
+    expect(email).not.toHaveAttribute('aria-invalid')
+    await user.tab()
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+    expect(email).toHaveAccessibleDescription('Escribe un correo electrónico válido.')
+    await user.type(email, '@example.test')
+    expect(email).not.toHaveAttribute('aria-invalid')
+    expect(email).not.toHaveAccessibleDescription()
+  })
+
+  it('login: sending it incomplete goes to the first problem and calls nothing', async () => {
+    let calls = 0
+    server.use(gateway.mutation('Login', () => { calls++; return HttpResponse.json({ data: {} }) }))
+    const user = userEvent.setup()
+    renderApp('/login')
+    const submit = screen.getByRole('button', { name: 'Entrar' })
+    expect(submit).toBeEnabled()
+    await user.click(submit)
+    expect(screen.getByLabelText('Correo electrónico')).toHaveFocus()
+    expect(screen.getByLabelText('Correo electrónico')).toHaveAccessibleDescription('Escribe tu correo electrónico.')
+    expect(screen.getByLabelText('Contraseña')).toHaveAccessibleDescription('Escribe tu contraseña.')
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.test')
+    await user.click(submit)
+    expect(screen.getByLabelText('Contraseña')).toHaveFocus()
+    expect(calls).toBe(0)
+  })
+
+  it('recovery: the same for the email and for the new password', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp('/password-recovery')
+    await user.click(screen.getByRole('button', { name: 'Enviar enlace de recuperación' }))
+    expect(screen.getByLabelText('Correo electrónico')).toHaveFocus()
+    expect(screen.getByLabelText('Correo electrónico')).toHaveAttribute('aria-invalid', 'true')
+    unmount()
+
+    window.history.replaceState(null, '', '/#token=one-time-token')
+    renderApp('/reset-password')
+    await user.type(screen.getByLabelText('Contraseña nueva'), 'corta')
+    await user.tab()
+    expect(screen.getByLabelText('Contraseña nueva')).toHaveAccessibleDescription('Usa al menos 10 caracteres.')
+    await user.type(screen.getByLabelText('Contraseña nueva'), '-pero-ya-no')
+    await user.type(screen.getByLabelText('Confirma la contraseña nueva'), 'otra')
+    await user.click(screen.getByRole('button', { name: 'Actualizar contraseña' }))
+    expect(screen.getByLabelText('Confirma la contraseña nueva')).toHaveFocus()
+    expect(screen.getByLabelText('Confirma la contraseña nueva')).toHaveAccessibleDescription('Las contraseñas no coinciden.')
   })
 })

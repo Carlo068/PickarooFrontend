@@ -11,7 +11,7 @@ export default function RepresentativeStep({ form, update, view }: StepProps) {
   const power = rep.powerOfAttorney
   return <>
     <FieldGroup legend={t('storeApplication.representative.personLegend')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path="legalRepresentative.firstName" label={t('storeApplication.fields.firstName')} value={rep.firstName} onChange={v => update(d => { d.legalRepresentative.firstName = v })} autoComplete="given-name" maxLength={80} required />
         <TextField path="legalRepresentative.lastName" label={t('storeApplication.fields.lastName')} value={rep.lastName} onChange={v => update(d => { d.legalRepresentative.lastName = v })} autoComplete="family-name" maxLength={80} required />
         <TextField path="legalRepresentative.secondLastName" label={t('storeApplication.fields.secondLastName')} value={rep.secondLastName} onChange={v => update(d => { d.legalRepresentative.secondLastName = v })} maxLength={80} hint={t('storeApplication.hints.optional')} />
@@ -23,7 +23,7 @@ export default function RepresentativeStep({ form, update, view }: StepProps) {
       </div>
     </FieldGroup>
     <FieldGroup legend={t('storeApplication.representative.idLegend')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField path="legalRepresentative.idDocument.type" label={t('storeApplication.fields.idDocument_type')} value={rep.idDocument.type} onChange={v => update(d => { d.legalRepresentative.idDocument.type = v })}
           options={ID_DOCUMENT_TYPES.map(type => ({ value: type, label: t(`storeApplication.idTypes.${type}`) }))} placeholder={t('storeApplication.choose')} required />
         <TextField path="legalRepresentative.idDocument.number" label={t('storeApplication.fields.idDocument_number')} value={rep.idDocument.number} onChange={v => update(d => { d.legalRepresentative.idDocument.number = v.toUpperCase() })} maxLength={20}
@@ -31,7 +31,7 @@ export default function RepresentativeStep({ form, update, view }: StepProps) {
       </div>
     </FieldGroup>
     {isMoral && <FieldGroup legend={t('storeApplication.representative.powerLegend')} path="legalRepresentative.powerOfAttorney" description={t('storeApplication.representative.powerHelp')}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField path="legalRepresentative.powerOfAttorney.deedNumber" label={t('storeApplication.fields.deedNumber')} value={power.deedNumber} onChange={v => update(d => { d.legalRepresentative.powerOfAttorney.deedNumber = v })} maxLength={40} required />
         <TextField path="legalRepresentative.powerOfAttorney.date" label={t('storeApplication.fields.date')} type="date" value={power.date} onChange={v => update(d => { d.legalRepresentative.powerOfAttorney.date = v })} required />
         <TextField path="legalRepresentative.powerOfAttorney.notaryName" label={t('storeApplication.fields.notaryName')} value={power.notaryName} onChange={v => update(d => { d.legalRepresentative.powerOfAttorney.notaryName = v })} maxLength={120} required />

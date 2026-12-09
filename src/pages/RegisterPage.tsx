@@ -5,7 +5,9 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitch from '../components/LanguageSwitch'
 import AuthShell from '../components/AuthShell'
-import { errorMessage } from '../graphql/errors'
+import { ErrorNotice } from '../components/ErrorNotice'
+import { validatesOnBlur } from '../forms/blur'
+import { FieldError } from '../forms/FieldError'
 import { RegisterCustomerMutation, ResendCustomerVerificationMutation } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
@@ -80,7 +82,7 @@ export default function RegisterPage() {
       <LanguageSwitch />
     </div>
   </>
-  const backToLogin = <Link className="text-center text-sm font-medium underline underline-offset-4" to="/login">{t('identity.backToLogin')}</Link>
+  const backToLogin = <Link className="btn-text self-center" to="/login">{t('identity.backToLogin')}</Link>
 
   if (done) return <AuthShell>
     <div className={card}>
@@ -90,7 +92,7 @@ export default function RegisterPage() {
         <p className="text-sm text-body">{t('identity.checkEmailSpam')}</p>
         {resend === 'sent' && <p className="notice notice-positive">{t('identity.resendNotice')}</p>}
       </div>
-      {apiError && <p role="alert" className="notice notice-negative">{errorMessage(apiError.cause)}</p>}
+      {apiError && <ErrorNotice error={apiError.cause} operation="ResendCustomerVerification" />}
       <button className="btn-secondary" type="button" disabled={resend === 'sending'} onClick={() => void resendVerification()}>{t(resend === 'sending' ? 'identity.resendingVerification' : 'identity.resend')}</button>
       {backToLogin}
     </div>
@@ -106,19 +108,20 @@ export default function RegisterPage() {
         const errorId = `register-${field}-error`
         const describedBy = [field === 'password' ? 'register-password-hint' : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
         const label = t(field === 'confirm' ? 'identity.confirmPassword' : `identity.${field}`)
-        return <div key={field} className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1 text-sm font-medium" htmlFor={`register-${field}`}><span>{label}</span></label>
+        return <div key={field} className="flex flex-col gap-2">
+          <label className="text-sm font-medium" htmlFor={`register-${field}`}>{label}</label>
           <div className="flex gap-2">
             <input id={`register-${field}`} ref={node => { refs.current[field] = node }} className={`${input} w-full min-w-0 flex-1`} type={isPassword ? passwordType : field === 'email' ? 'email' : 'text'}
               autoComplete={field === 'password' || field === 'confirm' ? 'new-password' : field} value={form[field]} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
+              onBlur={event => { if (!submitting && validatesOnBlur(event)) setFieldErrors(current => ({ ...current, [field]: validate(form)[field] })) }}
               onChange={e => { setForm(current => ({ ...current, [field]: e.target.value })); setFieldErrors(current => ({ ...current, [field]: undefined })) }} />
             {field === 'password' && <button type="button" className="btn-secondary shrink-0 px-4 text-sm" aria-pressed={showPassword} aria-controls="register-password register-confirm" onClick={() => setShowPassword(current => !current)}>{t('identity.showPassword')}</button>}
           </div>
           {field === 'password' && <small id="register-password-hint" className="text-sm text-body">{t('identity.passwordHint')}</small>}
-          {error && <small id={errorId} className="text-sm text-negative">{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</small>}
+          {error && <FieldError id={errorId}>{t(error, { minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })}</FieldError>}
         </div>
       })}
-      {apiError && <p role="alert" className="notice notice-negative">{errorMessage(apiError.cause)}</p>}
+      {apiError && <ErrorNotice error={apiError.cause} operation="RegisterCustomer" />}
       <button className="btn-primary btn-lg" type="submit" disabled={submitting}>{t('identity.register')}</button>
       {backToLogin}
       <Link className="btn-secondary" to="/registrar-tienda">{t('identity.registerStore')}</Link>
