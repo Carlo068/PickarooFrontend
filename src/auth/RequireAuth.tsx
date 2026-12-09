@@ -18,9 +18,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'loading') {
     if (unreachable) {
       return (
-        <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
+        <div className="grid min-h-screen place-items-center bg-canvas-softer p-4">
           <div className="state-box" role="alert">
-            <h1 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('auth.unreachableTitle')}</h1>
+            <h1 className="text-xl font-bold text-ink">{t('auth.unreachableTitle')}</h1>
             <p>{t('auth.unreachableText')}</p>
             <button className="btn-brand" type="button" onClick={retry}>{t('auth.retry')}</button>
           </div>
@@ -28,7 +28,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
       )
     }
     return (
-      <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) text-(--pickaroo-muted)" role="status">
+      <div className="grid min-h-screen place-items-center bg-canvas-softer text-body" role="status">
         {t('auth.loading')}
       </div>
     )

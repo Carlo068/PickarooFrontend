@@ -10,9 +10,9 @@ import type { StepProps } from './shared'
 
 function Section({ title, step, onEdit, children }: { title: string; step: StepId; onEdit: (step: StepId) => void; children: ReactNode }) {
   const { t } = useTranslation()
-  return <section className="flex flex-col gap-2 rounded-xl border border-(--pickaroo-border) p-4" aria-label={title}>
+  return <section className="flex flex-col gap-2 rounded-2xl border border-canvas-soft p-4" aria-label={title}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-semibold">{title}</h3>
+      <h3 className="font-bold">{title}</h3>
       <button type="button" className={buttonClass} onClick={() => onEdit(step)}>{t('storeApplication.review.edit', { section: title })}</button>
     </div>
     <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(0,12rem)_1fr]">{children}</dl>
@@ -22,7 +22,7 @@ function Section({ title, step, onEdit, children }: { title: string; step: StepI
 function Row({ label, value }: { label: string; value: ReactNode }) {
   const { t } = useTranslation()
   return <>
-    <dt className="text-(--pickaroo-muted)">{label}</dt>
+    <dt className="text-body">{label}</dt>
     <dd className="min-w-0 break-words">{value || <em>{t('storeApplication.review.missing')}</em>}</dd>
   </>
 }
@@ -73,8 +73,8 @@ export default function ReviewStep({ form, update, view, onEdit }: StepProps & {
         onChange={checked => update(d => { d.consents[consent.field] = checked })}
         label={<>
           {t(`storeApplication.consents.${consent.field}`)}{' '}
-          <Link className="text-(--pickaroo-orange) underline" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
-          {versions[consent.field] && <small className="block text-(--pickaroo-muted)">{t('storeApplication.review.version', { version: versions[consent.field] })}</small>}
+          <Link className="text-ink underline" to={`/legal/${consent.slug}`} target="_blank" rel="noopener">{t('storeApplication.review.readText')}</Link>
+          {versions[consent.field] && <small className="block text-body">{t('storeApplication.review.version', { version: versions[consent.field] })}</small>}
         </>} />)}
     </FieldGroup>
   </>

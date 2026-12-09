@@ -12,25 +12,25 @@ function DashboardHome() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t('dashboard.welcome', { name: user?.name ?? '' })}</h1>
-        <p className="text-(--pickaroo-muted)">{t('dashboard.welcomeText')}</p>
+        <h1 className="text-title-card font-bold md:text-display-section">{t('dashboard.welcome', { name: user?.name ?? '' })}</h1>
+        <p className="mt-2 text-lead text-body">{t('dashboard.welcomeText')}</p>
       </div>
       {screens.length === 0 ? (
-        <p className="text-(--pickaroo-muted)">{t('dashboard.noScreens')}</p>
+        <p className="text-body">{t('dashboard.noScreens')}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {screens.map((screen) => (
             <li key={screen.id}>
               <Link
-                className="flex h-full flex-col gap-1 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 shadow-sm hover:border-(--pickaroo-orange)"
+                className="flex h-full flex-col gap-2 rounded-2xl border border-canvas-soft bg-canvas p-5 transition-shadow hover:shadow-l1 md:p-6"
                 to={screenRoute(screen)}
               >
-                <span className="font-medium">{t(`menu.${screen.id}`)}</span>
-                <span className={`w-fit rounded-full px-2 py-1 text-xs font-medium ${screen.implemented ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+                <span className="text-title-small font-bold">{t(`menu.${screen.id}`)}</span>
+                <span className={`badge ${screen.implemented ? 'badge-positive' : 'badge-warning'}`}>
                   {t(screen.implemented ? 'dashboard.available' : 'dashboard.comingSoon')}
                 </span>
-                <span className="text-sm text-(--pickaroo-muted)">{t(`dashboard.screens.${screen.id}`)}</span>
-                <span className="mt-auto pt-2 text-sm font-medium text-(--pickaroo-coral)">{t(screen.implemented ? 'dashboard.open' : 'dashboard.preview')}</span>
+                <span className="text-sm text-body">{t(`dashboard.screens.${screen.id}`)}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium underline underline-offset-4">{t(screen.implemented ? 'dashboard.open' : 'dashboard.preview')}</span>
               </Link>
             </li>
           ))}

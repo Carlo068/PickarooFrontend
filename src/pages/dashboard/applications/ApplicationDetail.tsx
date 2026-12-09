@@ -18,7 +18,7 @@ type Review = ApplicationReviewDetailFragment
 function ApprovalSummary({ result }: { result: ApprovalResult }) {
   const { t } = useTranslation()
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+    <div className="notice notice-positive" role="status">
       <p className="font-medium">{t(result.provisioningComplete ? 'applicationReview.approved.done' : 'applicationReview.approved.incomplete', { count: result.storeIds.length })}</p>
       {result.notices.length > 0 && (
         <ul className="mt-2 list-disc pl-5">
@@ -35,7 +35,7 @@ function Warnings({ application }: { application: Review }) {
   const { t } = useTranslation()
   if (application.warnings.length === 0) return null
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+    <div className="rounded-2xl border border-warning bg-warning/25 p-4 text-sm text-ink" role="status">
       <p className="font-medium">{t('applicationReview.warnings.title')}</p>
       <ul className="mt-2 list-disc pl-5">
         {application.warnings.map((warning, index) => (
@@ -76,7 +76,7 @@ function ApplicationDetail({ id }: { id: string }) {
         </div>
       )
     }
-    return <p role="status" className="py-8 text-center text-(--pickaroo-muted)">{t('applicationReview.detail.loading')}</p>
+    return <p role="status" className="py-8 text-center text-body">{t('applicationReview.detail.loading')}</p>
   }
 
   const lang = i18n.language
@@ -85,9 +85,9 @@ function ApplicationDetail({ id }: { id: string }) {
       {back}
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold">{applicationName({ ...application.company, applicantEmail: application.applicantEmail })}</h2>
-          <p className="text-sm text-(--pickaroo-muted)">{application.applicantEmail}</p>
-          <p className="mt-1 text-xs text-(--pickaroo-muted)">
+          <h2 className="text-xl font-bold">{applicationName({ ...application.company, applicantEmail: application.applicantEmail })}</h2>
+          <p className="text-sm text-body">{application.applicantEmail}</p>
+          <p className="mt-1 text-xs text-body">
             {t('applicationReview.detail.submitted', { date: formatDateTime(application.submittedAt, lang) || '—' })}
             {application.reviewer?.name && ` · ${t('applicationReview.detail.reviewer', { name: application.reviewer.name })}`}
           </p>
@@ -95,7 +95,7 @@ function ApplicationDetail({ id }: { id: string }) {
         <StatusBadge status={application.status} />
       </header>
 
-      {query.error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{reviewErrorMessage(query.error, t)}</p>}
+      {query.error && <p className="rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{reviewErrorMessage(query.error, t)}</p>}
       {approval && <ApprovalSummary result={approval} />}
       <ApplicationActions application={application} onUpdated={setUpdated} onApproved={setApproval} onStale={() => void reload()} />
       <Warnings application={application} />

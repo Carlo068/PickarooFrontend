@@ -14,8 +14,8 @@ const STOREFRONT_GROUP = 'tienda'
 const byOrder = (a: MenuNode, b: MenuNode) => a.order - b.order
 
 function itemClass({ isActive }: { isActive: boolean }) {
-  return `block rounded-lg px-3 py-2 text-sm hover:bg-(--pickaroo-surface) hover:text-(--pickaroo-orange) ${
-    isActive ? 'bg-(--pickaroo-surface) font-medium text-(--pickaroo-coral)' : ''
+  return `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    isActive ? 'bg-ink text-canvas' : 'text-ink hover:bg-canvas-soft'
   }`
 }
 
@@ -41,7 +41,7 @@ function PendingCount() {
   const count = data?.pendingStoreApplicationsCount ?? 0
   if (count <= 0) return null
   return (
-    <span className="ml-2 inline-block min-w-5 rounded-full bg-(--pickaroo-coral) px-2 py-1 text-center text-xs font-medium text-white" aria-label={t('applicationReview.pendingBadge', { count })}>
+    <span className="ml-auto inline-block min-w-6 rounded-full bg-negative px-2 py-0.5 text-center text-xs font-medium text-white" aria-label={t('applicationReview.pendingBadge', { count })}>
       {count}
     </span>
   )
@@ -59,7 +59,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
           if (supportedChildren.length === 0) return null
           return (
             <li key={item.id}>
-              <h2 className="px-3 pt-3 pb-1 text-xs font-semibold text-(--pickaroo-muted)">{menuTitle(t, item)}</h2>
+              <h2 className="px-3 pt-4 pb-1 text-xs font-medium text-body">{menuTitle(t, item)}</h2>
               <MenuItems items={supportedChildren} />
             </li>
           )
@@ -71,7 +71,7 @@ function MenuItems({ items }: { items: MenuNode[] }) {
             <NavLink className={itemClass} to={screenRoute(screen)}>
               <span>{menuTitle(t, item)}</span>
               {item.id === PENDING_APPLICATIONS_ITEM && <PendingCount />}
-              {!screen.implemented && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">{t('dashboard.comingSoon')}</span>}
+              {!screen.implemented && <span className="badge badge-warning ml-auto">{t('dashboard.comingSoon')}</span>}
             </NavLink>
           </li>
         )
@@ -86,7 +86,7 @@ function SidebarNav() {
   const { menu } = useAuth()
   const items = menu.filter((node) => node.id !== STOREFRONT_GROUP)
   return (
-    <nav aria-label={t('dashboard.menuLabel')} className="p-3">
+    <nav aria-label={t('dashboard.menuLabel')} className="p-3 md:p-4">
       <MenuItems items={items} />
     </nav>
   )

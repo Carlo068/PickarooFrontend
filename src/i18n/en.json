@@ -143,7 +143,13 @@
   "footer": {
     "tagline": "freshness that inspires",
     "slogan": "Shop easy. Live better.",
-    "registerStore": "Have a store? Register it"
+    "registerStore": "Have a store? Register it",
+    "shopTitle": "Shop",
+    "accountTitle": "Your account",
+    "businessTitle": "For businesses",
+    "applicationStatus": "Application status",
+    "teamSignIn": "Store team sign-in",
+    "copyright": "© {{year}} Pickaroo"
   },
   "shopper": {
     "accountTitle": "My account",
@@ -479,12 +485,15 @@
     "switchFailed": "The cart change could not be confirmed. Check your cart before trying again.",
     "empty": "Your cart is empty.",
     "emptyHint": "Add products to start your order.",
-    "emptyAction": "Explore the store",
+    "emptyAction": "Browse products",
     "less": "Decrease quantity of {{name}}",
     "more": "Increase quantity of {{name}}",
     "removeNamed": "Remove {{name}}",
     "remove": "Remove",
-    "count": "Cart ({{count}})"
+    "count": "Cart ({{count}})",
+    "itemsTitle": "Your items",
+    "summaryTitle": "Order summary",
+    "updating": "Updating your cart…"
   },
   "cartToast": {
     "text": "products added"
@@ -616,7 +625,15 @@
     "opens": "Opens",
     "closes": "Closes",
     "closed": "Closed for pickup",
-    "days": { "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", "7": "Sunday" },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
     "save": "Save configuration",
     "saving": "Saving…",
     "saved": "Pickup configuration saved successfully.",
@@ -743,7 +760,15 @@
     "actorHistory": "Events by {{id}}",
     "targetHistory": "Events for {{type}} · {{id}}",
     "close": "Close",
-    "values": { "SECURITY": "Security", "ADMIN": "Administration", "CATALOG": "Catalog", "ORDER": "Orders", "ADMINISTRATOR": "Administrator", "STAFF": "Staff", "DELIVERY": "Delivery" }
+    "values": {
+      "SECURITY": "Security",
+      "ADMIN": "Administration",
+      "CATALOG": "Catalog",
+      "ORDER": "Orders",
+      "ADMINISTRATOR": "Administrator",
+      "STAFF": "Staff",
+      "DELIVERY": "Delivery"
+    }
   },
   "applicationReview": {
     "kicker": "Store onboarding",
@@ -1015,7 +1040,8 @@
       "sucursales": "Create and edit stores.",
       "usuarios": "Assign roles and stores to users.",
       "auditoria": "Review the change log.",
-      "solicitudes-tiendas": "Review, approve or reject store sign-up applications."
+      "solicitudes-tiendas": "Review, approve or reject store sign-up applications.",
+      "sucursales-owner": "Set pickup hours and capacity for your branches."
     }
   },
   "leaveGuard": {
@@ -1804,6 +1830,20 @@
       "VER": "Veracruz",
       "YUC": "Yucatán",
       "ZAC": "Zacatecas"
+    }
+  },
+  "hero": {
+    "title": "Groceries from the stores near you",
+    "text": "Order from your neighbourhood store and get it delivered, or pick it up when it suits you.",
+    "storeTitle": "Where do you want to shop?",
+    "cta": "Browse products"
+  },
+  "authShell": {
+    "title": "Your neighbourhood stores, one tap away",
+    "points": {
+      "delivery": "Delivery to your door or pickup at the store",
+      "fresh": "Fresh products from branches near you",
+      "orders": "Follow every order from your account"
     }
   }
 }

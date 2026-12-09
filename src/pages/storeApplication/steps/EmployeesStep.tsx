@@ -30,7 +30,7 @@ function EmployeeFields({ index, employee, branchNames, update, onRemove }: { in
       {needsDriverLicense(employee.vehicleType) && <TextField path={`${p}.driverLicenseNumber`} label={t('storeApplication.fields.driverLicenseNumber')} value={employee.driverLicenseNumber}
         onChange={v => set(e => { e.driverLicenseNumber = v.toUpperCase() })} maxLength={30} required />}
     </div>}
-    <button type="button" className={`${buttonClass} self-start text-red-700`} onClick={onRemove}>{t('storeApplication.employees.remove', { number: index + 1 })}</button>
+    <button type="button" className={`${buttonClass} self-start text-negative`} onClick={onRemove}>{t('storeApplication.employees.remove', { number: index + 1 })}</button>
   </FieldGroup>
 }
 
@@ -45,7 +45,7 @@ export default function EmployeesStep({ form, update }: StepProps) {
   const branchNames = form.branches.map((branch, i) => branch.name.trim() || t('storeApplication.branches.branchLegend', { number: i + 1 }))
 
   return <FieldGroup legend={t('storeApplication.employees.listLegend', { count: form.employees.length })} path="employees" description={t('storeApplication.employees.limits', { max: LIMITS.employeesMax })}>
-    {form.employees.length === 0 && <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.employees.none')}</p>}
+    {form.employees.length === 0 && <p className="text-sm text-body">{t('storeApplication.employees.none')}</p>}
     {form.employees.map((employee, i) => <EmployeeFields key={i} index={i} employee={employee} branchNames={branchNames} update={update}
       onRemove={() => { update(d => { d.employees.splice(i, 1) }); setFocusTarget('sa-add-employee') }} />)}
     {form.employees.length < LIMITS.employeesMax && <button id="sa-add-employee" type="button" className={`${buttonClass} self-start`}

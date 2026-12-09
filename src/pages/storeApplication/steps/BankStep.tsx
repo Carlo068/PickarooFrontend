@@ -21,8 +21,8 @@ export default function BankStep({ form, update, view }: StepProps) {
         onChange={v => update(d => { d.bank.clabe = v.replace(/[^\d]/g, '') })}
         hint={stored?.clabeMasked ? t('storeApplication.hints.storedSecret', { masked: stored.clabeMasked }) : t('storeApplication.hints.clabe')} required={!stored?.clabeMasked} />
       <p className="text-sm sm:col-span-2" role="status" aria-live="polite">
-        {bank.clabe && status === 'valid' && <span className="text-emerald-800">{t('storeApplication.bank.clabeValid')}</span>}
-        {bank.clabe && status === 'invalid' && <span className="text-red-700">{t('storeApplication.bank.clabeInvalid')}</span>}
+        {bank.clabe && status === 'valid' && <span className="text-positive-ink">{t('storeApplication.bank.clabeValid')}</span>}
+        {bank.clabe && status === 'invalid' && <span className="text-negative">{t('storeApplication.bank.clabeInvalid')}</span>}
       </p>
       {stored?.resolvedBank && <p className="text-sm sm:col-span-2">{t('storeApplication.bank.resolvedBank', { name: stored.resolvedBank.name })}</p>}
       <TextField path="bank.bankName" label={t('storeApplication.fields.bankName')} value={bank.bankName} onChange={v => update(d => { d.bank.bankName = v })} maxLength={80} required />

@@ -67,19 +67,19 @@ function Shop({ signedIn, restoring }: { signedIn: boolean; restoring: boolean }
   const setSearch = (q: string) => setFilters({ q })
 
   return (
-    <div className="min-h-screen bg-(--pickaroo-page)">
+    <div className="min-h-screen bg-canvas text-ink">
       <Navbar onSubmitSearch={openResults} loginPath={loginPath} signedIn={signedIn} cartCount={signedIn ? state.cart?.itemCount : 0} search={search} onSearchChange={setSearch} />
       <main id="home"><Storefront user={auth.user ?? undefined} favoriteIds={favorites} onFavorite={id => signedIn ? toggle(id) : void navigate(loginPath)} productsForLists={allProducts} busy={restoring || state.busy} onAdd={addProduct} page={page} category={category} storeId={storeId} onFilter={setFilters} onSubmitSearch={openResults} search={search} onSearchChange={setSearch} />{signedIn && <><CartPanel state={state} />{auth.user && <ShopperLists user={auth.user} products={allProducts} cartStoreId={state.cart?.store?.id ?? undefined} cartStoreName={state.cart?.store?.name ?? undefined} cartBusy={state.busy} onAddShoppingList={state.addShoppingList} />}</>}</main>
-      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-50 m-auto max-w-md rounded-lg border bg-white p-6 text-(--pickaroo-onyx) shadow-lg">
-        <h2 id="switch-store-heading" className="font-semibold">{t('cart.switchStore', { name: otherStore.name })}</h2>
-        <p>{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
-        {state.error && <p role="alert">{t('cart.switchFailed')}</p>}
-        <div className="mt-4 flex gap-4">
-          <button disabled={state.busy} onClick={() => {
+      {otherStore && <dialog ref={dialog} onCancel={() => setOtherStore(undefined)} aria-labelledby="switch-store-heading" className="fixed inset-0 z-[1100] m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-6 text-black shadow-l2 backdrop:bg-black/50">
+        <h2 id="switch-store-heading" className="text-title-small font-bold">{t('cart.switchStore', { name: otherStore.name })}</h2>
+        <p className="mt-2 text-[#5e5e5e]">{t('cart.switchWarning', { name: state.cart?.store?.name })}</p>
+        {state.error && <p role="alert" className="notice notice-negative mt-3">{t('cart.switchFailed')}</p>}
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button className="btn-secondary" disabled={state.busy} onClick={() => {
             setFilters({ store: state.cart?.store?.id ?? '', category: '', q: '' }, '#catalogo')
             setOtherStore(undefined)
           }}>{t('cart.return')}</button>
-          <button disabled={state.busy} onClick={async () => {
+          <button className="btn-primary" disabled={state.busy} onClick={async () => {
             if (await state.startNew()) {
               setFilters({ store: otherStore.id, category: '', q: '' }, '#catalogo')
               setOtherStore(undefined)

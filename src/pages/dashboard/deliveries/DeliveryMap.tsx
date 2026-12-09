@@ -79,7 +79,7 @@ function DeliveryMap({ deliveries, selectedId, onSelect, labels }: DeliveryMapPr
     if (selected) selected.openPopup()
   }, [selectedId, deliveries])
 
-  return <div ref={container} role="region" aria-label={labels.map} className="h-[22rem] w-full rounded-xl bg-(--pickaroo-page) sm:h-[30rem]" />
+  return <div ref={container} role="region" aria-label={labels.map} className="h-[22rem] w-full rounded-2xl bg-canvas-softer sm:h-[30rem]" />
 }
 
 export default DeliveryMap

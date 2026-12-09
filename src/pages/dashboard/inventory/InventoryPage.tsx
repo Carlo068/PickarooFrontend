@@ -20,7 +20,7 @@ export const SEARCH_DEBOUNCE_MS = 300
 
 function Title() {
   const { t } = useTranslation()
-  return <h1 className="text-2xl font-semibold">{t('menu.inventario')}</h1>
+  return <h1 className="text-2xl font-bold">{t('menu.inventario')}</h1>
 }
 
 /** The inventory of one store: filters, the product list with inline stock editing, and the read-only packages. */
@@ -101,7 +101,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
         <label className="flex flex-col gap-1">
           {t('inventory.filters.search')}
           <input
-            className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1"
+            className="form-control"
             type="search"
             value={searchText}
             placeholder={t('inventory.filters.searchPlaceholder')}
@@ -111,7 +111,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
         <label className="flex flex-col gap-1">
           {t('inventory.filters.category')}
           <select
-            className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1"
+            className="form-control"
             value={filters.category}
             onChange={(event) => filters.setCategory(event.target.value)}
           >
@@ -124,7 +124,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
         <label className="flex flex-col gap-1">
           {t('inventory.filters.sort')}
           <select
-            className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1"
+            className="form-control"
             value={filters.sort}
             onChange={(event) => filters.setSort(event.target.value as InventorySort)}
           >
@@ -142,7 +142,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
           move the rows, and a live region that already exists is announced reliably when its text appears. */}
       <div role="status" className="min-h-9">
         {unsaved > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-warning/25 px-3 py-2 text-sm text-ink">
             <span>{t('inventory.unsaved', { count: unsaved })}</span>
             {hidden > 0 && (
               <>
@@ -155,16 +155,16 @@ function InventoryScreen({ storeId }: { storeId: string }) {
       </div>
 
       {loadError != null && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">
           <span>{t('inventory.loadError')}: {errorMessage(loadError)}</span>
           <button className="btn-secondary" type="button" onClick={refresh}>{t('inventory.retry')}</button>
         </div>
       )}
 
       {products.loading ? (
-        <p className="text-(--pickaroo-muted)">{t('inventory.loading')}</p>
+        <p className="text-body">{t('inventory.loading')}</p>
       ) : rows.length === 0 ? (
-        !products.error && <p className="text-(--pickaroo-muted)">{t('inventory.empty')}</p>
+        !products.error && <p className="text-body">{t('inventory.empty')}</p>
       ) : (
         <InventoryList rows={rows} editor={editor} asTable={asTable} />
       )}
@@ -175,7 +175,7 @@ function InventoryScreen({ storeId }: { storeId: string }) {
             {products.loadingMore ? t('inventory.loadingMore') : t('inventory.loadMore')}
           </button>
           {(filters.lowOnly || filters.sort === 'stock') && (
-            <p className="text-sm text-(--pickaroo-muted)">{t('inventory.partialHint')}</p>
+            <p className="text-sm text-body">{t('inventory.partialHint')}</p>
           )}
         </div>
       )}
@@ -197,7 +197,7 @@ function InventoryPage() {
     return (
       <div className="flex flex-col gap-2">
         <Title />
-        <p className="text-(--pickaroo-muted)">{t('inventory.loading')}</p>
+        <p className="text-body">{t('inventory.loading')}</p>
       </div>
     )
   }
@@ -207,7 +207,7 @@ function InventoryPage() {
       <div className="flex flex-col gap-2">
         <Title />
         <div className="state-box" role="status">
-          <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
+          <h2 className="text-xl font-bold text-ink">{t(none ? 'inventory.noStoreTitle' : 'inventory.pickStoreTitle')}</h2>
           <p>{t(none ? 'inventory.noStoreText' : 'inventory.pickStoreText')}</p>
         </div>
       </div>

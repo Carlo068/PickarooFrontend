@@ -1,5 +1,6 @@
 import { useQuery } from '@apollo/client/react'
 import { useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { readCollection, type Collection } from '../catalog/collections'
@@ -12,6 +13,8 @@ import { CategoryIcon, StoreIcon } from './StoreIcon'
 
 const ALL = ''
 
+/** Product grids: 2 columns on mobile, 3 on tablet, 4 on desktop and 5 on wide screens. */
+const PRODUCT_GRID = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
 
 type CatalogProduct = {
   id: string
@@ -25,10 +28,48 @@ type CatalogProduct = {
   category: { id: string; name: string }
 }
 
+/** Section title row: display heading (with an optional kicker) on the left, an action or tools on the right. */
+function SectionHeading({ kicker, title, id, children }: { kicker?: string; title: string; id?: string; children?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        {kicker && <span className="section-kicker">{kicker}</span>}
+        <h2 id={id} className="mt-1 text-title-card font-bold md:text-display-section">{title}</h2>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** The one brand-orange promo band of the page. */
 function DeliveryCard() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery')
-  return <section className="delivery-card" id="delivery"><div><span className="section-kicker">{t('deliveryCard.kicker')}</span><h2>{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2><p>{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p></div><div className="delivery-switch" role="group" aria-label={t('deliveryCard.kicker')}><button className={mode === 'delivery' ? 'selected' : ''} onClick={() => setMode('delivery')} type="button" aria-label={t('deliveryCard.deliveryOption')} aria-pressed={mode === 'delivery'}><StoreIcon name="truck" size={18} /><b>{t('deliveryCard.deliveryOption')}</b><small>{t('deliveryCard.deliveryPrice')}</small></button><button className={mode === 'pickup' ? 'selected' : ''} onClick={() => setMode('pickup')} type="button" aria-label={t('deliveryCard.pickupOption')} aria-pressed={mode === 'pickup'}><StoreIcon name="map-pin" size={18} /><b>{t('deliveryCard.pickupOption')}</b><small>{t('deliveryCard.pickupPrice')}</small></button></div></section>
+  const option = (value: 'delivery' | 'pickup', icon: 'truck' | 'map-pin', label: string, price: string) => (
+    <button
+      className={`grid min-w-0 flex-1 gap-1 rounded-2xl border-2 bg-white p-4 text-left text-black transition-colors md:min-w-44 ${mode === value ? 'border-black' : 'border-transparent hover:border-black/30'}`}
+      onClick={() => setMode(value)} type="button" aria-label={label} aria-pressed={mode === value}
+    >
+      <StoreIcon name={icon} size={22} />
+      <b className="mt-2 text-base font-medium">{label}</b>
+      <small className="text-sm text-[#5e5e5e]">{price}</small>
+    </button>
+  )
+  return (
+    <section className="bg-brand text-black" id="delivery">
+      <div className="page-container grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="max-w-2xl">
+          <span className="text-sm font-medium">{t('deliveryCard.kicker')}</span>
+          <h2 className="mt-2 text-title-card font-bold md:text-display-promo">{mode === 'delivery' ? t('deliveryCard.deliveryTitle') : t('deliveryCard.pickupTitle')}</h2>
+          <p className="mt-3 text-lead font-medium">{mode === 'delivery' ? t('deliveryCard.deliveryText') : t('deliveryCard.pickupText')}</p>
+        </div>
+        <div className="flex gap-3" role="group" aria-label={t('deliveryCard.kicker')}>
+          {option('delivery', 'truck', t('deliveryCard.deliveryOption'), t('deliveryCard.deliveryPrice'))}
+          {option('pickup', 'map-pin', t('deliveryCard.pickupOption'), t('deliveryCard.pickupPrice'))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: CatalogProduct; onAdd: () => void; busy: boolean; favorite: boolean; onFavorite: () => void }) {
@@ -36,18 +77,26 @@ function ProductCard({ product, onAdd, busy, favorite, onFavorite }: { product: 
   const discount = Math.round(product.activeDiscountPercent)
   const hasDiscount = discount > 0
   return (
-    <article className="shop-card">
-      <div className="shop-image-wrap">
-        {hasDiscount && <span className="sale-badge">-{discount}%</span>}
-        <button className="product-favorite" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeNamedFromFavorites' : 'product.addNamedToFavorites', { name: product.name })} aria-pressed={favorite}><StoreIcon name="heart" size={18} /></button>
-        <CatalogImage imageUrl={product.imageUrl} alt={product.name} className="shop-card-product-image" />
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-canvas-soft bg-canvas">
+      <div className="relative aspect-[4/3] bg-canvas-softer">
+        <CatalogImage imageUrl={product.imageUrl} alt={product.name} className="absolute inset-0" />
+        {hasDiscount && <span className="badge badge-ink absolute top-3 left-3 z-[1]">-{discount}%</span>}
+        <button className="icon-btn icon-btn-float absolute top-2 right-2 z-[1] size-10 sm:size-11" type="button" onClick={onFavorite} aria-label={t(favorite ? 'product.removeNamedFromFavorites' : 'product.addNamedToFavorites', { name: product.name })} aria-pressed={favorite}>
+          <StoreIcon name="heart" size={20} className={favorite ? 'fill-current' : undefined} />
+        </button>
+        <button className="icon-btn icon-btn-float absolute right-2 bottom-2 z-[1] size-10 sm:size-11" type="button" disabled={busy || product.stock <= 0} onClick={onAdd} aria-label={t('product.addToCart', { name: product.name })}>
+          <StoreIcon name="plus" size={22} />
+        </button>
       </div>
-      <div className="shop-card-body">
-        <div className="product-heading"><h3>{product.name}</h3><button className="add-button" type="button" disabled={busy || product.stock <= 0} onClick={onAdd} aria-label={t('product.addToCart', { name: product.name })}><StoreIcon name="plus" size={18} /></button></div>
-        <p>{product.store.name}</p>
-        <div className="product-meta">
-          <div><strong>{formatMoney(product.effectivePrice, i18n.language)}</strong>{hasDiscount && <del>{formatMoney(product.price, i18n.language)}</del>}</div>
-          <small className={product.stock < 10 ? 'low-stock' : ''}>{t('product.inStock', { count: product.stock })}</small>
+      <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
+        <h3 className="line-clamp-2 text-base leading-5 font-medium">{product.name}</h3>
+        <p className="truncate text-sm text-body">{product.store.name}</p>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1 pt-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <strong className="text-base font-medium">{formatMoney(product.effectivePrice, i18n.language)}</strong>
+            {hasDiscount && <del className="text-xs text-body">{formatMoney(product.price, i18n.language)}</del>}
+          </div>
+          <small className={`text-xs ${product.stock < 10 ? 'font-medium text-negative' : 'text-body'}`}>{t('product.inStock', { count: product.stock })}</small>
         </div>
       </div>
     </article>
@@ -163,65 +212,152 @@ function Storefront({ user, favoriteIds, onFavorite, productsForLists, category,
   }
   const retryCategories = () => { void categoriesQuery.refetch().catch(() => undefined) }
   const retryStores = () => { void storesQuery.refetch().catch(() => undefined) }
+  const filtered = !!(collection || category || search.trim())
+  const destination = productQuery.data?.product
 
-  return <div className={darkMode ? 'storefront dark-mode' : 'storefront'}>
-    <div className="storefront-inner">
-      {contentQuery.error && !content && <div className="state-box" role="alert"><span>{t('storefrontContent.error')}</span><button className="btn-brand" type="button" onClick={() => void contentQuery.refetch()}>{t('catalog.retry')}</button></div>}
-      {banner && <section className="rotating-banner promotion-banner" aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
-        <img className="promotion-banner-image" src={banner.imageUrl} alt={banner.imageAlt} loading={currentBannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={currentBannerIndex === 0 ? 'high' : 'auto'} />
-        <Link className="btn-brand promotion-banner-action" to={banner.productId ? `/?store=${banner.storeId ?? contentStoreId}&product=${banner.productId}#catalogo` : collectionLink(content?.collections.find(item => item.id === banner.collectionId)?.slug ?? '', banner.storeId ?? contentStoreId)}>{banner.actionLabel}<span aria-hidden="true"><StoreIcon name="arrow-right" size={16} /></span></Link>
-        {banners.length > 1 && <>
-          <button className="banner-arrow banner-prev" type="button" onClick={() => setBannerIndex((currentBannerIndex - 1 + banners.length) % banners.length)} aria-label={t('banners.previous')}><StoreIcon name="chevron-left" size={18} /></button>
-          <button className="banner-arrow banner-next" type="button" onClick={() => setBannerIndex((currentBannerIndex + 1) % banners.length)} aria-label={t('banners.next')}><StoreIcon name="chevron-right" size={18} /></button>
-          <div className="banner-dots">{banners.map((item, index) => <button className={index === bannerIndex ? 'active' : ''} key={item.id} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex} />)}</div>
-          {!reducedMotion && <button className="banner-toggle" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{t(bannerPaused ? 'banners.resumeShort' : 'banners.pauseShort')}</button>}
-        </>}
-      </section>}
-      {productId && <section className="product-destination" aria-labelledby="destination-product-title">{productQuery.loading && !productQuery.data && <p role="status">{t('catalog.loading')}</p>}{productQuery.error && <div role="alert"><p>{t('catalog.errorTitle')}</p><button type="button" onClick={() => void productQuery.refetch()}>{t('catalog.retry')}</button></div>}{productQuery.data?.product && <article><Link to={{ pathname: '/', search: `?store=${productQuery.data.product.store.id}` }} aria-label={t('catalog.closeProduct')}><StoreIcon name="x" size={18} /></Link><CatalogImage imageUrl={productQuery.data.product.imageUrl} alt={productQuery.data.product.name} className="product-destination-image" /><div><h2 id="destination-product-title">{productQuery.data.product.name}</h2><p>{productQuery.data.product.description}</p><strong>{formatMoney(productQuery.data.product.effectivePrice, i18n.language)}</strong><button className="btn-brand" type="button" disabled={productQuery.data.product.stock < 1 || busy} onClick={() => onAdd(productQuery.data!.product!.id, productQuery.data!.product!.store)}>{t('product.addToCart', { name: productQuery.data.product.name })}</button></div></article>}{!productQuery.loading && !productQuery.error && !productQuery.data?.product && <p role="status">{t('catalog.productUnavailable')}</p>}</section>}
-      <section className="category-section" id="categorias"><div className="section-heading"><div><span className="section-kicker">{t('categories.kicker')}</span><h2>{t('categories.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('categories.seeAll')}</a></div>
-        <div className="category-pills">
-          <button className={category === ALL ? 'active' : ''} onClick={() => onFilter({ category: ALL })} type="button" aria-pressed={category === ALL}><span aria-hidden="true"><StoreIcon name="list" size={18} /></span>{t('categories.all')}</button>
-          {categories.map((item) => <button className={category === item.id ? 'active' : ''} key={item.id} onClick={() => onFilter({ category: item.id })} type="button" aria-pressed={category === item.id}><span aria-hidden="true"><CategoryIcon value={item.icon || item.name} /></span>{item.name}</button>)}
+  return <div className={darkMode ? 'storefront dark-mode bg-canvas text-ink' : 'storefront bg-canvas text-ink'}>
+    {/* Hero band: headline on the left, the store picker card on the right, promotions below. */}
+    <section className="bg-canvas-soft" aria-labelledby="hero-title">
+      <div className="page-container py-10 md:py-14">
+        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+          <div>
+            <h1 id="hero-title" className="text-display-section font-bold md:text-display-hero">{t('hero.title')}</h1>
+            <p className="mt-4 max-w-xl text-lead font-medium text-body">{t('hero.text')}</p>
+          </div>
+          <div className="rounded-2xl bg-canvas p-4 shadow-l1 md:p-6">
+            <h2 className="text-title-small font-bold">{t('hero.storeTitle')}</h2>
+            <label className="mt-4 flex flex-col gap-2 text-sm font-medium" htmlFor="store-picker">{t('catalog.store')}</label>
+            <select id="store-picker" className="form-control mt-2" value={storeId} onChange={e => onFilter({ store: e.target.value })}>
+              <option value="">{t('catalog.allStores')}</option>
+              {storesQuery.data?.stores.map(store => <option value={store.id} key={store.id}>{store.name}</option>)}
+            </select>
+            {storesQuery.error && <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm text-body"><span>{t('catalog.storeError')}</span><button type="button" onClick={retryStores}>{t('catalog.retryStores')}</button></div>}
+            <a className="btn-primary btn-lg btn-block mt-4" href="#catalogo">{t('hero.cta')}</a>
+          </div>
         </div>
-        {categoriesQuery.loading && !categoriesQuery.data && <p className="state-note" role="status">{t('categories.loading')}</p>}
-        {categoriesQuery.error && !categoriesQuery.data && <div className="state-note" role="alert"><p>{t('categories.error')}</p><button type="button" onClick={retryCategories}>{t('catalog.retryCategories')}</button></div>}
-      </section>
-      <section className="products-section" id="catalogo" aria-busy={loading}><div className="section-heading"><div><span className="section-kicker">{t('catalog.kicker')}</span><h2>{t('catalog.title')}</h2></div><div className="section-tools"><label>{t('catalog.store')} <select value={storeId} onChange={e => onFilter({ store: e.target.value })}><option value="">{t('catalog.allStores')}</option>{storesQuery.data?.stores.map(store => <option value={store.id} key={store.id}>{store.name}</option>)}</select></label><input onKeyDown={e => { if (e.key === 'Enter') onSubmitSearch() }} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} /><button type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}><StoreIcon name={darkMode ? 'sun' : 'moon'} size={18} /></button></div></div>
-        {(collection || category || search.trim()) && <div className="flex flex-wrap items-center gap-3 py-3" aria-live="polite">
-          <strong>{t('catalog.filters')}</strong>
-          {collection && <span>{t('catalog.collections.' + collection)}</span>}
-          {category && <span>{categories.find(item => item.id === category)?.name}</span>}
-          {search.trim() && <span>{search.trim()}</span>}
-          <a href="#catalogo" onClick={clearFilters}>{t('catalog.clear')}</a>
-        </div>}
-        {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
-        {loading && products && <p role="status" className="state-note">{t('catalog.updating')}</p>}
-        {error && !loading && <div className="state-box" role="alert"><strong>{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-brand" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
-        {products && <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)}  />)}</div>}
-        {products && products.length === 0 && <section className="catalog-empty-state" role="status" aria-labelledby="catalog-empty-title">
-          <span className="catalog-empty-state__icon" aria-hidden="true">
-            {collection || category || search.trim() ? <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M8 10.8h5.6" /></svg> : <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5" /></svg>}
-          </span>
-          <h3 id="catalog-empty-title">{t(collection || category || search.trim() ? 'catalog.emptySearchTitle' : 'catalog.emptyCatalogTitle')}</h3>
-          <p>{t(collection || category || search.trim() ? 'catalog.emptySearch' : 'catalog.emptyCatalog')}</p>
-          {collection || category || search.trim() ? <button type="button" onClick={clearAllFilters}>{t('catalog.clear')}</button> : <button type="button" onClick={retry}>{t('catalog.refreshCatalog')}</button>}
+        {contentQuery.error && !content && <div className="state-box" role="alert"><span>{t('storefrontContent.error')}</span><button className="btn-secondary" type="button" onClick={() => void contentQuery.refetch()}>{t('catalog.retry')}</button></div>}
+        {banner && <section className="mt-8 md:mt-10" aria-label={t('banners.ariaLabel')} aria-roledescription={t('banners.carouselRole')} onMouseEnter={() => setBannerHovered(true)} onMouseLeave={() => setBannerHovered(false)} onFocus={() => setBannerFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBannerFocused(false) }}>
+          <div className="overflow-hidden rounded-2xl bg-black">
+            <img className="block aspect-[3.3/1] w-full object-cover" src={banner.imageUrl} alt={banner.imageAlt} loading={currentBannerIndex === 0 ? 'eager' : 'lazy'} fetchPriority={currentBannerIndex === 0 ? 'high' : 'auto'} />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            {banners.length > 1 ? <div className="flex items-center">
+              {banners.map((item, index) => <button className="grid h-11 w-8 place-items-center" key={item.id} type="button" onClick={() => setBannerIndex(index)} aria-label={t('banners.goTo', { number: index + 1 })} aria-pressed={index === bannerIndex}>
+                <span aria-hidden="true" className={`block h-1.5 rounded-full transition-all ${index === bannerIndex ? 'w-6 bg-ink' : 'w-1.5 bg-muted'}`} />
+              </button>)}
+            </div> : <span />}
+            <div className="flex items-center gap-2">
+              {banners.length > 1 && <>
+                {!reducedMotion && <button className="btn-secondary min-h-11 px-4 py-2 text-sm" type="button" aria-label={t(bannerPaused ? 'banners.resume' : 'banners.pause')} aria-pressed={bannerPaused} onClick={() => setBannerPaused((paused) => !paused)}>{t(bannerPaused ? 'banners.resumeShort' : 'banners.pauseShort')}</button>}
+                <button className="icon-btn bg-canvas" type="button" onClick={() => setBannerIndex((currentBannerIndex - 1 + banners.length) % banners.length)} aria-label={t('banners.previous')}><StoreIcon name="chevron-left" size={20} /></button>
+                <button className="icon-btn bg-canvas" type="button" onClick={() => setBannerIndex((currentBannerIndex + 1) % banners.length)} aria-label={t('banners.next')}><StoreIcon name="chevron-right" size={20} /></button>
+              </>}
+              <Link className="btn-secondary min-h-11 px-4 py-2 text-sm" to={banner.productId ? `/?store=${banner.storeId ?? contentStoreId}&product=${banner.productId}#catalogo` : collectionLink(content?.collections.find(item => item.id === banner.collectionId)?.slug ?? '', banner.storeId ?? contentStoreId)}>{banner.actionLabel}<span aria-hidden="true"><StoreIcon name="arrow-right" size={16} /></span></Link>
+            </div>
+          </div>
         </section>}
-        {storesQuery.error && <div role="alert" className="state-note"><span>{t('catalog.storeError')}</span><button type="button" onClick={retryStores}>{t('catalog.retryStores')}</button></div>}
-        {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="flex gap-4 py-4" aria-label={t('catalog.pages')}>
-          <button disabled={page === 1} onClick={() => onFilter({ page: String(page - 1) })}>{t('catalog.previous')}</button>
-          <span>{t('catalog.page', { page })}</span>
-          <button disabled={(products?.length ?? 0) <= PAGE_SIZE} onClick={() => onFilter({ page: String(page + 1) })}>{t('catalog.next')}</button>
-        </nav>}
-      </section>
-      <section className="portfolio-section" id="portafolios"><div className="section-heading"><div><span className="section-kicker">{t('portfolios.kicker')}</span><h2>{t('portfolios.title')}</h2></div><a href="#catalogo" onClick={clearFilters}>{t('portfolios.seeAll')}</a></div>{contentQuery.loading && !content && <p className="state-note" role="status">{t('storefrontContent.loading')}</p>}{content?.portfolios.length === 0 && <p className="state-note">{t('storefrontContent.emptyPortfolios')}</p>}<div className="portfolio-grid">{content?.portfolios.map(portfolio => <Link className="portfolio-card promotion-portfolio" key={portfolio.id} to={collectionLink(content.collections.find(item => item.id === portfolio.collectionId)?.slug ?? '', portfolio.storeId ?? contentStoreId)}><CatalogImage imageUrl={portfolio.imageUrl} alt={portfolio.imageAlt ?? portfolio.name} className="portfolio-card-image" /><strong>{portfolio.name}</strong><small>{portfolio.description}</small></Link>)}</div></section>
-      <section id="favoritos" className="my-8" aria-label={t('personal.favorites')}>
-        <h2 className="text-xl font-semibold">{t('personal.favorites')}</h2>
-        {favoriteIds.length === 0 && <p>{t('personal.favoritesEmpty')}</p>}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>
-      </section>
-      <DeliveryCard />
-      <section className="personal-section" id="perfil"><div><span className="section-kicker">{t('personal.kicker')}</span><h2>{t('personal.title')}</h2><p>{t('personal.text')}</p></div><div className="personal-actions"><a href="#favoritos"><b aria-hidden="true"><StoreIcon name="heart" size={18} /></b><span>{t('personal.favorites')}</span><small>{t('personal.favoritesCount', { count: favoriteIds.length })}</small></a>{user && <a href="#listas"><b aria-hidden="true"><StoreIcon name="list" size={18} /></b><span>{t('personal.lists')}</span><small>{t('personal.listsHint')}</small></a>}<Link to="/mis-pedidos"><b aria-hidden="true"><StoreIcon name="package" size={18} /></b><span>{t('personal.orders')}</span><small>{t('personal.ordersHint')}</small></Link></div></section>
-    </div>
+      </div>
+    </section>
+
+    {productId && <section className="page-container pt-10" aria-labelledby="destination-product-title">
+      {productQuery.loading && !productQuery.data && <p role="status" className="state-note">{t('catalog.loading')}</p>}
+      {productQuery.error && <div role="alert" className="state-box"><p>{t('catalog.errorTitle')}</p><button className="btn-secondary" type="button" onClick={() => void productQuery.refetch()}>{t('catalog.retry')}</button></div>}
+      {destination && <article className="relative grid gap-6 rounded-2xl border border-canvas-soft bg-canvas p-4 shadow-l1 md:grid-cols-2 md:gap-10 md:p-6">
+        <CatalogImage imageUrl={destination.imageUrl} alt={destination.name} className="aspect-[4/3] w-full rounded-2xl" />
+        <div className="flex flex-col gap-4 md:py-4">
+          <h2 id="destination-product-title" className="pr-12 text-title-card font-bold md:text-display-promo">{destination.name}</h2>
+          {destination.description && <p className="text-body">{destination.description}</p>}
+          <strong className="text-title-small font-bold">{formatMoney(destination.effectivePrice, i18n.language)}</strong>
+          <button className="btn-primary btn-lg mt-auto w-full md:w-fit" type="button" disabled={destination.stock < 1 || busy} onClick={() => onAdd(destination.id, destination.store)}>{t('product.addToCart', { name: destination.name })}</button>
+        </div>
+        <Link className="icon-btn absolute top-4 right-4 md:top-6 md:right-6" to={{ pathname: '/', search: `?store=${destination.store.id}` }} aria-label={t('catalog.closeProduct')}><StoreIcon name="x" size={20} /></Link>
+      </article>}
+      {!productQuery.loading && !productQuery.error && !destination && <p role="status" className="state-note">{t('catalog.productUnavailable')}</p>}
+    </section>}
+
+    <section className="page-container pt-10 md:pt-14" id="categorias">
+      <SectionHeading kicker={t('categories.kicker')} title={t('categories.title')}>
+        <a className="text-sm font-medium underline underline-offset-4" href="#catalogo" onClick={clearFilters}>{t('categories.seeAll')}</a>
+      </SectionHeading>
+      <div className="chip-row">
+        <button className="chip" onClick={() => onFilter({ category: ALL })} type="button" aria-pressed={category === ALL}><span aria-hidden="true"><StoreIcon name="list" size={18} /></span>{t('categories.all')}</button>
+        {categories.map((item) => <button className="chip" key={item.id} onClick={() => onFilter({ category: item.id })} type="button" aria-pressed={category === item.id}><span aria-hidden="true"><CategoryIcon value={item.icon || item.name} /></span>{item.name}</button>)}
+      </div>
+      {categoriesQuery.loading && !categoriesQuery.data && <p className="state-note" role="status">{t('categories.loading')}</p>}
+      {categoriesQuery.error && !categoriesQuery.data && <div className="state-note" role="alert"><p>{t('categories.error')}</p><button type="button" onClick={retryCategories}>{t('catalog.retryCategories')}</button></div>}
+    </section>
+
+    <section className="page-container scroll-mt-40 py-10 md:py-14" id="catalogo" aria-busy={loading}>
+      <SectionHeading kicker={t('catalog.kicker')} title={t('catalog.title')}>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <input className="form-control min-w-0 flex-1 rounded-full sm:w-72" onKeyDown={e => { if (e.key === 'Enter') onSubmitSearch() }} value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder={t('catalog.searchPlaceholder')} aria-label={t('catalog.searchLabel')} />
+          <button className="icon-btn" type="button" onClick={() => setDarkMode((value) => !value)} aria-label={t('catalog.themeToggle')}><StoreIcon name={darkMode ? 'sun' : 'moon'} size={20} /></button>
+        </div>
+      </SectionHeading>
+      {filtered && <div className="mb-6 flex flex-wrap items-center gap-3" aria-live="polite">
+        <strong className="text-sm">{t('catalog.filters')}</strong>
+        {collection && <span className="badge badge-neutral">{t('catalog.collections.' + collection)}</span>}
+        {category && <span className="badge badge-neutral">{categories.find(item => item.id === category)?.name}</span>}
+        {search.trim() && <span className="badge badge-neutral">{search.trim()}</span>}
+        <a className="text-sm font-medium underline underline-offset-4" href="#catalogo" onClick={clearFilters}>{t('catalog.clear')}</a>
+      </div>}
+      {loading && !products && <div className="state-box" role="status"><span className="spinner" aria-hidden="true" /><span>{t('catalog.loading')}</span></div>}
+      {loading && products && <p role="status" className="mb-4 text-sm text-body">{t('catalog.updating')}</p>}
+      {error && !loading && <div className="state-box" role="alert"><strong className="text-ink">{products ? t('catalog.refreshErrorTitle') : t('catalog.errorTitle')}</strong><span>{products ? t('catalog.refreshErrorHint') : t('catalog.errorHint')}</span><button className="btn-primary" type="button" onClick={retry}>{t('catalog.retry')}</button></div>}
+      {products && <div className={PRODUCT_GRID}>{products.slice(0, PAGE_SIZE).map((product) => <ProductCard key={product.id} product={product} busy={busy} favorite={favoriteIds.includes(product.id)} onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>}
+      {products && products.length === 0 && <section className="mx-auto grid max-w-xl justify-items-center gap-3 rounded-2xl bg-canvas-softer px-6 py-12 text-center" role="status" aria-labelledby="catalog-empty-title">
+        <span className="grid size-14 place-items-center rounded-full bg-canvas text-ink" aria-hidden="true">
+          {filtered ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M8 10.8h5.6" /></svg> : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5" /></svg>}
+        </span>
+        <h3 id="catalog-empty-title" className="text-title-small font-bold">{t(filtered ? 'catalog.emptySearchTitle' : 'catalog.emptyCatalogTitle')}</h3>
+        <p className="max-w-md text-body">{t(filtered ? 'catalog.emptySearch' : 'catalog.emptyCatalog')}</p>
+        {filtered ? <button className="btn-primary mt-2" type="button" onClick={clearAllFilters}>{t('catalog.clear')}</button> : <button className="btn-primary mt-2" type="button" onClick={retry}>{t('catalog.refreshCatalog')}</button>}
+      </section>}
+      {(page > 1 || (products?.length ?? 0) > PAGE_SIZE) && <nav className="mt-8 flex items-center justify-center gap-4" aria-label={t('catalog.pages')}>
+        <button disabled={page === 1} onClick={() => onFilter({ page: String(page - 1) })}>{t('catalog.previous')}</button>
+        <span className="text-sm font-medium">{t('catalog.page', { page })}</span>
+        <button disabled={(products?.length ?? 0) <= PAGE_SIZE} onClick={() => onFilter({ page: String(page + 1) })}>{t('catalog.next')}</button>
+      </nav>}
+    </section>
+
+    <section className="bg-canvas-soft" id="portafolios">
+      <div className="page-container py-10 md:py-14">
+        <SectionHeading kicker={t('portfolios.kicker')} title={t('portfolios.title')}>
+          <a className="text-sm font-medium underline underline-offset-4" href="#catalogo" onClick={clearFilters}>{t('portfolios.seeAll')}</a>
+        </SectionHeading>
+        {contentQuery.loading && !content && <p className="state-note" role="status">{t('storefrontContent.loading')}</p>}
+        {content?.portfolios.length === 0 && <p className="state-note">{t('storefrontContent.emptyPortfolios')}</p>}
+        <div className="grid gap-4 md:grid-cols-2">{content?.portfolios.map(portfolio => <Link className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl bg-black p-6 text-white md:aspect-[2/1]" key={portfolio.id} to={collectionLink(content.collections.find(item => item.id === portfolio.collectionId)?.slug ?? '', portfolio.storeId ?? contentStoreId)}>
+          <CatalogImage imageUrl={portfolio.imageUrl} alt={portfolio.imageAlt ?? portfolio.name} className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]" />
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-black/55" />
+          <strong className="relative text-title-card font-bold">{portfolio.name}</strong>
+          {portfolio.description && <small className="relative mt-1 max-w-md text-sm text-white">{portfolio.description}</small>}
+        </Link>)}</div>
+      </div>
+    </section>
+
+    <section id="favoritos" className="page-container py-10 md:py-14" aria-label={t('personal.favorites')}>
+      <SectionHeading title={t('personal.favorites')} />
+      {favoriteIds.length === 0 && <p className="rounded-2xl bg-canvas-softer px-6 py-8 text-center text-body">{t('personal.favoritesEmpty')}</p>}
+      <div className={PRODUCT_GRID}>{productsForLists.filter(product => favoriteIds.includes(product.id)).map(product => <ProductCard key={product.id} product={product} busy={busy} favorite onAdd={() => onAdd(product.id, product.store)} onFavorite={() => onFavorite(product.id)} />)}</div>
+    </section>
+
+    <DeliveryCard />
+
+    <section className="page-container py-10 md:py-14" id="perfil">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+        <div>
+          <span className="section-kicker">{t('personal.kicker')}</span>
+          <h2 className="mt-1 text-title-card font-bold md:text-display-section">{t('personal.title')}</h2>
+          <p className="mt-3 max-w-lg text-body">{t('personal.text')}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+          <a className="card flex flex-col gap-2 transition-colors hover:bg-canvas-softer" href="#favoritos"><b aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-canvas-soft"><StoreIcon name="heart" size={20} /></b><span className="mt-2 font-medium">{t('personal.favorites')}</span><small className="text-sm text-body">{t('personal.favoritesCount', { count: favoriteIds.length })}</small></a>
+          {user && <a className="card flex flex-col gap-2 transition-colors hover:bg-canvas-softer" href="#listas"><b aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-canvas-soft"><StoreIcon name="list" size={20} /></b><span className="mt-2 font-medium">{t('personal.lists')}</span><small className="text-sm text-body">{t('personal.listsHint')}</small></a>}
+          <Link className="card flex flex-col gap-2 transition-colors hover:bg-canvas-softer" to="/mis-pedidos"><b aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-canvas-soft"><StoreIcon name="package" size={20} /></b><span className="mt-2 font-medium">{t('personal.orders')}</span><small className="text-sm text-body">{t('personal.ordersHint')}</small></Link>
+        </div>
+      </div>
+    </section>
   </div>
 }
 

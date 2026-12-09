@@ -86,18 +86,18 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
 
   const fieldErrorId = 'sa-verify-error'
   if (phase === 'email') return <form className="flex flex-col gap-4" onSubmit={submitEmail} noValidate aria-busy={busy}>
-    {notice && <p role="status" className="rounded-lg bg-(--pickaroo-page) p-3 text-sm">{notice}</p>}
-    <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.verify.why')}</p>
+    {notice && <p role="status" className="rounded-lg bg-canvas-softer p-3 text-sm">{notice}</p>}
+    <p className="text-sm text-body">{t('storeApplication.verify.why')}</p>
     <div className="flex flex-col gap-1">
       <label htmlFor="sa-email">{t('storeApplication.verify.email')}</label>
       <input ref={emailRef} id="sa-email" className={inputClass} type="email" inputMode="email" autoComplete="email" value={email}
         aria-invalid={fieldError ? true : undefined} aria-describedby={fieldError ? fieldErrorId : undefined}
         onChange={e => { setEmail(e.target.value); setFieldError(null) }} />
-      {fieldError && <small id={fieldErrorId} className="text-red-700">{t(fieldError)}</small>}
+      {fieldError && <small id={fieldErrorId} className="text-negative">{t(fieldError)}</small>}
     </div>
-    {apiError && <p role="alert" className="text-red-700">{apiError}</p>}
+    {apiError && <p role="alert" className="text-negative">{apiError}</p>}
     <button type="submit" className={primaryButtonClass} disabled={busy}>{t(busy ? 'storeApplication.verify.sending' : 'storeApplication.verify.sendCode')}</button>
-    <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.verify.resumeHint')}</p>
+    <p className="text-sm text-body">{t('storeApplication.verify.resumeHint')}</p>
   </form>
 
   return <form className="flex flex-col gap-4" onSubmit={submitCode} noValidate aria-busy={busy}>
@@ -107,10 +107,10 @@ export default function VerifyEmail({ onVerified, notice }: { onVerified: (token
       <input ref={codeRef} id="sa-code" className={`${inputClass} tracking-widest`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
         aria-invalid={fieldError ? true : undefined} aria-describedby={['sa-code-hint', fieldError ? fieldErrorId : null].filter(Boolean).join(' ')}
         onChange={e => { setCode(e.target.value.replace(/[^\d]/g, '')); setFieldError(null) }} />
-      <small id="sa-code-hint" className="text-(--pickaroo-muted)">{t('storeApplication.verify.codeHint')}</small>
-      {fieldError && <small id={fieldErrorId} className="text-red-700">{t(fieldError)}</small>}
+      <small id="sa-code-hint" className="text-body">{t('storeApplication.verify.codeHint')}</small>
+      {fieldError && <small id={fieldErrorId} className="text-negative">{t(fieldError)}</small>}
     </div>
-    {apiError && <p role="alert" className="text-red-700">{apiError}</p>}
+    {apiError && <p role="alert" className="text-negative">{apiError}</p>}
     <button type="submit" className={primaryButtonClass} disabled={busy}>{t(busy ? 'storeApplication.verify.verifying' : 'storeApplication.verify.verify')}</button>
     <div className="flex flex-wrap gap-3">
       <button type="button" className={buttonClass} disabled={cooldown > 0 || busy} onClick={() => void resend()}>

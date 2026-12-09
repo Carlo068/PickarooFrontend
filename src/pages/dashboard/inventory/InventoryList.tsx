@@ -31,7 +31,7 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
   )
   const stockText = (row: ProductRow) => `${row.stock} ${t(`inventory.unit.${row.unit}`, { count: row.stock })}`
   const activeFlag = (row: ProductRow) => (
-    <span className={row.isActive ? 'text-emerald-800' : 'text-(--pickaroo-muted)'}>
+    <span className={row.isActive ? 'text-positive-ink' : 'text-body'}>
       {row.isActive ? t('inventory.active') : t('inventory.inactive')}
     </span>
   )
@@ -40,12 +40,12 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
     return (
       <ul className="flex flex-col gap-3" aria-label={t('inventory.table')}>
         {rows.map((row) => (
-          <li key={row.id} className={`flex min-w-0 flex-col gap-2 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 shadow-sm ${row.isActive ? '' : 'opacity-80'}`}>
+          <li key={row.id} className={`flex min-w-0 flex-col gap-2 rounded-2xl border border-canvas-soft bg-canvas p-4 ${row.isActive ? '' : 'opacity-80'}`}>
             <span className="flex items-start justify-between gap-2">
               <span className="min-w-0 font-medium break-words">{row.name}</span>
               <span className="text-sm whitespace-nowrap">{activeFlag(row)}</span>
             </span>
-            <span className="text-sm text-(--pickaroo-muted)">
+            <span className="text-sm text-body">
               {row.category.name}<Separator />{t(`inventory.unit.${row.unit}`, { count: 1 })}<Separator />{formatMoney(row.price, language)}
             </span>
             <span className="flex flex-wrap items-center gap-2 text-sm">
@@ -60,9 +60,9 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel)">
+    <div className="rounded-2xl border border-canvas-soft bg-canvas">
       <table className="w-full text-left text-sm" aria-label={t('inventory.table')}>
-        <thead className="border-b border-(--pickaroo-border) text-xs text-(--pickaroo-muted)">
+        <thead className="border-b border-canvas-soft text-xs text-body">
           <tr>
             <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.product')}</th>
             <th className="px-3 py-2 font-medium" scope="col">{t('inventory.columns.category')}</th>
@@ -75,7 +75,7 @@ function InventoryList({ rows, editor, asTable }: InventoryListProps) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className={`border-b border-(--pickaroo-border) align-top last:border-0 ${row.isActive ? '' : 'opacity-80'}`}>
+            <tr key={row.id} className={`border-b border-canvas-soft align-top last:border-0 ${row.isActive ? '' : 'opacity-80'}`}>
               <th className="px-3 py-2 font-medium" scope="row">{row.name}</th>
               <td className="px-3 py-2">{row.category.name}</td>
               <td className="px-3 py-2 whitespace-nowrap">{t(`inventory.unit.${row.unit}`, { count: 1 })}</td>

@@ -37,8 +37,8 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
         {rows.map((row) => (
           <li key={row.id}>
             <Link
-              className={`flex flex-col gap-1 rounded-2xl border bg-(--pickaroo-panel) p-4 shadow-sm hover:border-(--pickaroo-orange) ${
-                row.id === selectedId ? 'border-(--pickaroo-orange)' : 'border-(--pickaroo-border)'
+              className={`flex flex-col gap-1 rounded-2xl border bg-canvas p-4 hover:border-ink ${
+                row.id === selectedId ? 'border-ink' : 'border-canvas-soft'
               }`}
               to={detailPath(row.id, search)}
             >
@@ -47,7 +47,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
                 <StatusBadge status={row.status} />
               </span>
               <span className="text-sm">{row.user.name}</span>
-              <span className="text-sm text-(--pickaroo-muted)">
+              <span className="text-sm text-body">
                 {t(`orders.mode.${row.mode}`)}<Separator />{t('orders.itemCount', { count: row.items.length })}
                 {showStore && (
                   <>
@@ -56,9 +56,9 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
                   </>
                 )}
               </span>
-              <span className="flex items-center justify-between gap-2 text-sm text-(--pickaroo-muted)">
+              <span className="flex items-center justify-between gap-2 text-sm text-body">
                 {placed(row)}
-                <span className="font-medium text-(--pickaroo-onyx)">{formatMoney(row.total, language)}</span>
+                <span className="font-medium text-ink">{formatMoney(row.total, language)}</span>
               </span>
             </Link>
           </li>
@@ -68,9 +68,9 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel)">
+    <div className="overflow-x-auto rounded-2xl border border-canvas-soft bg-canvas">
       <table className="w-full min-w-160 text-left text-sm" aria-label={t('orders.table')}>
-        <thead className="border-b border-(--pickaroo-border) text-xs text-(--pickaroo-muted)">
+        <thead className="border-b border-canvas-soft text-xs text-body">
           <tr>
             <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.number')}</th>
             <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.placed')}</th>
@@ -86,11 +86,11 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
           {rows.map((row) => (
             <tr
               key={row.id}
-              className={`border-b border-(--pickaroo-border) last:border-0 ${row.id === selectedId ? 'bg-(--pickaroo-surface)' : ''}`}
+              className={`border-b border-canvas-soft last:border-0 ${row.id === selectedId ? 'bg-canvas-softer' : ''}`}
             >
               <td className="px-3 py-2 font-medium whitespace-nowrap">
                 <Link
-                  className="hover:text-(--pickaroo-coral)"
+                  className="hover:text-ink"
                   to={detailPath(row.id, search)}
                   aria-current={row.id === selectedId ? 'true' : undefined}
                 >

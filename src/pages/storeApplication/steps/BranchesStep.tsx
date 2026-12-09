@@ -30,7 +30,7 @@ function ScheduleDay({ index, dayIndex, openIndex, branch, update }: { index: nu
   const toggleId = `${fieldId(`branches[${index}]`)}-day-${day.day}`
   return <li className="flex flex-wrap items-center gap-x-4 gap-y-1">
     <span className="flex w-36 items-center gap-2">
-      <input id={toggleId} type="checkbox" className="h-4 w-4 accent-(--pickaroo-orange)" checked={day.open} onChange={e => set({ open: e.target.checked })} />
+      <input id={toggleId} type="checkbox" className="h-4 w-4 accent-ink" checked={day.open} onChange={e => set({ open: e.target.checked })} />
       <label htmlFor={toggleId}>{t('storeApplication.branches.openOn', { day: dayName })}</label>
     </span>
     {day.open && <span className="flex flex-wrap items-center gap-2">
@@ -41,7 +41,7 @@ function ScheduleDay({ index, dayIndex, openIndex, branch, update }: { index: nu
       <input id={`${field.id}-close`} type="time" className={`${inputClass} w-32`} aria-invalid={field.inputProps['aria-invalid']} aria-describedby={field.inputProps['aria-describedby']}
         value={day.to} onChange={e => { field.clear(); set({ to: e.target.value }) }} />
     </span>}
-    {field.message && <small id={field.errorId ?? undefined} className="w-full text-red-700">{field.message}</small>}
+    {field.message && <small id={field.errorId ?? undefined} className="w-full text-negative">{field.message}</small>}
   </li>
 }
 
@@ -71,14 +71,14 @@ function BranchFields({ index, branch, update, canRemove, onRemove, hasDocuments
     </div>
     <FieldGroup legend={t('storeApplication.branches.addressLegend')} path={`${p}.address`}>
       <AddressFields prefix={`${p}.address`} value={branch.address} onChange={change => set(b => { Object.assign(b.address, change) })} />
-      <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.branches.locationHelp')}</p>
+      <p className="text-sm text-body">{t('storeApplication.branches.locationHelp')}</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TextField path={`${p}.address.lat`} label={t('storeApplication.fields.lat')} inputMode="decimal" value={branch.address.lat} onChange={v => set(b => { b.address.lat = v })} required />
         <TextField path={`${p}.address.lng`} label={t('storeApplication.fields.lng')} inputMode="decimal" value={branch.address.lng} onChange={v => set(b => { b.address.lng = v })} required />
       </div>
       {canLocate && <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={buttonClass} disabled={locating === 'busy'} onClick={locate}>{t(locating === 'busy' ? 'storeApplication.branches.locating' : 'storeApplication.branches.useLocation')}</button>
-        {locating === 'failed' && <span role="status" className="text-sm text-red-700">{t('storeApplication.branches.locationFailed')}</span>}
+        {locating === 'failed' && <span role="status" className="text-sm text-negative">{t('storeApplication.branches.locationFailed')}</span>}
       </div>}
     </FieldGroup>
     <ScheduleEditor index={index} branch={branch} update={update} />
@@ -97,8 +97,8 @@ function BranchFields({ index, branch, update, canRemove, onRemove, hasDocuments
         <TextField path={`${p}.sanitaryPermit.number`} label={t('storeApplication.fields.sanitaryPermit_number')} value={branch.sanitaryPermit.number} onChange={v => set(b => { b.sanitaryPermit.number = v })} maxLength={60} required />
       </div>
     </FieldGroup>
-    {canRemove && hasDocuments && <p id={`${fieldId(p)}-remove-note`} className="text-sm text-(--pickaroo-muted)">{t('storeApplication.branches.removeDropsDocuments')}</p>}
-    {canRemove && <button type="button" className={`${buttonClass} self-start text-red-700`} onClick={onRemove}
+    {canRemove && hasDocuments && <p id={`${fieldId(p)}-remove-note`} className="text-sm text-body">{t('storeApplication.branches.removeDropsDocuments')}</p>}
+    {canRemove && <button type="button" className={`${buttonClass} self-start text-negative`} onClick={onRemove}
       aria-describedby={hasDocuments ? `${fieldId(p)}-remove-note` : undefined}>{t('storeApplication.branches.remove', { number: index + 1 })}</button>}
   </FieldGroup>
 }

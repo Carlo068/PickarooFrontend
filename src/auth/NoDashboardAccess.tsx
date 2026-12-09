@@ -12,10 +12,10 @@ function NoDashboardAccess() {
   useDocumentTitle('meta.noAccessTitle')
 
   return (
-    <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4 text-center">
+    <div className="grid min-h-screen place-items-center bg-canvas-softer p-4 text-center">
       <div className="flex flex-col items-center gap-3">
-        <h1 className="text-3xl font-semibold">{t('auth.noAccessTitle')}</h1>
-        <p className="text-(--pickaroo-muted)">{t('auth.noAccessText')}</p>
+        <h1 className="text-3xl font-bold">{t('auth.noAccessTitle')}</h1>
+        <p className="text-body">{t('auth.noAccessText')}</p>
         <div className="flex items-center gap-3">
           <Link className="btn-brand" to="/">{t('dashboard.backToStore')}</Link>
           <button

@@ -61,20 +61,20 @@ export function DocumentList({ application }: { application: Review }) {
   }
 
   return (
-    <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-documents">
-      <h3 id="review-documents" className="mb-1 text-base font-semibold">{t('applicationReview.sections.DOCUMENTS')}</h3>
-      <p className="mb-3 text-xs text-(--pickaroo-muted)">{t('applicationReview.documents.help')}</p>
-      {error && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
-      {application.documents.length === 0 && <p className="text-sm text-(--pickaroo-muted)">{t('applicationReview.none')}</p>}
+    <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-5" aria-labelledby="review-documents">
+      <h3 id="review-documents" className="mb-1 text-base font-bold">{t('applicationReview.sections.DOCUMENTS')}</h3>
+      <p className="mb-3 text-xs text-body">{t('applicationReview.documents.help')}</p>
+      {error && <p className="mb-3 rounded-lg border border-negative/30 bg-negative/10 p-3 text-sm text-negative" role="alert">{error}</p>}
+      {application.documents.length === 0 && <p className="text-sm text-body">{t('applicationReview.none')}</p>}
       <ul className="flex flex-col gap-2">
         {application.documents.map(doc => {
           const key = `${doc.kind}:${doc.branchIndex ?? ''}`
           const name = label(doc.kind, doc.branchIndex)
           return (
-            <li key={key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--pickaroo-border) p-3 text-sm">
+            <li key={key} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-canvas-soft p-3 text-sm">
               <div className="min-w-0">
                 <p className="font-medium">{name}</p>
-                <p className="text-xs text-(--pickaroo-muted)">
+                <p className="text-xs text-body">
                   {doc.status === 'UPLOADED'
                     ? [formatBytes(doc.bytes), doc.contentType, formatDateTime(doc.uploadedAt, i18n.language)].filter(Boolean).join(' · ')
                     : t(`storeApplication.documentStatus.${doc.status}`)}
@@ -84,7 +84,7 @@ export function DocumentList({ application }: { application: Review }) {
               </div>
               {doc.status === 'UPLOADED' && (
                 <button
-                  className="rounded-lg border border-(--pickaroo-border) px-3 py-2 font-medium disabled:opacity-50"
+                  className="rounded-lg border border-canvas-soft px-3 py-2 font-medium disabled:opacity-50"
                   type="button"
                   aria-label={t('applicationReview.documents.viewLabel', { document: name })}
                   disabled={opening !== null}
@@ -120,9 +120,9 @@ export function ReviewChecklist({ application }: { application: Review }) {
     return next
   })
   return (
-    <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-checklist">
-      <h3 id="review-checklist" className="mb-1 text-base font-semibold">{t('applicationReview.checklist.title')}</h3>
-      <p className="mb-3 text-xs text-(--pickaroo-muted)">{t('applicationReview.checklist.help')}</p>
+    <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-5" aria-labelledby="review-checklist">
+      <h3 id="review-checklist" className="mb-1 text-base font-bold">{t('applicationReview.checklist.title')}</h3>
+      <p className="mb-3 text-xs text-body">{t('applicationReview.checklist.help')}</p>
       <ul className="flex flex-col gap-2">
         {items.map(item => (
           <li key={item.key}>
@@ -133,7 +133,7 @@ export function ReviewChecklist({ application }: { application: Review }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-(--pickaroo-muted)" role="status">{t('applicationReview.checklist.progress', { done: checked.size, total: items.length })}</p>
+      <p className="mt-3 text-xs text-body" role="status">{t('applicationReview.checklist.progress', { done: checked.size, total: items.length })}</p>
     </section>
   )
 }
@@ -142,16 +142,16 @@ export function StatusHistory({ application }: { application: Review }) {
   const { t, i18n } = useTranslation()
   const entries = [...application.statusHistory].reverse()
   return (
-    <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-5" aria-labelledby="review-history">
-      <h3 id="review-history" className="mb-3 text-base font-semibold">{t('applicationReview.history.title')}</h3>
+    <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-5" aria-labelledby="review-history">
+      <h3 id="review-history" className="mb-3 text-base font-bold">{t('applicationReview.history.title')}</h3>
       <ol className="flex flex-col gap-3">
         {entries.map((entry, index) => (
           <li key={`${entry.at}-${index}`} className="text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={entry.status} />
-              <span className="text-xs text-(--pickaroo-muted)">{formatDateTime(entry.at, i18n.language)}</span>
+              <span className="text-xs text-body">{formatDateTime(entry.at, i18n.language)}</span>
             </div>
-            <p className="mt-1 text-xs text-(--pickaroo-muted)">{entry.actorName ? t('applicationReview.history.by', { name: entry.actorName }) : t('applicationReview.history.byApplicant')}</p>
+            <p className="mt-1 text-xs text-body">{entry.actorName ? t('applicationReview.history.by', { name: entry.actorName }) : t('applicationReview.history.byApplicant')}</p>
             {entry.reason && <p className="mt-1">{entry.reason}</p>}
             {entry.reasons.length > 0 && (
               <ul className="mt-1 list-disc pl-5">

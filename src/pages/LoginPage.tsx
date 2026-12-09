@@ -6,13 +6,12 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { landingPath } from '../auth/access'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitch from '../components/LanguageSwitch'
-import PickarooAuthBrand from '../components/PickarooAuthBrand'
+import AuthShell from '../components/AuthShell'
 import { errorKey, hasErrorCode } from '../graphql/errors'
 import { ResendCustomerVerificationMutation } from '../graphql/operations'
 import { useDocumentTitle } from '../i18n/useDocumentTitle'
 
-const inputClass =
-  'rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2 text-(--pickaroo-onyx) outline-none focus:border-(--pickaroo-orange) focus:ring-2 focus:ring-(--pickaroo-orange)/30 disabled:opacity-60'
+const inputClass = 'form-control'
 
 const LOGIN_REQUEST_TIMEOUT_MS = 90_000
 const LOGIN_SLOW_NOTICE_MS = 12_000
@@ -49,7 +48,7 @@ export function LoginPage() {
   if (status === 'signedIn') return <Navigate to={landingPath(access, next)} replace />
   if (status === 'loading' && !unreachable) {
     return (
-      <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) text-(--pickaroo-muted)" role="status">
+      <div className="grid min-h-screen place-items-center bg-canvas text-body" role="status">
         {t('auth.loading')}
       </div>
     )
@@ -102,54 +101,55 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-(--pickaroo-page) p-4">
-      <form className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm" onSubmit={handleSubmit} aria-busy={submitting}>
-        <PickarooAuthBrand />
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
+    <AuthShell>
+      <form className="flex w-full min-w-0 max-w-sm flex-col gap-5" onSubmit={handleSubmit} aria-busy={submitting}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-display-promo font-bold">{t('login.title')}</h1>
           <LanguageSwitch />
         </div>
 
         {expired && (
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm" role="status">{t('login.sessionExpired')}</p>
+          <p className="notice notice-warning" role="status">{t('login.sessionExpired')}</p>
         )}
         {errorMessageKey && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(errorMessageKey)}</p>
+          <p className="notice notice-negative" role="alert">{t(errorMessageKey)}</p>
         )}
         {slowLogin && submitting && (
-          <p className="text-sm text-(--pickaroo-muted)" role="status">{t('login.takingLonger')}</p>
+          <p className="text-sm text-body" role="status">{t('login.takingLonger')}</p>
         )}
         {unverifiedEmail && (
           <div className="flex flex-col gap-2">
-            <button className="text-sm text-(--pickaroo-orange) hover:underline disabled:opacity-60" type="button" aria-disabled={resend.status === 'sending'} onClick={() => void resendVerification()}>
+            <button className="btn-secondary" type="button" aria-disabled={resend.status === 'sending'} onClick={() => void resendVerification()}>
               {resend.status === 'sending' ? t('identity.resendingVerification') : t('identity.resend')}
             </button>
-            {resend.status === 'sent' && <p className="text-sm" role="status">{t('identity.resendNotice')}</p>}
-            {resend.status === 'failed' && resend.errorKey && <p className="text-sm text-red-700" role="alert">{t(resend.errorKey)}</p>}
+            {resend.status === 'sent' && <p className="notice notice-positive" role="status">{t('identity.resendNotice')}</p>}
+            {resend.status === 'failed' && resend.errorKey && <p className="notice notice-negative" role="alert">{t(resend.errorKey)}</p>}
           </div>
         )}
 
         <fieldset className="flex flex-col gap-4" disabled={submitting}>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-2 text-sm font-medium">
             <span>{t('login.email')}</span>
             <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </label>
 
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-2 text-sm font-medium">
             <span>{t('login.password')}</span>
             <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           </label>
 
-          <button className="rounded-lg bg-(--pickaroo-orange) px-4 py-2 font-medium text-black hover:bg-(--pickaroo-coral) hover:text-white disabled:opacity-60" type="submit">
+          <button className="btn-primary btn-lg mt-2" type="submit">
             {submitting ? t('login.submitting') : t('login.submit')}
           </button>
         </fieldset>
 
-        <Link className="text-center text-sm text-(--pickaroo-orange) hover:underline" to="/password-recovery">{t('identity.forgotPassword')}</Link>
-        <Link className="text-center text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('login.backToStore')}</Link>
-        <Link className="text-center text-sm text-(--pickaroo-orange) hover:underline" to="/registro">{t('login.createAccount')}</Link>
+        <Link className="text-center text-sm font-medium underline underline-offset-4" to="/password-recovery">{t('identity.forgotPassword')}</Link>
+        <div className="flex flex-col gap-3 border-t border-canvas-soft pt-5">
+          <Link className="btn-secondary" to="/registro">{t('login.createAccount')}</Link>
+          <Link className="text-center text-sm text-body hover:text-ink" to="/">{t('login.backToStore')}</Link>
+        </div>
       </form>
-    </div>
+    </AuthShell>
   )
 }
 

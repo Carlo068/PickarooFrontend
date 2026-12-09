@@ -52,10 +52,10 @@ function LeaveDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={textId}
-        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-5 shadow-xl"
+        className="relative flex w-full max-w-md flex-col gap-3 rounded-2xl border border-canvas-soft bg-canvas p-5 shadow-xl"
       >
-        <h2 id={titleId} className="text-lg font-semibold">{t('leaveGuard.title')}</h2>
-        <p id={textId} className="text-sm text-(--pickaroo-muted)">{t('leaveGuard.text')}</p>
+        <h2 id={titleId} className="text-lg font-bold">{t('leaveGuard.title')}</h2>
+        <p id={textId} className="text-sm text-body">{t('leaveGuard.text')}</p>
         <div className="flex flex-wrap justify-end gap-2">
           <button ref={stay} className="btn-secondary" type="button" onClick={onStay}>{t('leaveGuard.stay')}</button>
           <button className="btn-danger" type="button" onClick={onLeave}>{t('leaveGuard.leave')}</button>

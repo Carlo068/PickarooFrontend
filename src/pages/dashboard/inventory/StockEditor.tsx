@@ -17,7 +17,7 @@ export interface StockEditorProps {
 }
 
 // 44px square below the table breakpoint (xl, as in InventoryPage) so a thumb can hit it.
-const STEP = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-1 text-base font-medium xl:min-h-0 xl:min-w-0 hover:border-(--pickaroo-orange) disabled:cursor-not-allowed disabled:opacity-55'
+const STEP = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-canvas-soft bg-canvas px-3 py-1 text-base font-medium xl:min-h-0 xl:min-w-0 hover:border-ink disabled:cursor-not-allowed disabled:opacity-55'
 
 /**
  * One product's stock editor: a number input with - / + steppers and "Save". Save enables only for a changed, valid
@@ -60,8 +60,8 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
           −
         </button>
         <input
-          className={`w-20 rounded-lg border bg-(--pickaroo-panel) px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
-            invalid ? 'border-red-600' : 'border-(--pickaroo-border)'
+          className={`w-20 rounded-lg border bg-canvas px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
+            invalid ? 'border-negative' : 'border-canvas-soft'
           }`}
           type="number"
           inputMode="numeric"
@@ -81,10 +81,10 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         </button>
       </fieldset>
       {invalid && (
-        <p id={hintId} className="text-xs text-red-700">{t('inventory.invalid')}</p>
+        <p id={hintId} className="text-xs text-negative">{t('inventory.invalid')}</p>
       )}
       {serverChanged && (
-        <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-amber-900">
+        <p role="note" className="flex flex-wrap items-center gap-2 text-xs text-ink">
           <span>{t('inventory.serverChanged', { stock: row.stock })}</span>
           <button
             className="font-medium underline disabled:opacity-55"
@@ -98,9 +98,9 @@ function StockEditor({ row, draft, base, status, onChange, onSave, onRevert }: S
         </p>
       )}
       {status.error != null && (
-        <p role="alert" className="text-xs text-red-700">{t('inventory.saveError')}: {errorMessage(status.error)}</p>
+        <p role="alert" className="text-xs text-negative">{t('inventory.saveError')}: {errorMessage(status.error)}</p>
       )}
-      <span role="status" className="min-h-4 text-xs font-medium text-emerald-800">{status.saved ? t('inventory.saved') : ''}</span>
+      <span role="status" className="min-h-4 text-xs font-medium text-positive-ink">{status.saved ? t('inventory.saved') : ''}</span>
     </form>
   )
 }

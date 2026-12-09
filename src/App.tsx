@@ -37,13 +37,13 @@ const LegalTextPage = lazy(() => import('./pages/storeApplication/LegalTextPage'
 
 function DashboardLoading() {
   const { t } = useTranslation()
-  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('adminContent.loading')}</div>
+  return <div className="p-6 text-sm text-body" role="status">{t('adminContent.loading')}</div>
 }
 
 /** Fallback of the public lazy pages (the store application): neutral text, not the dashboard's. */
 function PublicLoading() {
   const { t } = useTranslation()
-  return <div className="p-6 text-sm text-(--pickaroo-muted)" role="status">{t('storeApplication.pageLoading')}</div>
+  return <div className="p-6 text-sm text-body" role="status">{t('storeApplication.pageLoading')}</div>
 }
 
 /** Screens that are built (the rest show the placeholder). The optional `:id` keeps the orders list mounted while an order opens. */

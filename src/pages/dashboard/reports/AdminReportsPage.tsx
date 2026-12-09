@@ -67,12 +67,12 @@ function AdminReportsPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-(--pickaroo-coral)">{t('adminReports.kicker')}</p>
-        <h1 className="mt-1 text-2xl font-semibold">{t('adminReports.title')}</h1>
-        <p className="mt-2 max-w-3xl text-sm text-(--pickaroo-muted)">{t('adminReports.description')}</p>
+        <p className="text-sm font-medium text-ink">{t('adminReports.kicker')}</p>
+        <h1 className="mt-1 text-2xl font-bold">{t('adminReports.title')}</h1>
+        <p className="mt-2 max-w-3xl text-sm text-body">{t('adminReports.description')}</p>
       </header>
 
-      <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4" onSubmit={applyRange}>
+      <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-canvas-soft bg-canvas p-4" onSubmit={applyRange}>
         <div className="min-w-36 flex-1">
           <label className="mb-1 block text-sm font-medium" htmlFor="report-from">{t('adminReports.fromUtc')}</label>
           <input id="report-from" className="form-control" type="date" required value={range.from} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} />
@@ -82,49 +82,49 @@ function AdminReportsPage() {
           <input id="report-to" className="form-control" type="date" required value={range.to} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} />
         </div>
         <button className="btn-brand" type="submit">{t('adminReports.apply')}</button>
-        {rangeInvalid && <p className="w-full text-sm text-red-700" role="alert">{t('adminReports.invalidRange')}</p>}
-        {activeStore && <p className="w-full text-sm text-(--pickaroo-muted)">{t('adminReports.storeScope', { store: activeStore })}</p>}
+        {rangeInvalid && <p className="w-full text-sm text-negative" role="alert">{t('adminReports.invalidRange')}</p>}
+        {activeStore && <p className="w-full text-sm text-body">{t('adminReports.storeScope', { store: activeStore })}</p>}
       </form>
 
-      {scopeLoading && <p className="rounded-xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-5 text-sm" role="status">{t('adminReports.loadingStores')}</p>}
+      {scopeLoading && <p className="rounded-2xl border border-canvas-soft bg-canvas p-5 text-sm" role="status">{t('adminReports.loadingStores')}</p>}
       {!scopeLoading && scope.kind === 'none' && (
-        <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-8 text-center">
-          <h2 className="text-lg font-semibold">{t('adminReports.noStoreTitle')}</h2>
-          <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('adminReports.noStoreText')}</p>
+        <section className="rounded-2xl border border-canvas-soft bg-canvas p-8 text-center">
+          <h2 className="text-lg font-bold">{t('adminReports.noStoreTitle')}</h2>
+          <p className="mt-2 text-sm text-body">{t('adminReports.noStoreText')}</p>
         </section>
       )}
 
       {canQuery && (
         <>
-          <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="sales-heading">
+          <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="sales-heading">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 id="sales-heading" className="text-lg font-semibold">{t('adminReports.salesTitle')}</h2>
-                <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminReports.salesDescription')}</p>
+                <h2 id="sales-heading" className="text-lg font-bold">{t('adminReports.salesTitle')}</h2>
+                <p className="mt-1 text-sm text-body">{t('adminReports.salesDescription')}</p>
               </div>
-              {salesRows.length > 0 && <div className="rounded-xl bg-(--pickaroo-page) px-4 py-2"><span className="block text-xs text-(--pickaroo-muted)">{t('adminReports.totalRevenue')}</span><strong className="text-lg">{formatMoney(totalRevenue, i18n.language)}</strong></div>}
+              {salesRows.length > 0 && <div className="rounded-2xl bg-canvas-softer px-4 py-2"><span className="block text-xs text-body">{t('adminReports.totalRevenue')}</span><strong className="text-lg">{formatMoney(totalRevenue, i18n.language)}</strong></div>}
             </div>
 
-            {sales.loading && !sales.data ? <p className="py-8 text-sm text-(--pickaroo-muted)" role="status">{t('adminReports.loading')}</p> : sales.error ? (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert">
+            {sales.loading && !sales.data ? <p className="py-8 text-sm text-body" role="status">{t('adminReports.loading')}</p> : sales.error ? (
+              <div className="mt-4 rounded-2xl border border-negative/30 bg-negative/10 p-4 text-sm text-negative" role="alert">
                 <p>{errorMessage(sales.error)}</p>
                 <button className="mt-2 font-medium underline" type="button" onClick={() => void sales.refetch()}>{t('adminReports.retry')}</button>
               </div>
             ) : salesRows.length === 0 ? (
-              <div className="mt-4 rounded-xl bg-(--pickaroo-page) p-6 text-center">
-                <h3 className="font-semibold">{t('adminReports.salesEmptyTitle')}</h3>
-                <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminReports.salesEmptyText')}</p>
+              <div className="mt-4 rounded-2xl bg-canvas-softer p-6 text-center">
+                <h3 className="font-bold">{t('adminReports.salesEmptyTitle')}</h3>
+                <p className="mt-1 text-sm text-body">{t('adminReports.salesEmptyText')}</p>
               </div>
             ) : (
               <>
-                <figure className="mt-6 rounded-xl bg-(--pickaroo-page) p-4" aria-labelledby="sales-chart-title">
+                <figure className="mt-6 rounded-2xl bg-canvas-softer p-4" aria-labelledby="sales-chart-title">
                   <figcaption id="sales-chart-title" className="mb-4 text-sm font-medium">{t('adminReports.chartTitle')}</figcaption>
                   <ol className="grid gap-3" aria-label={t('adminReports.chartTitle')}>
                     {topRows.map((row) => (
                       <li key={`${row.storeId}-${row.type}-${row.itemId}`} className="grid gap-1 sm:grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)_auto] sm:items-center sm:gap-3">
                         <span className="truncate text-sm" title={row.name}>{row.name}</span>
-                        <span className="h-3 overflow-hidden rounded-full bg-(--pickaroo-border)" aria-hidden="true">
-                          <span className="block h-full rounded-full bg-(--pickaroo-coral)" style={{ width: `${Math.max(2, (row.revenue / maxRevenue) * 100)}%` }} />
+                        <span className="h-3 overflow-hidden rounded-full bg-pressed" aria-hidden="true">
+                          <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(2, (row.revenue / maxRevenue) * 100)}%` }} />
                         </span>
                         <strong className="text-sm tabular-nums sm:text-right">{formatMoney(row.revenue, i18n.language)}</strong>
                       </li>
@@ -132,13 +132,13 @@ function AdminReportsPage() {
                   </ol>
                 </figure>
 
-                <div className="mt-6 overflow-x-auto rounded-xl border border-(--pickaroo-border)">
+                <div className="mt-6 overflow-x-auto rounded-2xl border border-canvas-soft">
                   <table className="w-full min-w-176 text-left text-sm">
                     <caption className="sr-only">{t('adminReports.salesTable')}</caption>
-                    <thead className="bg-(--pickaroo-page) text-xs text-(--pickaroo-muted)">
+                    <thead className="bg-canvas-softer text-xs text-body">
                       <tr><th className="px-3 py-2">{t('adminReports.item')}</th><th className="px-3 py-2">{t('adminReports.type')}</th><th className="px-3 py-2">{t('adminReports.store')}</th><th className="px-3 py-2 text-right">{t('adminReports.quantity')}</th><th className="px-3 py-2 text-right">{t('adminReports.orders')}</th><th className="px-3 py-2 text-right">{t('adminReports.revenue')}</th></tr>
                     </thead>
-                    <tbody className="divide-y divide-(--pickaroo-border)">
+                    <tbody className="divide-y divide-canvas-soft">
                       {salesRows.map((row) => (
                         <tr key={`${row.storeId}-${row.type}-${row.itemId}`}>
                           <th scope="row" className="px-3 py-2 font-medium">{row.name}</th>
@@ -156,27 +156,27 @@ function AdminReportsPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 sm:p-6" aria-labelledby="demand-heading">
-            <h2 id="demand-heading" className="text-lg font-semibold">{t('adminReports.demandTitle')}</h2>
-            <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminReports.demandDescription')}</p>
-            {demand.loading && !demand.data ? <p className="py-8 text-sm text-(--pickaroo-muted)" role="status">{t('adminReports.loading')}</p> : demand.error ? (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert">
+          <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 sm:p-6" aria-labelledby="demand-heading">
+            <h2 id="demand-heading" className="text-lg font-bold">{t('adminReports.demandTitle')}</h2>
+            <p className="mt-1 text-sm text-body">{t('adminReports.demandDescription')}</p>
+            {demand.loading && !demand.data ? <p className="py-8 text-sm text-body" role="status">{t('adminReports.loading')}</p> : demand.error ? (
+              <div className="mt-4 rounded-2xl border border-negative/30 bg-negative/10 p-4 text-sm text-negative" role="alert">
                 <p>{errorMessage(demand.error)}</p>
                 <button className="mt-2 font-medium underline" type="button" onClick={() => void demand.refetch()}>{t('adminReports.retry')}</button>
               </div>
             ) : demandRows.length === 0 ? (
-              <div className="mt-4 rounded-xl bg-(--pickaroo-page) p-6 text-center">
-                <h3 className="font-semibold">{t('adminReports.demandEmptyTitle')}</h3>
-                <p className="mt-1 text-sm text-(--pickaroo-muted)">{t('adminReports.demandEmptyText')}</p>
+              <div className="mt-4 rounded-2xl bg-canvas-softer p-6 text-center">
+                <h3 className="font-bold">{t('adminReports.demandEmptyTitle')}</h3>
+                <p className="mt-1 text-sm text-body">{t('adminReports.demandEmptyText')}</p>
               </div>
             ) : (
-              <div className="mt-4 overflow-x-auto rounded-xl border border-(--pickaroo-border)">
+              <div className="mt-4 overflow-x-auto rounded-2xl border border-canvas-soft">
                 <table className="w-full min-w-152 text-left text-sm">
                   <caption className="sr-only">{t('adminReports.demandTable')}</caption>
-                  <thead className="bg-(--pickaroo-page) text-xs text-(--pickaroo-muted)">
+                  <thead className="bg-canvas-softer text-xs text-body">
                     <tr><th className="px-3 py-2">{t('adminReports.item')}</th><th className="px-3 py-2">{t('adminReports.store')}</th><th className="px-3 py-2 text-right">{t('adminReports.needed')}</th><th className="px-3 py-2 text-right">{t('adminReports.packagesSold')}</th><th className="px-3 py-2 text-right">{t('adminReports.inPackages')}</th></tr>
                   </thead>
-                  <tbody className="divide-y divide-(--pickaroo-border)">
+                  <tbody className="divide-y divide-canvas-soft">
                     {demandRows.map((row) => (
                       <tr key={`${row.storeId}-${row.productId}`}>
                         <th scope="row" className="px-3 py-2 font-medium">{row.name}</th>

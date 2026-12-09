@@ -51,7 +51,7 @@ export default function StoreApplicationStatusPage() {
   if (state.kind === 'loading') return <StoreApplicationShell title={title}><p role="status">{t('storeApplication.loading')}</p></StoreApplicationShell>
 
   if (state.kind === 'error') return <StoreApplicationShell title={title}>
-    <p role="alert" className="text-red-700">{state.message}</p>
+    <p role="alert" className="text-negative">{state.message}</p>
     <button type="button" className={`${buttonClass} self-start`} onClick={() => setState({ kind: 'loading' })}>{t('catalog.retry')}</button>
   </StoreApplicationShell>
 
@@ -60,16 +60,16 @@ export default function StoreApplicationStatusPage() {
   const requested = application.status === 'CHANGES_REQUESTED' ? history.find(entry => entry.status === 'CHANGES_REQUESTED')?.reason : null
   return <StoreApplicationShell title={title}>
     <p className="text-lg">{t('storeApplication.status.current')} <strong>{t(`storeApplication.statuses.${application.status}`)}</strong></p>
-    <p className="text-sm text-(--pickaroo-muted)">{t(`storeApplication.statusHelp.${application.status}`)}</p>
-    {requested && <section className="rounded-lg border border-amber-600 p-3" aria-labelledby="sa-requested">
-      <h2 id="sa-requested" className="font-semibold">{t('storeApplication.status.requestedChanges')}</h2>
+    <p className="text-sm text-body">{t(`storeApplication.statusHelp.${application.status}`)}</p>
+    {requested && <section className="rounded-lg border border-warning p-3" aria-labelledby="sa-requested">
+      <h2 id="sa-requested" className="font-bold">{t('storeApplication.status.requestedChanges')}</h2>
       <p className="whitespace-pre-line">{requested}</p>
     </section>}
     {application.editable && <Link className={`${primaryButtonClass} self-start`} to="/registrar-tienda">{t('storeApplication.status.continue')}</Link>}
     <section aria-labelledby="sa-history">
-      <h2 id="sa-history" className="mb-2 font-semibold">{t('storeApplication.status.history')}</h2>
+      <h2 id="sa-history" className="mb-2 font-bold">{t('storeApplication.status.history')}</h2>
       <ol className="flex flex-col gap-2">
-        {history.map((entry, i) => <li key={`${entry.at}:${i}`} className="rounded-lg border border-(--pickaroo-border) p-3 text-sm">
+        {history.map((entry, i) => <li key={`${entry.at}:${i}`} className="rounded-lg border border-canvas-soft p-3 text-sm">
           <strong>{t(`storeApplication.statuses.${entry.status}`)}</strong> · <time dateTime={entry.at}>{formatDateTime(entry.at, i18n.language)}</time>
           {entry.reason && <p className="mt-1 whitespace-pre-line">{entry.reason}</p>}
         </li>)}

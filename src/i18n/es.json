@@ -143,7 +143,13 @@
   "footer": {
     "tagline": "frescura que inspira",
     "slogan": "Compra fácil. Vive mejor.",
-    "registerStore": "¿Tienes una tienda? Regístrala"
+    "registerStore": "¿Tienes una tienda? Regístrala",
+    "shopTitle": "Tienda",
+    "accountTitle": "Tu cuenta",
+    "businessTitle": "Para negocios",
+    "applicationStatus": "Estado de mi solicitud",
+    "teamSignIn": "Acceso para equipos de tienda",
+    "copyright": "© {{year}} Pickaroo"
   },
   "shopper": {
     "accountTitle": "Mi cuenta",
@@ -479,12 +485,15 @@
     "switchFailed": "No pudimos confirmar el cambio de carrito. Revisa tu carrito antes de reintentar.",
     "empty": "Tu carrito está vacío.",
     "emptyHint": "Agrega productos para empezar tu pedido.",
-    "emptyAction": "Explorar la tienda",
+    "emptyAction": "Ver productos",
     "less": "Reducir cantidad de {{name}}",
     "more": "Aumentar cantidad de {{name}}",
     "removeNamed": "Quitar {{name}}",
     "remove": "Quitar",
-    "count": "Carrito ({{count}})"
+    "count": "Carrito ({{count}})",
+    "itemsTitle": "Tus productos",
+    "summaryTitle": "Resumen del pedido",
+    "updating": "Actualizando tu carrito…"
   },
   "cartToast": {
     "text": "productos agregados"
@@ -616,7 +625,15 @@
     "opens": "Abre",
     "closes": "Cierra",
     "closed": "Cerrado para pickup",
-    "days": { "1": "Lunes", "2": "Martes", "3": "Miércoles", "4": "Jueves", "5": "Viernes", "6": "Sábado", "7": "Domingo" },
+    "days": {
+      "1": "Lunes",
+      "2": "Martes",
+      "3": "Miércoles",
+      "4": "Jueves",
+      "5": "Viernes",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
     "save": "Guardar configuración",
     "saving": "Guardando…",
     "saved": "La configuración de pickup se guardó correctamente.",
@@ -743,7 +760,15 @@
     "actorHistory": "Eventos de la persona {{id}}",
     "targetHistory": "Eventos de {{type}} · {{id}}",
     "close": "Cerrar",
-    "values": { "SECURITY": "Seguridad", "ADMIN": "Administración", "CATALOG": "Catálogo", "ORDER": "Pedidos", "ADMINISTRATOR": "Administrador", "STAFF": "Personal", "DELIVERY": "Reparto" }
+    "values": {
+      "SECURITY": "Seguridad",
+      "ADMIN": "Administración",
+      "CATALOG": "Catálogo",
+      "ORDER": "Pedidos",
+      "ADMINISTRATOR": "Administrador",
+      "STAFF": "Personal",
+      "DELIVERY": "Reparto"
+    }
   },
   "applicationReview": {
     "kicker": "Alta de tiendas",
@@ -1015,7 +1040,8 @@
       "sucursales": "Crea y edita las sucursales.",
       "usuarios": "Asigna roles y sucursales a los usuarios.",
       "auditoria": "Revisa la bitácora de cambios.",
-      "solicitudes-tiendas": "Revisa, aprueba o rechaza las solicitudes de alta de tienda."
+      "solicitudes-tiendas": "Revisa, aprueba o rechaza las solicitudes de alta de tienda.",
+      "sucursales-owner": "Define horarios y capacidad de pickup de tus sucursales."
     }
   },
   "leaveGuard": {
@@ -1804,6 +1830,20 @@
       "VER": "Veracruz",
       "YUC": "Yucatán",
       "ZAC": "Zacatecas"
+    }
+  },
+  "hero": {
+    "title": "El súper de las tiendas cerca de ti",
+    "text": "Pide en la sucursal de tu colonia y recíbelo en casa, o recógelo cuando te quede mejor.",
+    "storeTitle": "¿Dónde quieres comprar?",
+    "cta": "Ver productos"
+  },
+  "authShell": {
+    "title": "Las tiendas de tu colonia, a un toque",
+    "points": {
+      "delivery": "Entrega a domicilio o recoge en tienda",
+      "fresh": "Productos frescos de sucursales cercanas",
+      "orders": "Sigue cada pedido desde tu cuenta"
     }
   }
 }

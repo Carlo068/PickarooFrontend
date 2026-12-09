@@ -100,7 +100,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
 
   const back = (
     <Link
-      className="text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)"
+      className="text-sm text-body hover:text-ink"
       to={{ pathname: '/app/sucursal/pedidos', search }}
       aria-label={asPage ? undefined : t('orders.detail.close')}
     >
@@ -114,13 +114,13 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
         <div className="flex">{back}</div>
         {error ? (
           <div role="alert" className="flex flex-col items-start gap-2">
-            <p className="text-red-700">{errorMessage(error)}</p>
+            <p className="text-negative">{errorMessage(error)}</p>
             <button className="btn-secondary" type="button" onClick={() => void refetch().catch(() => undefined)}>{t('orders.retry')}</button>
           </div>
         ) : loading ? (
-          <p className="text-(--pickaroo-muted)">{t('orders.detail.loading')}</p>
+          <p className="text-body">{t('orders.detail.loading')}</p>
         ) : (
-          <p role="alert" className="text-red-700">{t('errors.NOT_FOUND')}</p>
+          <p role="alert" className="text-negative">{t('errors.NOT_FOUND')}</p>
         )}
       </div>
     )
@@ -174,8 +174,8 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </div>
 
       <div>
-        <h2 id="order-detail-title" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{t('orders.detail.title', { number: order.number })}</h2>
-        <p className="text-sm text-(--pickaroo-muted)">
+        <h2 id="order-detail-title" ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">{t('orders.detail.title', { number: order.number })}</h2>
+        <p className="text-sm text-body">
           <time dateTime={order.createdAt} title={formatDateTime(order.createdAt, language)}>
             {formatRelativeTime(order.createdAt, now, language)}
           </time>
@@ -185,15 +185,15 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-(--pickaroo-muted)">{t('orders.detail.store')}</dt>
+        <dt className="text-body">{t('orders.detail.store')}</dt>
         <dd>{order.store.name}</dd>
-        <dt className="text-(--pickaroo-muted)">{t('orders.columns.mode')}</dt>
+        <dt className="text-body">{t('orders.columns.mode')}</dt>
         <dd>{t(`orders.mode.${order.mode}`)}</dd>
-        <dt className="text-(--pickaroo-muted)">{t('orders.detail.customer')}</dt>
-        <dd>{order.user.name}<br /><span className="text-(--pickaroo-muted)">{order.user.email}</span></dd>
+        <dt className="text-body">{t('orders.detail.customer')}</dt>
+        <dd>{order.user.name}<br /><span className="text-body">{order.user.email}</span></dd>
         {order.deliveryAddress && (
           <>
-            <dt className="text-(--pickaroo-muted)">{t('orders.detail.address')}</dt>
+            <dt className="text-body">{t('orders.detail.address')}</dt>
             <dd>
               {order.deliveryAddress.street}<br />
               {[order.deliveryAddress.city, order.deliveryAddress.state, order.deliveryAddress.zipCode].filter(Boolean).join(', ')}
@@ -202,22 +202,22 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
         )}
         {order.notes && (
           <>
-            <dt className="text-(--pickaroo-muted)">{t('orders.detail.notes')}</dt>
+            <dt className="text-body">{t('orders.detail.notes')}</dt>
             <dd className="whitespace-pre-line">{order.notes}</dd>
           </>
         )}
       </dl>
 
       <section aria-labelledby="order-items-title">
-        <h3 id="order-items-title" className="mb-2 text-sm font-semibold text-(--pickaroo-muted)">{t('orders.detail.items')}</h3>
-        <ul className="flex flex-col divide-y divide-(--pickaroo-border) rounded-xl border border-(--pickaroo-border)">
+        <h3 id="order-items-title" className="mb-2 text-sm font-bold text-body">{t('orders.detail.items')}</h3>
+        <ul className="flex flex-col divide-y divide-canvas-soft rounded-2xl border border-canvas-soft">
           {order.items.map((item, index) => (
             <li key={index} className="flex flex-col gap-1 px-3 py-2 text-sm">
               <div className="flex justify-between gap-2">
                 <span className="font-medium">{item.name}</span>
                 <span className="font-medium whitespace-nowrap">{money(item.lineTotal)}</span>
               </div>
-              <div className="text-(--pickaroo-muted)">
+              <div className="text-body">
                 {item.quantity}
                 {item.unit ? ` ${t(`orders.unit.${item.unit}`)}` : ''} × {money(item.unitPrice)}
                 {item.discountPercent > 0 && (
@@ -228,7 +228,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
                 )}
               </div>
               {item.contents.length > 0 && (
-                <ul className="mt-1 ml-4 list-disc text-(--pickaroo-muted)" aria-label={t('orders.detail.contents')}>
+                <ul className="mt-1 ml-4 list-disc text-body" aria-label={t('orders.detail.contents')}>
                   {item.contents.map((content) => (
                     <li key={content.product.id}>{content.quantity} × {content.product.name}</li>
                   ))}
@@ -240,26 +240,26 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
       </section>
 
       <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-(--pickaroo-muted)">{t('orders.detail.subtotal')}</dt>
+        <dt className="text-body">{t('orders.detail.subtotal')}</dt>
         <dd className="text-right">{money(order.subtotal)}</dd>
-        <dt className="text-(--pickaroo-muted)">{t('orders.detail.discount')}</dt>
+        <dt className="text-body">{t('orders.detail.discount')}</dt>
         <dd className="text-right">{order.discountTotal > 0 ? t('orders.detail.negative', { amount: money(order.discountTotal) }) : money(0)}</dd>
-        <dt className="text-(--pickaroo-muted)">{t('orders.detail.deliveryFee')}</dt>
+        <dt className="text-body">{t('orders.detail.deliveryFee')}</dt>
         <dd className="text-right">{money(order.deliveryFee)}</dd>
-        <dt className="border-t border-(--pickaroo-border) pt-1 font-medium">{t('orders.detail.total')}</dt>
-        <dd className="border-t border-(--pickaroo-border) pt-1 text-right font-medium">{money(order.total)}</dd>
+        <dt className="border-t border-canvas-soft pt-1 font-medium">{t('orders.detail.total')}</dt>
+        <dd className="border-t border-canvas-soft pt-1 text-right font-medium">{money(order.total)}</dd>
       </dl>
 
       <OrderStatusHistory />
 
-      {actionError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage(actionError.error)}</p>}
+      {actionError && <p role="alert" className="rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">{errorMessage(actionError.error)}</p>}
 
       {confirmingCancel ? (
         <div
           role="alertdialog"
           aria-labelledby="cancel-title"
           aria-describedby="cancel-text"
-          className="flex flex-col gap-2 rounded-xl border border-red-300 bg-red-50 p-3"
+          className="flex flex-col gap-2 rounded-2xl border border-negative/40 bg-negative/10 p-3"
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !pending) {
               event.stopPropagation()
@@ -267,8 +267,8 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
             }
           }}
         >
-          <p id="cancel-title" className="font-medium text-red-900">{t('orders.cancel.title', { number: order.number })}</p>
-          <p id="cancel-text" className="text-sm text-red-900">{t('orders.cancel.text')}</p>
+          <p id="cancel-title" className="font-medium text-negative">{t('orders.cancel.title', { number: order.number })}</p>
+          <p id="cancel-text" className="text-sm text-negative">{t('orders.cancel.text')}</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-danger" type="button" disabled={pending} onClick={() => void run({ kind: 'cancel' })}>{t('orders.cancel.confirm')}</button>
             <button className="btn-secondary" type="button" disabled={pending} ref={keepButton} onClick={dismissCancel}>{t('orders.cancel.keep')}</button>
@@ -290,7 +290,7 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
           ))}
         </div>
       )}
-      {awaitsDelivery && !confirmingCancel && <p className="text-sm text-(--pickaroo-muted)">{t('orders.detail.awaitingDelivery')}</p>}
+      {awaitsDelivery && !confirmingCancel && <p className="text-sm text-body">{t('orders.detail.awaitingDelivery')}</p>}
     </article>
   )
 }

@@ -18,7 +18,7 @@ export default function CompanyStep({ form, update, view }: StepProps) {
     <FieldGroup legend={t('storeApplication.company.personTypeLegend')} path="company.personType">
       <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
         {(['FISICA', 'MORAL'] as const).map(type => <label key={type} className="flex items-center gap-2">
-          <input type="radio" name="sa-person-type" className="h-4 w-4 accent-(--pickaroo-orange)" value={type} checked={company.personType === type}
+          <input type="radio" name="sa-person-type" className="h-4 w-4 accent-ink" value={type} checked={company.personType === type}
             onChange={() => update(draft => {
               draft.company.personType = type
               // A regime of the other person type no longer applies.
@@ -27,7 +27,7 @@ export default function CompanyStep({ form, update, view }: StepProps) {
           {t(`storeApplication.personTypes.${type}`)}
         </label>)}
       </div>
-      {moralDocuments.length > 0 && <p role="status" className="rounded-lg border border-amber-600 p-2 text-sm">
+      {moralDocuments.length > 0 && <p role="status" className="rounded-lg border border-warning p-2 text-sm">
         {t('storeApplication.company.documentsWillDrop', { documents: moralDocuments.map(slot => t(`storeApplication.documentKinds.${slot.kind}`)).join(', ') })}
       </p>}
     </FieldGroup>

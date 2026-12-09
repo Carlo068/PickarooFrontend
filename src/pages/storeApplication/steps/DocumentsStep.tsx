@@ -78,7 +78,7 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
   return <li className="flex flex-col gap-2 py-3">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <span className="font-medium">{name}</span>
-      <span className="text-sm text-(--pickaroo-muted)">{t(slot.required ? 'storeApplication.documents.required' : 'storeApplication.documents.optional')}</span>
+      <span className="text-sm text-body">{t(slot.required ? 'storeApplication.documents.required' : 'storeApplication.documents.optional')}</span>
     </div>
     <p id={`${field.id}-status`} className="text-sm">
       {uploaded
@@ -87,27 +87,27 @@ function DocumentRow({ slot, token, branchName, onApplied, onBusyChange }: { slo
           date: slot.uploadedAt ? formatDateTime(slot.uploadedAt, i18n.language) : '',
         })
         : t('storeApplication.documentStatus.MISSING')}
-      {uploaded && fileName && <span className="text-(--pickaroo-muted)"> · {fileName}</span>}
+      {uploaded && fileName && <span className="text-body"> · {fileName}</span>}
     </p>
     {needsDate && <div className="flex flex-col gap-1">
       <label htmlFor={issuedField.id}>{t('storeApplication.documents.issuedOn')}</label>
       <input {...issuedField.inputProps} type="date" className={`${inputClass} sm:w-56`} value={issuedOn} disabled={busy}
         onChange={e => { issuedField.clear(); setIssuedOn(e.target.value) }} />
-      <small id={issuedField.hintId ?? undefined} className="text-(--pickaroo-muted)">{t('storeApplication.documents.issuedOnHint')}</small>
-      {issuedField.message && <small id={issuedField.errorId ?? undefined} className="text-red-700">{issuedField.message}</small>}
+      <small id={issuedField.hintId ?? undefined} className="text-body">{t('storeApplication.documents.issuedOnHint')}</small>
+      {issuedField.message && <small id={issuedField.errorId ?? undefined} className="text-negative">{issuedField.message}</small>}
     </div>}
     <div className="flex flex-col gap-1">
       <label htmlFor={field.id}>{t(uploaded ? 'storeApplication.documents.replace' : 'storeApplication.documents.choose', { document: name })}</label>
       <input ref={inputRef} id={field.id} type="file" accept={DOCUMENT_CONTENT_TYPES.join(',')} disabled={busy} className="max-w-full text-sm"
         aria-invalid={field.inputProps['aria-invalid'] ?? (error ? true : undefined)} aria-describedby={describedBy}
         onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file) }} />
-      {field.message && <small id={field.errorId ?? undefined} className="text-red-700">{field.message}</small>}
+      {field.message && <small id={field.errorId ?? undefined} className="text-negative">{field.message}</small>}
     </div>
     {progress && <div role="status" className="flex items-center gap-2 text-sm">
       <progress max={100} value={progress.percent} aria-label={t('storeApplication.documents.progressLabel', { document: name })} />
       <span>{t(progress.phase === 'uploading' ? 'storeApplication.documents.uploading' : 'storeApplication.documents.verifying', { percent: progress.percent })}</span>
     </div>}
-    {error && <p id={localErrorId} role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <p id={localErrorId} role="alert" className="text-sm text-negative">{error}</p>}
     {uploaded && <button type="button" className={`${buttonClass} self-start`} disabled={busy} onClick={() => void remove()}>
       {t(removing ? 'storeApplication.documents.removing' : 'storeApplication.documents.remove', { document: name })}
     </button>}
@@ -120,8 +120,8 @@ export default function DocumentsStep({ view, token, branchNames, onApplied, onB
   const slots = view?.documents ?? []
   return <FieldGroup legend={t('storeApplication.documents.legend')} description={t('storeApplication.documents.help')}>
     {slots.length === 0
-      ? <p className="text-sm text-(--pickaroo-muted)">{t('storeApplication.documents.none')}</p>
-      : <ul className="flex flex-col divide-y divide-(--pickaroo-border)">
+      ? <p className="text-sm text-body">{t('storeApplication.documents.none')}</p>
+      : <ul className="flex flex-col divide-y divide-canvas-soft">
         {slots.map(slot => <DocumentRow key={documentPath(slot)} slot={slot} token={token} onApplied={onApplied} onBusyChange={onBusyChange}
           branchName={slot.branchIndex === null || slot.branchIndex === undefined ? null : branchNames[slot.branchIndex] ?? t('storeApplication.branches.branchLegend', { number: slot.branchIndex + 1 })} />)}
       </ul>}

@@ -24,7 +24,7 @@ function UpdatedAgo({ updatedAt }: { updatedAt: number }) {
   const { t, i18n } = useTranslation()
   const now = useNow(RELATIVE_TICK_MS)
   return (
-    <span className="text-xs text-(--pickaroo-muted)">
+    <span className="text-xs text-body">
       {t('orders.updated', { time: formatRelativeTime(new Date(updatedAt).toISOString(), now, i18n.language) })}
     </span>
   )
@@ -71,9 +71,9 @@ function OrdersPage() {
   if (scope.kind === 'none' && !scopeLoading) {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
+        <h1 className="text-2xl font-bold">{t('menu.pedidos-sucursal')}</h1>
         <div className="state-box" role="status">
-          <h2 className="text-xl font-semibold text-(--pickaroo-onyx)">{t('orders.noStoreTitle')}</h2>
+          <h2 className="text-xl font-bold text-ink">{t('orders.noStoreTitle')}</h2>
           <p>{t('orders.noStoreText')}</p>
         </div>
       </div>
@@ -92,7 +92,7 @@ function OrdersPage() {
   const listArea = (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t('menu.pedidos-sucursal')}</h1>
+        <h1 className="text-2xl font-bold">{t('menu.pedidos-sucursal')}</h1>
         <div className="flex items-center gap-3">
           {list.updatedAt !== null && <UpdatedAgo updatedAt={list.updatedAt} />}
           <button className="btn-secondary" type="button" disabled={!ready || list.refreshing} onClick={() => void list.refresh()}>
@@ -107,11 +107,7 @@ function OrdersPage() {
             key={status}
             type="button"
             aria-pressed={filters.status === status}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              filters.status === status
-                ? 'border-(--pickaroo-orange) bg-(--pickaroo-orange) font-medium text-(--pickaroo-onyx)'
-                : 'border-(--pickaroo-border) bg-(--pickaroo-panel) hover:border-(--pickaroo-orange)'
-            }`}
+            className="chip"
             onClick={() => filters.setStatus(status)}
           >
             {status === 'active' || status === 'all' ? t(`orders.filters.${status}`) : t(`orders.status.${status}`)}
@@ -122,7 +118,7 @@ function OrdersPage() {
       <label className="flex items-center gap-2 text-sm">
         {t('orders.filters.mode')}
         <select
-          className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-2 py-1"
+          className="form-control"
           value={filters.mode}
           onChange={(event) => filters.setMode(event.target.value as ModeFilter)}
         >
@@ -133,16 +129,16 @@ function OrdersPage() {
       </label>
 
       {list.error != null && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">
           <span>{t('orders.loadError')}: {errorMessage(list.error)}</span>
           <button className="btn-secondary" type="button" onClick={() => void list.refresh()}>{t('orders.retry')}</button>
         </div>
       )}
 
       {scopeLoading || list.loading ? (
-        <p className="text-(--pickaroo-muted)">{t('orders.loading')}</p>
+        <p className="text-body">{t('orders.loading')}</p>
       ) : rows.length === 0 ? (
-        !list.error && <p className="text-(--pickaroo-muted)">{t('orders.empty')}</p>
+        !list.error && <p className="text-body">{t('orders.empty')}</p>
       ) : (
         <OrdersList rows={rows} showStore={scope.kind === 'all'} asTable={asTable} selectedId={id} search={filters.search} />
       )}
@@ -153,7 +149,7 @@ function OrdersPage() {
             {list.loadingMore ? t('orders.loadingMore') : t('orders.loadMore')}
           </button>
           {emptyForMode && gaveUpOn === scopeKey && !list.loadingMore && (
-            <p className="text-sm text-(--pickaroo-muted)">{t('orders.modeHint')}</p>
+            <p className="text-sm text-body">{t('orders.modeHint')}</p>
           )}
         </div>
       )}
@@ -165,7 +161,7 @@ function OrdersPage() {
     <div className="flex items-start gap-4">
       {listArea}
       {detail && (
-        <aside className="sticky top-4 max-h-[calc(100vh-2rem)] w-96 shrink-0 overflow-y-auto rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-4 shadow-sm" aria-label={t('orders.detail.panel')}>
+        <aside className="sticky top-4 max-h-[calc(100vh-2rem)] w-96 shrink-0 overflow-y-auto rounded-2xl border border-canvas-soft bg-canvas p-4" aria-label={t('orders.detail.panel')}>
           {detail}
         </aside>
       )}

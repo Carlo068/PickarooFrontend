@@ -117,57 +117,57 @@ export default function ShopperAccountPage() {
   useDocumentTitle('shopper.accountTitle')
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <Link className="text-sm text-(--pickaroo-muted) hover:text-(--pickaroo-orange)" to="/">{t('shopper.backToStore')}</Link>
-      <section className="mt-5 rounded-2xl border border-(--pickaroo-border) bg-(--pickaroo-panel) p-6 shadow-sm">
+      <Link className="text-sm text-body hover:text-ink" to="/">{t('shopper.backToStore')}</Link>
+      <section className="mt-5 rounded-2xl border border-canvas-soft bg-canvas p-6">
         <p className="section-kicker">{t('shopper.accountKicker')}</p>
-        <h1 className="mt-1 text-3xl font-semibold">{t('shopper.accountTitle')}</h1>
+        <h1 className="mt-1 text-3xl font-bold">{t('shopper.accountTitle')}</h1>
         <form className="mt-6 grid max-w-lg gap-4" onSubmit={saveProfile}>
-          <label className="grid gap-1"><span>{t('identity.name')}</span><input required minLength={2} maxLength={120} value={name} onChange={event => setName(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
-          {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="text-red-700">{error}</p>}
+          <label className="grid gap-1"><span>{t('identity.name')}</span><input required minLength={2} maxLength={120} value={name} onChange={event => setName(event.target.value)} className="form-control" /></label>
+          {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="text-negative">{error}</p>}
           <button className="btn-brand justify-self-start" type="submit" disabled={savingProfile}>{savingProfile ? t('identity.savingProfile') : t('identity.saveProfile')}</button>
         </form>
-        <form className="mt-6 grid max-w-lg gap-4 border-t border-(--pickaroo-border) pt-6" onSubmit={requestEmailChange}>
-          <label className="grid gap-1"><span>{t('identity.email')}</span><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
+        <form className="mt-6 grid max-w-lg gap-4 border-t border-canvas-soft pt-6" onSubmit={requestEmailChange}>
+          <label className="grid gap-1"><span>{t('identity.email')}</span><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="form-control" /></label>
           <button className="btn-brand justify-self-start" type="submit" disabled={requestingEmail}>{requestingEmail ? t('identity.savingProfile') : t('identity.saveEmail')}</button>
         </form>
-        <form className="mt-8 grid max-w-lg gap-4 border-t border-(--pickaroo-border) pt-6" onSubmit={changePassword}>
-          <h2 className="text-lg font-semibold">{t('identity.changePassword')}</h2>
-          <label className="grid gap-1"><span>{t('identity.currentPassword')}</span><input type="password" required maxLength={1024} autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
-          <label className="grid gap-1"><span>{t('identity.newPassword')}</span><input type="password" required minLength={10} maxLength={1024} autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
+        <form className="mt-8 grid max-w-lg gap-4 border-t border-canvas-soft pt-6" onSubmit={changePassword}>
+          <h2 className="text-lg font-bold">{t('identity.changePassword')}</h2>
+          <label className="grid gap-1"><span>{t('identity.currentPassword')}</span><input type="password" required maxLength={1024} autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} className="form-control" /></label>
+          <label className="grid gap-1"><span>{t('identity.newPassword')}</span><input type="password" required minLength={10} maxLength={1024} autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} className="form-control" /></label>
           <button className="btn-brand justify-self-start" type="submit">{t('identity.newPassword')}</button>
         </form>
-        <section className="mt-8 border-t border-(--pickaroo-border) pt-6" aria-labelledby="saved-addresses-heading">
+        <section className="mt-8 border-t border-canvas-soft pt-6" aria-labelledby="saved-addresses-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 id="saved-addresses-heading" className="text-lg font-semibold">{t('addresses.title')}</h2><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('addresses.description')}</p></div>
+            <div><h2 id="saved-addresses-heading" className="text-lg font-bold">{t('addresses.title')}</h2><p className="mt-1 text-sm text-body">{t('addresses.description')}</p></div>
             {!showAddressForm && addresses.length < 25 && <button type="button" className="btn-brand" onClick={() => { resetAddressForm(); setShowAddressForm(true); setAddressDefault(addresses.length === 0) }}>{t('addresses.add')}</button>}
           </div>
           {addressesQuery.loading && <p role="status" className="mt-3">{t('addresses.loading')}</p>}
-          {addressesQuery.error && <p role="alert" className="mt-3 text-red-700">{errorMessage(addressesQuery.error)} <button type="button" onClick={() => void addressesQuery.refetch()}>{t('addresses.retry')}</button></p>}
-          {!addressesQuery.loading && !addressesQuery.error && addresses.length === 0 && <div className="mt-4 rounded-xl border border-dashed border-(--pickaroo-border) p-5"><h3 className="font-semibold">{t('addresses.emptyTitle')}</h3><p className="mt-1 text-sm text-(--pickaroo-muted)">{t('addresses.emptyBody')}</p></div>}
+          {addressesQuery.error && <p role="alert" className="mt-3 text-negative">{errorMessage(addressesQuery.error)} <button type="button" onClick={() => void addressesQuery.refetch()}>{t('addresses.retry')}</button></p>}
+          {!addressesQuery.loading && !addressesQuery.error && addresses.length === 0 && <div className="mt-4 rounded-2xl border border-dashed border-canvas-soft p-5"><h3 className="font-bold">{t('addresses.emptyTitle')}</h3><p className="mt-1 text-sm text-body">{t('addresses.emptyBody')}</p></div>}
           <ul className="mt-4 grid gap-3">
-            {addresses.map(address => <li key={address.id} className="rounded-xl border border-(--pickaroo-border) p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{address.label} {address.isDefault && <span className="ml-2 rounded-full bg-orange-50 px-2 py-1 text-xs text-orange-800">{t('addresses.default')}</span>}</h3><p className="mt-1 text-sm">{[address.street, address.city, address.state, address.zipCode].filter(Boolean).join(', ')}</p></div>
-                <div className="flex flex-wrap gap-2"><button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 py-2 text-sm" disabled={savingAddress} onClick={() => editAddress(address)}>{t('addresses.edit')}</button>{!address.isDefault && <button type="button" className="rounded-lg border border-(--pickaroo-border) px-3 py-2 text-sm" disabled={savingAddress} onClick={() => void setDefaultAddress(address.id)}>{t('addresses.makeDefault')}</button>}<button type="button" className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700" disabled={savingAddress} onClick={() => setDeletingAddressId(address.id)}>{t('addresses.delete')}</button></div>
+            {addresses.map(address => <li key={address.id} className="rounded-2xl border border-canvas-soft p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold">{address.label} {address.isDefault && <span className="ml-2 rounded-full bg-canvas-soft px-2 py-1 text-xs text-ink">{t('addresses.default')}</span>}</h3><p className="mt-1 text-sm">{[address.street, address.city, address.state, address.zipCode].filter(Boolean).join(', ')}</p></div>
+                <div className="flex flex-wrap gap-2"><button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => editAddress(address)}>{t('addresses.edit')}</button>{!address.isDefault && <button type="button" className="btn-secondary text-sm" disabled={savingAddress} onClick={() => void setDefaultAddress(address.id)}>{t('addresses.makeDefault')}</button>}<button type="button" className="btn-secondary text-sm text-negative" disabled={savingAddress} onClick={() => setDeletingAddressId(address.id)}>{t('addresses.delete')}</button></div>
               </div>
-              {deletingAddressId === address.id && <div role="alertdialog" aria-label={t('addresses.confirmDeleteTitle')} className="mt-4 rounded-lg bg-red-50 p-3"><p>{t('addresses.confirmDelete', { label: address.label })}</p><div className="mt-3 flex gap-2"><button type="button" className="rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white" disabled={savingAddress} onClick={() => void removeAddress(address.id)}>{t('addresses.confirmDeleteAction')}</button><button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setDeletingAddressId('')}>{t('addresses.cancel')}</button></div></div>}
+              {deletingAddressId === address.id && <div role="alertdialog" aria-label={t('addresses.confirmDeleteTitle')} className="mt-4 rounded-lg bg-negative/10 p-3"><p>{t('addresses.confirmDelete', { label: address.label })}</p><div className="mt-3 flex gap-2"><button type="button" className="btn-danger text-sm" disabled={savingAddress} onClick={() => void removeAddress(address.id)}>{t('addresses.confirmDeleteAction')}</button><button type="button" className="btn-secondary text-sm" onClick={() => setDeletingAddressId('')}>{t('addresses.cancel')}</button></div></div>}
             </li>)}
           </ul>
-          {showAddressForm && <form className="mt-5 grid max-w-xl gap-3 rounded-xl border border-(--pickaroo-border) p-4" onSubmit={saveAddress}>
-            <h3 className="font-semibold">{t(editingAddressId ? 'addresses.editTitle' : 'addresses.addTitle')}</h3>
-            <label className="grid gap-1"><span>{t('addresses.label')}</span><input required maxLength={60} value={addressLabel} onChange={event => setAddressLabel(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
-            <label className="grid gap-1"><span>{t('addresses.street')}</span><input required value={addressStreet} onChange={event => setAddressStreet(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
-            <label className="grid gap-1"><span>{t('addresses.city')}</span><input required value={addressCity} onChange={event => setAddressCity(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label>
-            <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1"><span>{t('addresses.state')}</span><input value={addressState} onChange={event => setAddressState(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label><label className="grid gap-1"><span>{t('addresses.zip')}</span><input value={addressZip} onChange={event => setAddressZip(event.target.value)} className="rounded-lg border border-(--pickaroo-border) bg-(--pickaroo-panel) px-3 py-2" /></label></div>
+          {showAddressForm && <form className="mt-5 grid max-w-xl gap-3 rounded-2xl border border-canvas-soft p-4" onSubmit={saveAddress}>
+            <h3 className="font-bold">{t(editingAddressId ? 'addresses.editTitle' : 'addresses.addTitle')}</h3>
+            <label className="grid gap-1"><span>{t('addresses.label')}</span><input required maxLength={60} value={addressLabel} onChange={event => setAddressLabel(event.target.value)} className="form-control" /></label>
+            <label className="grid gap-1"><span>{t('addresses.street')}</span><input required value={addressStreet} onChange={event => setAddressStreet(event.target.value)} className="form-control" /></label>
+            <label className="grid gap-1"><span>{t('addresses.city')}</span><input required value={addressCity} onChange={event => setAddressCity(event.target.value)} className="form-control" /></label>
+            <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1"><span>{t('addresses.state')}</span><input value={addressState} onChange={event => setAddressState(event.target.value)} className="form-control" /></label><label className="grid gap-1"><span>{t('addresses.zip')}</span><input value={addressZip} onChange={event => setAddressZip(event.target.value)} className="form-control" /></label></div>
             <label className="flex items-center gap-2"><input type="checkbox" checked={addressDefault} onChange={event => setAddressDefault(event.target.checked)} />{t('addresses.setDefault')}</label>
-            {addressError && <p role="alert" className="text-red-700">{addressError}</p>}{addressNotice && <p role="status" className="text-emerald-700">{addressNotice}</p>}
-            <div className="flex gap-2"><button type="submit" className="btn-brand" disabled={savingAddress}>{savingAddress ? t('identity.savingProfile') : t('addresses.save')}</button>{editingAddressId && <button type="button" className="rounded-lg border px-4 py-2" disabled={savingAddress} onClick={resetAddressForm}>{t('addresses.cancel')}</button>}</div>
+            {addressError && <p role="alert" className="text-negative">{addressError}</p>}{addressNotice && <p role="status" className="text-positive-ink">{addressNotice}</p>}
+            <div className="flex gap-2"><button type="submit" className="btn-brand" disabled={savingAddress}>{savingAddress ? t('identity.savingProfile') : t('addresses.save')}</button>{editingAddressId && <button type="button" className="btn-secondary" disabled={savingAddress} onClick={resetAddressForm}>{t('addresses.cancel')}</button>}</div>
           </form>}
-          {!showAddressForm && addressNotice && <p role="status" className="mt-3 text-emerald-700">{addressNotice}</p>}
-          {!editingAddressId && addressError && <p role="alert" className="mt-3 text-red-700">{addressError}</p>}
+          {!showAddressForm && addressNotice && <p role="status" className="mt-3 text-positive-ink">{addressNotice}</p>}
+          {!editingAddressId && addressError && <p role="alert" className="mt-3 text-negative">{addressError}</p>}
         </section>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link className="btn-brand" to="/mis-pedidos">{t('shopper.viewOrders')}</Link>
-          <button className="rounded-lg border border-(--pickaroo-border) px-4 py-2 font-medium" type="button" onClick={() => void signOut()}>{t('shopper.signOut')}</button>
+          <button className="btn-secondary" type="button" onClick={() => void signOut()}>{t('shopper.signOut')}</button>
         </div>
       </section>
     </main>
