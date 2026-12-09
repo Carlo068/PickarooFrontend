@@ -39,6 +39,7 @@ async function open(path: string, kind: Kind, overrides: Record<string, unknown>
       },
     } } })),
     gateway.query('AdminUsers', () => HttpResponse.json({ data: { users: [] } })),
+    gateway.query('StoreApplications', () => HttpResponse.json({ data: { storeApplications: { __typename: 'StoreApplicationPage', total: 0, items: [] } } })),
     gateway.query('StoreStaff', () => HttpResponse.json({ data: { storeStaff: [] } })),
     gateway.query('AdminRoles', () => HttpResponse.json({ data: { roles: [] } })),
     gateway.query('AdminAuditSummary', () => HttpResponse.json({ data: { auditSummary: [{ __typename: 'AuditCount', category: 'ADMIN', type: 'ROLE_UPDATED', total: 2, failures: 0 }] } })),
@@ -60,7 +61,7 @@ describe('sidebar', () => {
     await open('/app', 'admin')
     expect(headingNames(sidebar())).toEqual(['Sucursal', 'Reparto', 'Administración'])
     expect(linkNames(sidebar())).toEqual([
-      'Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría',
+      'Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Solicitudes de tiendas',
     ])
     expect(within(sidebar()).queryByText('Tienda')).not.toBeInTheDocument()
     expect(within(sidebar()).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument()
@@ -201,6 +202,7 @@ describe('guarded routes', () => {
     ['sucursales', 'stores:manage', 'admin', 'staff'],
     ['usuarios', 'users:manage', 'admin', 'staff'],
     ['auditoria', 'audit:view', 'admin', 'staff'],
+    ['solicitudes-tiendas', 'store_applications:review', 'admin', 'staff'],
     ['personal', 'staff:manage', 'admin', 'staff'],
     ['sucursales-owner', 'staff:manage', 'owner', 'staff'],
   ]
@@ -225,6 +227,7 @@ describe('guarded routes', () => {
     else if (target.id === 'usuarios') expect(await screen.findByText('No hay cuentas en esta página')).toBeInTheDocument()
     else if (target.id === 'auditoria') expect(await screen.findByRole('heading', { name: 'Resumen del día' })).toBeInTheDocument()
     else if (target.id === 'entregas') expect(await screen.findByRole('heading', { name: 'Entregas en curso' })).toBeInTheDocument()
+    else if (target.id === 'solicitudes-tiendas') expect(await screen.findByText('No hay solicitudes')).toBeInTheDocument()
     else if (target.id === 'personal') expect(within(screen.getAllByRole('main').at(-1)!).queryByText('Próximamente.')).not.toBeInTheDocument()
     else if (target.id === 'sucursales-owner') expect(await screen.findByRole('heading', { name: 'Horarios y capacidad' })).toBeInTheDocument()
     else {
@@ -251,13 +254,13 @@ describe('dashboard home', () => {
   it.each<[Kind, string[]]>([
     ['staff', ['Pedidos de sucursal', 'Inventario']],
     ['delivery', ['Entregas']],
-    ['admin', ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría']],
+    ['admin', ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Entregas', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Solicitudes de tiendas']],
   ])('shows a card per allowed screen for %s', async (kind, titles) => {
     await open('/app', kind)
     const cards = within(screen.getByRole('main')).getAllByRole('link')
     expect(cards.map((card) => card.querySelector('span')?.textContent)).toEqual(titles)
     cards.forEach((card, index) => {
-      const ready = ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Entregas'].includes(titles[index])
+      const ready = ['Pedidos de sucursal', 'Inventario', 'Mi personal', 'Configuración de pickup', 'Productos', 'Reportes', 'Sucursales', 'Usuarios', 'Auditoría', 'Solicitudes de tiendas', 'Entregas'].includes(titles[index])
       expect(card).toHaveTextContent(ready ? 'Disponible' : 'Próximamente.')
       expect(card).toHaveTextContent(ready ? 'Abrir' : 'Ver estado')
     })

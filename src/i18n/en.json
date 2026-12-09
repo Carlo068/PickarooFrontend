@@ -679,6 +679,189 @@
     "close": "Close",
     "values": { "SECURITY": "Security", "ADMIN": "Administration", "CATALOG": "Catalog", "ORDER": "Orders", "ADMINISTRATOR": "Administrator", "STAFF": "Staff", "DELIVERY": "Delivery" }
   },
+  "applicationReview": {
+    "kicker": "STORE ONBOARDING",
+    "description": "Review store applications: check their data and documents, request changes, reject or approve.",
+    "retry": "Retry",
+    "back": "Back to the list",
+    "none": "No data.",
+    "yes": "Yes",
+    "no": "No",
+    "branchN": "Branch {{number}}",
+    "employeeN": "Employee {{number}}",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "messageRequired": "Enter the reason.",
+    "pendingBadge_one": "{{count}} pending application",
+    "pendingBadge_other": "{{count}} pending applications",
+    "consentAccepted": "accepted (version {{version}}, {{date}})",
+    "consentOutdated": "accepted an older version ({{version}}, {{date}})",
+    "consentMissing": "not accepted",
+    "list": {
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "searchPlaceholder": "Trade name, RFC or email",
+      "searchButton": "Search",
+      "loading": "Loading applications…",
+      "emptyTitle": "No applications",
+      "emptyText": "No application matches these filters.",
+      "business": "Business",
+      "rfc": "RFC",
+      "applicant": "Applicant",
+      "state": "Status",
+      "submitted": "Submitted",
+      "reviewer": "Reviewer",
+      "counts": "{{branches}} branches · {{employees}} employees",
+      "staleData": "We couldn't refresh the list; showing the last load.",
+      "previous": "Previous",
+      "next": "Next",
+      "total_one": "{{count}} application",
+      "total_other": "{{count}} applications"
+    },
+    "sections": {
+      "COMPANY": "Company",
+      "LEGAL_REPRESENTATIVE": "Legal representative",
+      "BRANCHES": "Branches",
+      "BANK": "Bank details",
+      "EMPLOYEES": "Employees",
+      "DOCUMENTS": "Documents",
+      "CONSENTS": "Consents",
+      "OTHER": "Other"
+    },
+    "fields": {
+      "personType": "Person type",
+      "legalName": "Legal name",
+      "tradeName": "Trade name",
+      "rfc": "RFC",
+      "taxRegime": "Tax regime",
+      "fiscalAddress": "Fiscal address",
+      "invoiceEmail": "Invoicing email",
+      "scianCode": "SCIAN code",
+      "website": "Website",
+      "socialLinks": "Social links",
+      "deedNumber": "Deed number",
+      "notary": "Notary",
+      "deedDate": "Deed date",
+      "mercantileFolio": "Mercantile folio",
+      "name": "Name",
+      "curp": "CURP",
+      "birthDate": "Date of birth",
+      "position": "Position",
+      "email": "Email",
+      "mobilePhone": "Mobile phone",
+      "idDocument": "ID document",
+      "powerDeed": "Power of attorney number",
+      "powerDate": "Power of attorney date",
+      "address": "Address",
+      "phone": "Phone",
+      "schedule": "Hours",
+      "pickup": "In-store pickup",
+      "delivery": "Home delivery",
+      "deliveryFee": "Delivery fee",
+      "freeDeliveryThreshold": "Free delivery from",
+      "sanitaryPermit": "Sanitary permit",
+      "bankName": "Bank",
+      "clabe": "CLABE",
+      "resolvedBank": "CLABE bank",
+      "accountHolder": "Account holder",
+      "role": "Role",
+      "worksAt": "Works at",
+      "vehicle": "Vehicle",
+      "driverLicense": "Driver's license"
+    },
+    "documents": {
+      "help": "Every time you open a document it is logged. The link lasts 5 minutes.",
+      "issuedOn": "issued on {{date}}",
+      "viewLabel": "View document: {{document}}",
+      "view": "View",
+      "opening": "Opening…"
+    },
+    "checklist": {
+      "title": "Review checklist",
+      "help": "For your own help only: it is not saved or sent.",
+      "rfc": "The RFC matches the tax status certificate",
+      "holder": "The CLABE holder matches the company",
+      "id": "The ID is still valid",
+      "permit": "Valid COFEPRIS notice or municipal license: {{branch}}",
+      "progress": "{{done}} of {{total}} checked"
+    },
+    "history": {
+      "title": "Status history",
+      "by": "By {{name}}",
+      "byApplicant": "By the applicant"
+    },
+    "detail": {
+      "loading": "Loading application…",
+      "submitted": "Submitted: {{date}}",
+      "reviewer": "Reviewer: {{name}}"
+    },
+    "actions": {
+      "start": "Start review",
+      "starting": "Starting…",
+      "requestChanges": "Request changes",
+      "reject": "Reject",
+      "approve": "Approve",
+      "completeApproval": "Finish setup"
+    },
+    "changes": {
+      "title": "Request changes",
+      "help": "The applicant receives these reasons by email and can fix and resubmit the application.",
+      "reasonN": "Reason {{number}}",
+      "section": "Section",
+      "field": "Field (optional)",
+      "message": "What needs to change",
+      "remove": "Remove reason {{number}}",
+      "add": "Add another reason",
+      "send": "Send change request"
+    },
+    "reject": {
+      "title": "Reject application",
+      "help": "The application is closed and the applicant receives the reason by email. They can start another one with the same email.",
+      "reason": "Reason for rejection",
+      "confirm": "Reject application"
+    },
+    "approve": {
+      "title": "Approve application",
+      "intro": "Approving creates the following:",
+      "stores_one": "{{count}} branch",
+      "stores_other": "{{count}} branches",
+      "owner": "The OWNER account of {{name}} ({{email}}), who will choose a password with their invitation.",
+      "ownerExisting": "That email already has an account: no other is created and the invitation adds the role and the branches.",
+      "invitations_one": "{{count}} employee invitation (valid for 7 days).",
+      "invitations_other": "{{count}} employee invitations (valid for 7 days).",
+      "employeesExisting": "Some emails already have an account: they are not duplicated.",
+      "inactive": "Branches are created inactive.",
+      "hasWarnings_one": "The application has {{count}} warning: review it before approving.",
+      "hasWarnings_other": "The application has {{count}} warnings: review them before approving.",
+      "confirm": "Approve and create"
+    },
+    "approved": {
+      "done_one": "Application approved: {{count}} branch was created.",
+      "done_other": "Application approved: {{count}} branches were created.",
+      "incomplete": "Application approved, but the setup was left half done. Use \"Finish setup\" to complete it."
+    },
+    "notices": {
+      "OWNER_EXISTING_ACCOUNT": "The owner's email ({{email}}) already had an account: it was not duplicated and their invitation adds the role and the branches.",
+      "EMPLOYEE_EXISTING_ACCOUNT": "The employee email {{email}} already had an account: it was not duplicated and their invitation adds the role and the branches.",
+      "EMAIL_DELIVERY_FAILED": "The email to {{email}} could not be sent. Their invitation has to be resent.",
+      "generic": "There is a notice about the setup."
+    },
+    "warnings": {
+      "title": "Warnings to consider",
+      "generic": "Check this detail of the application.",
+      "DOCUMENT_EXPIRED": "The tax status certificate is more than 90 days old.",
+      "APPLICANT_HAS_ACCOUNT": "The representative's email already has an account: approving does not create another.",
+      "EMPLOYEE_HAS_ACCOUNT": "An employee email already has an account ({{field}}).",
+      "RFC_ALREADY_APPROVED": "Another approved application has the same RFC.",
+      "EMPLOYEE_BRANCHES_PRUNED": "An employee lost branches that no longer exist ({{field}}).",
+      "DOCUMENTS_DROPPED": "A document that no longer applies was deleted ({{field}})."
+    },
+    "errors": {
+      "emailRepresentative": "The representative's email belongs to a deactivated account. Reactivate it or ask for another email before approving.",
+      "emailEmployee": "The email of employee {{number}} belongs to a deactivated account. Reactivate it or ask for another email before approving."
+    }
+  },
   "adminUsers": {
     "kicker": "PICKAROO OPERATIONS",
     "title": "Users and roles",
@@ -763,7 +946,8 @@
       "reportes": "See sales and demand.",
       "sucursales": "Create and edit stores.",
       "usuarios": "Assign roles and stores to users.",
-      "auditoria": "Review the change log."
+      "auditoria": "Review the change log.",
+      "solicitudes-tiendas": "Review, approve or reject store sign-up applications."
     }
   },
   "leaveGuard": {
@@ -818,6 +1002,9 @@
     "INVALID_DAY_FORMAT": "The day must use the format YYYY-MM-DD.",
     "DUPLICATE_VALUE": "A record with that value already exists.",
     "EMAIL_ALREADY_REGISTERED": "There is already a user with that email.",
+    "APPLICATION_NOT_FOUND": "The application no longer exists.",
+    "APPLICATION_INVALID_TRANSITION": "The application changed status while you were viewing it. We refreshed it.",
+    "DOCUMENT_NOT_UPLOADED": "That document has not been uploaded.",
     "ITEM_UNAVAILABLE": "The item {{name}} is not available.",
     "ITEM_WITHOUT_STORE": "The item {{name}} does not belong to any store.",
     "PACKAGE_SIZE_OUT_OF_RANGE": "A package must have between {{min}} and {{max}} products.",
@@ -882,7 +1069,8 @@
     "reportes": "Reports",
     "sucursales": "Branches",
     "usuarios": "Users",
-    "auditoria": "Audit"
+    "auditoria": "Audit",
+    "solicitudes-tiendas": "Store applications"
   },
   "stores": {
     "label": "Store",
