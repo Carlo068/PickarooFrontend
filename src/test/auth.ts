@@ -33,6 +33,7 @@ const ownerSucursal = group('sucursal', 'Sucursal', 2, [
   leaf('inventario', 'Inventario', 2, '/sucursal/inventario'),
   leaf('personal', 'Mi personal', 3, '/sucursal/personal'),
   leaf('sucursales-owner', 'Configuración de sucursal', 4, '/sucursal/sucursales'),
+  leaf('pagos', 'Pagos', 5, '/sucursal/pagos'),
 ])
 const reparto = group('reparto', 'Reparto', 3, [leaf('entregas', 'Entregas', 1, '/reparto/entregas')])
 const adminItems = [

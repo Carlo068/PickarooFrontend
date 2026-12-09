@@ -2,7 +2,7 @@ import { graphql } from '../gql'
 
 export const CartDetails = graphql(`
   fragment ShopperCartDetails on Cart {
-    store { id name deliveryFee freeDeliveryThreshold }
+    store { id name deliveryFee freeDeliveryThreshold acceptsCardPayments }
     itemCount
     items { available quantity product { id name imageUrl } package { id name imageUrl } }
     unavailable { productId packageId name quantity reason availableQuantity }
@@ -60,7 +60,7 @@ export const ClearCart = graphql(`
 export const CheckoutCart = graphql(`
   mutation SubmitShopperCheckout($input: CheckoutCartInput!) {
     checkoutCart(input: $input) {
-      id number mode status total deliveryFee
+      id number mode status total deliveryFee paymentMethod paymentStatus checkoutUrl
     }
   }
 `)

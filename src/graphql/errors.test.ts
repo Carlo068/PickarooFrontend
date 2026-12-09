@@ -16,6 +16,8 @@ const CODES = [
   'PACKAGE_STORE_MISMATCH', 'ITEM_UNAVAILABLE', 'INSUFFICIENT_STOCK', 'ITEM_WITHOUT_STORE', 'STORE_INACTIVE', 'INVALID_ORDER_STATUS',
   'ORDER_ALREADY_IN_STATUS', 'INVALID_STATUS_TRANSITION', 'PICKUP_CANNOT_BE_DELIVERED', 'UNKNOWN_ROLE', 'ROLE_GRAPH_NODE_NOT_FOUND',
   'USER_NOT_ASSIGNED_TO_STORE', 'INTERNAL_SERVER_ERROR', 'BAD_USER_INPUT',
+  'ORDER_NOT_AWAITING_PAYMENT', 'PAYMENT_NOT_AUTHORIZED', 'PAYMENT_REFUND_FAILED', 'PAYMENT_ACCOUNT_REQUIRED', 'PAYMENT_ACCOUNT_OWNER_CHANGED',
+  'CARD_PAYMENTS_UNAVAILABLE', 'PAYMENT_CAPTURE_FAILED',
   'INVITATION_NOT_FOUND', 'INVITATION_EXPIRED', 'INVITATION_USED', 'INVITATION_ACCOUNT_EXISTS', 'INVITATION_EMAIL_MISMATCH', 'INVITATION_ROLE_CONFLICT', 'INVITATION_STORE_OWNER_CHANGED',
 ]
 const FORBIDDEN_REASONS = [
@@ -38,6 +40,33 @@ describe('API error messages', () => {
     expect(errorKey(failure('FORBIDDEN', { reason: 'STORE_NOT_ASSIGNED' }))).toBe('errors.FORBIDDEN_STORE_NOT_ASSIGNED')
     expect(errorKey(failure('FORBIDDEN', { reason: 'SOMETHING_NEW' }))).toBe('errors.FORBIDDEN')
     expect(errorKey(failure('FORBIDDEN'))).toBe('errors.FORBIDDEN')
+  })
+
+  it('refines the payment errors by their reason or service, falling back to the plain text', () => {
+    for (const reason of ['ACCOUNT_NOT_READY', 'OWNER_CHANGED', 'BELOW_MINIMUM']) {
+      expect(errorKey(failure('CARD_PAYMENTS_UNAVAILABLE', { reason }))).toBe(`errors.CARD_PAYMENTS_UNAVAILABLE_${reason}`)
+    }
+    for (const reason of ['AUTHORIZATION_EXPIRED', 'DECLINED']) {
+      expect(errorKey(failure('PAYMENT_CAPTURE_FAILED', { reason }))).toBe(`errors.PAYMENT_CAPTURE_FAILED_${reason}`)
+    }
+    expect(errorKey(failure('SERVICE_UNAVAILABLE', { service: 'PAYMENTS' }))).toBe('errors.SERVICE_UNAVAILABLE_PAYMENTS')
+    expect(errorKey(failure('SERVICE_UNAVAILABLE', { service: 'SESSIONS' }))).toBe('errors.SERVICE_UNAVAILABLE')
+    expect(errorKey(failure('CARD_PAYMENTS_UNAVAILABLE', { reason: 'SOMETHING_NEW' }))).toBe('errors.CARD_PAYMENTS_UNAVAILABLE')
+    expect(errorKey(failure('PAYMENT_CAPTURE_FAILED'))).toBe('errors.PAYMENT_CAPTURE_FAILED')
+  })
+
+  it('has every payment text in both languages and fills the minimum amount without showing the API message', async () => {
+    for (const texts of [es, en]) {
+      const errors = texts.errors as Record<string, string>
+      for (const key of ['SERVICE_UNAVAILABLE_PAYMENTS', 'CARD_PAYMENTS_UNAVAILABLE_ACCOUNT_NOT_READY', 'CARD_PAYMENTS_UNAVAILABLE_OWNER_CHANGED', 'CARD_PAYMENTS_UNAVAILABLE_BELOW_MINIMUM', 'PAYMENT_CAPTURE_FAILED_AUTHORIZATION_EXPIRED', 'PAYMENT_CAPTURE_FAILED_DECLINED']) {
+        expect(errors[key], key).toBeTruthy()
+      }
+    }
+    const below = failure('CARD_PAYMENTS_UNAVAILABLE', { reason: 'BELOW_MINIMUM', minimumAmount: 10 })
+    expect(errorMessage(below)).toBe('El pago con tarjeta requiere un pedido de al menos 10 MXN. Agrega productos o paga en la sucursal.')
+    expect(errorMessage(below)).not.toContain('Mensaje interno')
+    await i18n.changeLanguage('en')
+    expect(errorMessage(below)).toBe('Card payments need an order of at least 10 MXN. Add items or pay at the store.')
   })
 
   it('fills the structured fields into the text, in both languages', async () => {

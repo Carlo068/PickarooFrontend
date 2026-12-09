@@ -25,6 +25,8 @@ export interface FakeOrder {
   discountTotal: number
   deliveryFee: number
   total: number
+  paymentMethod: string
+  paymentStatus: string
   notes: string | null
   user: { __typename: string; id: string; name: string; email: string }
   store: { __typename: string; id: string; name: string }
@@ -61,6 +63,8 @@ export function makeOrder(n: number, overrides: Partial<FakeOrder> = {}): FakeOr
     discountTotal: 0,
     deliveryFee: 0,
     total: 200,
+    paymentMethod: 'CASH',
+    paymentStatus: 'NOT_REQUIRED',
     notes: null,
     user: { __typename: 'User', id: 'c1', name: `Cliente ${n}`, email: `cliente${n}@demo.mx` },
     store: stores.centro,
