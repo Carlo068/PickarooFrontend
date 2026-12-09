@@ -11,6 +11,7 @@ import { formatDateTime, formatMoney, formatRelativeTime } from '../../../format
 import type { OrderStatus } from '../../../gql/graphql'
 import { errorCodes, errorMessage } from '../../../graphql/errors'
 import { CancelOrderMutation, OrderQuery, UpdateOrderStatusMutation } from '../../../graphql/operations'
+import PaymentLabel from './PaymentLabel'
 import Separator from './Separator'
 import StatusBadge from './StatusBadge'
 
@@ -189,6 +190,8 @@ function OrderDetail({ id, search, asPage, onChanged }: OrderDetailProps) {
         <dd>{order.store.name}</dd>
         <dt className="text-body">{t('orders.columns.mode')}</dt>
         <dd>{t(`orders.mode.${order.mode}`)}</dd>
+        <dt className="text-body">{t('orders.detail.payment')}</dt>
+        <dd><PaymentLabel method={order.paymentMethod} status={order.paymentStatus} /></dd>
         <dt className="text-body">{t('orders.detail.customer')}</dt>
         <dd>{order.user.name}<br /><span className="text-body">{order.user.email}</span></dd>
         {order.deliveryAddress && (

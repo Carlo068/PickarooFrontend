@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { RELATIVE_TICK_MS, useNow } from '../../../dashboard/orders/usePolling'
 import type { OrderRow } from '../../../dashboard/orders/useOrderList'
 import { formatDateTime, formatMoney, formatRelativeTime } from '../../../format'
+import PaymentLabel from './PaymentLabel'
 import Separator from './Separator'
 import StatusBadge from './StatusBadge'
 
@@ -48,7 +49,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               </span>
               <span className="text-sm">{row.user.name}</span>
               <span className="text-sm text-body">
-                {t(`orders.mode.${row.mode}`)}<Separator />{t('orders.itemCount', { count: row.items.length })}
+                {t(`orders.mode.${row.mode}`)}<Separator />{t('orders.itemCount', { count: row.items.length })}<Separator /><PaymentLabel method={row.paymentMethod} status={row.paymentStatus} />
                 {showStore && (
                   <>
                     <Separator />
@@ -78,6 +79,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
             {showStore && <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.store')}</th>}
             <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.mode')}</th>
             <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.status')}</th>
+            <th className="px-3 py-2 font-medium" scope="col">{t('orders.columns.payment')}</th>
             <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.items')}</th>
             <th className="px-3 py-2 text-right font-medium" scope="col">{t('orders.columns.total')}</th>
           </tr>
@@ -102,6 +104,7 @@ function OrdersList({ rows, showStore, asTable, selectedId, search }: OrdersList
               {showStore && <td className="px-3 py-2">{row.store.name}</td>}
               <td className="px-3 py-2 whitespace-nowrap">{t(`orders.mode.${row.mode}`)}</td>
               <td className="px-3 py-2"><StatusBadge status={row.status} /></td>
+              <td className="px-3 py-2 whitespace-nowrap"><PaymentLabel method={row.paymentMethod} status={row.paymentStatus} /></td>
               <td className="px-3 py-2 text-right whitespace-nowrap">{t('orders.itemCount', { count: row.items.length })}</td>
               <td className="px-3 py-2 text-right font-medium whitespace-nowrap">{formatMoney(row.total, language)}</td>
             </tr>

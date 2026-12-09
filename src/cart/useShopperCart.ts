@@ -1,6 +1,8 @@
 import { useApolloClient, useQuery } from '@apollo/client/react'
-import { useRef, useState } from 'react'
-import { hasErrorCode } from '../graphql/errors'
+import { useEffect, useRef, useState } from 'react'
+import { errorExtensions, hasErrorCode } from '../graphql/errors'
+import { externalUrl, redirectToExternal } from '../payments/redirect'
+import type { PaymentChoice } from './PaymentMethodSelector'
 import { useFragment } from '../gql'
 import type { ShopperCartQuery } from '../gql/graphql'
 import { AddProduct, AddShoppingList, CartDetails, ChangeQuantity, ClearCart, ReadCart, RemoveLine, CheckoutCart, ReviewCart } from './operations'
@@ -24,10 +26,29 @@ export function useShopperCart(signedIn: boolean) {
   const [reviewed, setReviewed] = useState(false)
   const [mode, setMode] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [checkoutError, setCheckoutError] = useState<Error>()
-  const [completedOrder, setCompletedOrder] = useState<{ id: string; number: string; total: number }>()
+  const [completedOrder, setCompletedOrder] = useState<{ id: string; number: string; total: number; awaitingPayment?: boolean }>()
+  const [chosenPayment, setChosenPayment] = useState<PaymentChoice>('CASH')
+  const [redirecting, setRedirecting] = useState(false)
   const idempotencyKey = useRef(crypto.randomUUID())
+  // What the current key was issued for (mode, address, quote, method): another purchase needs another key.
+  const keyScope = useRef('')
+  const newKey = () => { idempotencyKey.current = crypto.randomUUID() }
+
+  // Coming back to the page (the browser's Back from Stripe, possibly from the back/forward cache) ends the redirect.
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => { if (event.persisted) setRedirecting(false) }
+    const visible = () => { if (!document.hidden) setRedirecting(false) }
+    window.addEventListener('pageshow', back)
+    document.addEventListener('visibilitychange', visible)
+    return () => {
+      window.removeEventListener('pageshow', back)
+      document.removeEventListener('visibilitychange', visible)
+    }
+  }, [])
   const lock = useRef(false)
   const cart = useFragment(CartDetails, snapshot ?? query.data?.cart)
+  // Card only counts while the store takes it; if that changes under the shopper the choice falls back to cash.
+  const paymentMethod: PaymentChoice = chosenPayment === 'CARD' && cart?.store?.acceptsCardPayments ? 'CARD' : 'CASH'
 
   async function update(operation: () => Promise<Snapshot | undefined | null>) {
     if (!signedIn || lock.current || query.loading) return
@@ -36,6 +57,8 @@ export function useShopperCart(signedIn: boolean) {
     setReviewed(false)
     setCompletedOrder(undefined)
     setFailure(undefined)
+    // The cart's contents may change: the order of an earlier card checkout (old items, old total) must not be replayed.
+    newKey()
     try {
       const result = await operation()
       if (!result) throw new Error('Missing cart response')
@@ -56,7 +79,10 @@ export function useShopperCart(signedIn: boolean) {
   }
 
   return {
-    cart, reviewed, mode, checkoutError, completedOrder, setMode(value: 'PICKUP' | 'DELIVERY') { setMode(value); setReviewed(false); setCheckoutError(undefined); setCompletedOrder(undefined) }, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
+    cart, reviewed, mode, checkoutError, completedOrder, paymentMethod, redirecting,
+    // A new method is a different purchase, so it gets its own idempotency key.
+    setPaymentMethod(value: PaymentChoice) { setChosenPayment(value); newKey(); setCheckoutError(undefined) },
+    setMode(value: 'PICKUP' | 'DELIVERY') { setMode(value); newKey(); setReviewed(false); setCheckoutError(undefined); setCompletedOrder(undefined) }, busy: query.loading || pending, error: failure ?? (snapshot ? undefined : query.error),
     retry: () => update(readCurrent),
     async review() {
       let ready = false
@@ -72,18 +98,44 @@ export function useShopperCart(signedIn: boolean) {
       lock.current = true
       setPending(true)
       setCheckoutError(undefined)
+      const scope = [mode, mode === 'DELIVERY' ? addressId : '', cart.quote.quoteId, paymentMethod].join('|')
+      if (keyScope.current && keyScope.current !== scope) newKey()
+      keyScope.current = scope
       try {
         const { data } = await client.mutate({
           mutation: CheckoutCart,
-          variables: { input: { mode, storeId: cart.store?.id, addressId: mode === 'DELIVERY' ? addressId : undefined, quoteId: cart.quote.quoteId, idempotencyKey: idempotencyKey.current } },
+          variables: { input: {
+            mode, storeId: cart.store?.id, addressId: mode === 'DELIVERY' ? addressId : undefined, quoteId: cart.quote.quoteId, idempotencyKey: idempotencyKey.current,
+            paymentMethod, ...(paymentMethod === 'CARD' ? { cardFlow: 'HOSTED_CHECKOUT' as const } : {}),
+          } },
           fetchPolicy: 'no-cache',
         })
         if (!data?.checkoutCart) throw new Error('Checkout returned no order')
+        if (paymentMethod === 'CARD') {
+          // The order waits for its payment and the cart stays until the card is authorized. The key is kept: a repeat
+          // (the browser's back button) gets the same order and payment page instead of a second order.
+          const url = externalUrl(data.checkoutCart.checkoutUrl)
+          if (url) {
+            setRedirecting(true)
+            redirectToExternal(url)
+          } else {
+            setCompletedOrder({ id: data.checkoutCart.id, number: data.checkoutCart.number, total: data.checkoutCart.total, awaitingPayment: true })
+          }
+          return
+        }
         setCompletedOrder({ id: data.checkoutCart.id, number: data.checkoutCart.number, total: data.checkoutCart.total })
-        idempotencyKey.current = crypto.randomUUID()
+        newKey()
         setSnapshot(await readCurrent())
       } catch (error) {
         setCheckoutError(error instanceof Error ? error : new Error('Checkout failed'))
+        // The card order never got a payment page (or was cancelled and its stock released, so the cart still has its items):
+        // repeating the key would answer ORDER_NOT_AWAITING_PAYMENT, so the next try is a new purchase.
+        const paymentsDown = errorExtensions(error).some((extensions) => extensions.code === 'SERVICE_UNAVAILABLE' && extensions.service === 'PAYMENTS')
+        if (paymentMethod === 'CARD' && (paymentsDown || hasErrorCode(error, 'CARD_PAYMENTS_UNAVAILABLE') || hasErrorCode(error, 'ORDER_NOT_AWAITING_PAYMENT'))) {
+          newKey()
+          const current = await readCurrent().catch(() => undefined)
+          if (current) setSnapshot(current)
+        }
       } finally {
         lock.current = false
         setPending(false)

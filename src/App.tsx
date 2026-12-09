@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
@@ -31,6 +31,7 @@ const ApplicationReviewPage = lazy(() => import('./pages/dashboard/applications/
 const DeliveriesPage = lazy(() => import('./pages/dashboard/deliveries/DeliveriesPage'))
 const StoreStaffPage = lazy(() => import('./pages/dashboard/stores/StoreStaffPage'))
 const PickupConfigPage = lazy(() => import('./pages/dashboard/stores/PickupConfigPage'))
+const PaymentsPage = lazy(() => import('./pages/dashboard/payments/PaymentsPage'))
 const StoreApplicationPage = lazy(() => import('./pages/storeApplication/StoreApplicationPage'))
 const StoreApplicationStatusPage = lazy(() => import('./pages/storeApplication/StoreApplicationStatusPage'))
 const LegalTextPage = lazy(() => import('./pages/storeApplication/LegalTextPage'))
@@ -55,10 +56,17 @@ const BUILT_SCREENS: Record<string, { path: string; element: ReactNode }> = {
   sucursales: { path: 'admin/sucursales', element: <Suspense fallback={<DashboardLoading />}><AdminStoresPage /></Suspense> },
   personal: { path: 'sucursal/personal', element: <Suspense fallback={<DashboardLoading />}><StoreStaffPage /></Suspense> },
   'sucursales-owner': { path: 'sucursal/sucursales', element: <Suspense fallback={<DashboardLoading />}><PickupConfigPage /></Suspense> },
+  pagos: { path: 'sucursal/pagos', element: <Suspense fallback={<DashboardLoading />}><PaymentsPage /></Suspense> },
   usuarios: { path: 'admin/usuarios', element: <Suspense fallback={<DashboardLoading />}><AdminUsersPage /></Suspense> },
   auditoria: { path: 'admin/auditoria', element: <Suspense fallback={<DashboardLoading />}><AdminAuditPage /></Suspense> },
   'solicitudes-tiendas': { path: 'admin/solicitudes/:id?', element: <Suspense fallback={<DashboardLoading />}><ApplicationReviewPage /></Suspense> },
   entregas: { path: 'reparto/entregas', element: <Suspense fallback={<DashboardLoading />}><DeliveriesPage /></Suspense> },
+}
+
+/** Keeps the query string (if any) when sending the owner to the payments screen inside the dashboard. */
+function PaymentsReturnRedirect() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/app/sucursal/pagos', search }} replace />
 }
 
 function App() {
@@ -74,6 +82,8 @@ function App() {
         <Route path="/reset-password" element={<PasswordRecoveryPage />} />
         <Route path="/registrar-tienda" element={<Suspense fallback={<PublicLoading />}><StoreApplicationPage /></Suspense>} />
         <Route path="/registrar-tienda/estado" element={<Suspense fallback={<PublicLoading />}><StoreApplicationStatusPage /></Suspense>} />
+        {/* Where Stripe sends an owner back (the dashboard link's refresh URL); the screen lives under /app. */}
+        <Route path="/sucursal/pagos" element={<PaymentsReturnRedirect />} />
         <Route path="/invitacion/:token" element={<InvitationPage />} />
         <Route path="/legal/:kind" element={<Suspense fallback={<PublicLoading />}><LegalTextPage /></Suspense>} />
         <Route path="/cuenta" element={<RequireShopperAuth><ShopperAccountPage /></RequireShopperAuth>} />

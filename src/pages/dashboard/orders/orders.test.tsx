@@ -56,7 +56,7 @@ describe('list', () => {
     expect(api.calls.list.every((vars) => vars.storeId === 's1')).toBe(true)
 
     const headers = within(screen.getByRole('table')).getAllByRole('columnheader').map((h) => h.textContent)
-    expect(headers).toEqual(['Pedido', 'Hecho', 'Cliente', 'Modalidad', 'Estado', 'Artículos', 'Total'])
+    expect(headers).toEqual(['Pedido', 'Hecho', 'Cliente', 'Modalidad', 'Estado', 'Pago', 'Artículos', 'Total'])
     const row = screen.getByRole('row', { name: /PK-0002/ })
     expect(within(row).getByText('Cliente 2')).toBeInTheDocument()
     expect(within(row).getByText('A domicilio')).toBeInTheDocument()

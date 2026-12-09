@@ -6,11 +6,12 @@ import { Link, useLocation } from 'react-router'
 import { formatMoney } from '../format'
 import { errorMessage } from '../graphql/errors'
 import { ShopperAddressesQuery } from '../graphql/operations'
+import { PaymentMethodSelector } from './PaymentMethodSelector'
 import type { useShopperCart } from './useShopperCart'
 import { CatalogImage } from '../components/CatalogImage'
 import { StoreIcon } from '../components/StoreIcon'
 
-/** One card of the checkout column (items, fulfilment and, later, the payment method). */
+/** One card of the checkout column (items, fulfilment and payment method). */
 function CheckoutSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-canvas-soft bg-canvas p-4 md:p-6" aria-labelledby={id}>
@@ -47,7 +48,7 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
   const hasItems = !!cart && cart.itemCount !== 0
   // The quote is shown only when it matches the chosen mode; with no quote there is nothing pending to show.
   const quote = cart?.quote && cart.quote.mode === state.mode ? cart.quote : null
-  const canCheckout = !busy && ready && !(state.mode === 'DELIVERY' && (!addressId || addressesQuery.loading || !!addressesQuery.error))
+  const canCheckout = !busy && !state.redirecting && ready && !(state.mode === 'DELIVERY' && (!addressId || addressesQuery.loading || !!addressesQuery.error))
   return (
     <section id="carrito" className="scroll-mt-40 bg-canvas-softer" aria-labelledby="cart-heading">
       <div className="page-container py-10 md:py-14">
@@ -56,7 +57,9 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
           {busy && <p role="status" className="flex items-center gap-2 text-sm text-body"><span className="spinner" aria-hidden="true" />{t('cart.updating')}</p>}
         </div>
         {error && <div role="alert" className="notice notice-negative mb-4 flex flex-wrap items-center justify-between gap-3"><span>{errorMessage(error)}</span><button type="button" disabled={busy} onClick={state.retry}>{t('catalog.retry')}</button></div>}
-        {state.completedOrder && <p role="status" className="notice notice-positive mb-4">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>}
+        {state.completedOrder && (state.completedOrder.awaitingPayment
+          ? <p role="status" className="notice notice-warning mb-4">{t('cart.awaitingPayment', { number: state.completedOrder.number })} <Link className="font-medium underline underline-offset-4" to={`/mis-pedidos/${state.completedOrder.id}`}>{t('cart.viewOrder')}</Link></p>
+          : <p role="status" className="notice notice-positive mb-4">{t('cart.orderConfirmed', { number: state.completedOrder.number, total: formatMoney(state.completedOrder.total, i18n.language) })}</p>)}
 
         {cart?.itemCount === 0 && <section className="mx-auto grid max-w-xl justify-items-center rounded-2xl bg-canvas px-6 py-12 text-center" role="status" aria-labelledby="cart-empty-title">
           <span className="grid size-16 place-items-center rounded-full bg-canvas-soft text-text" aria-hidden="true">
@@ -111,7 +114,9 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
                 </label>}
               </div>}
             </CheckoutSection>
-            {/* PIC-167: the "Payment method" CheckoutSection (cash / card) goes here, after fulfilment. */}
+            <CheckoutSection id="cart-payment-heading" title={t('cart.payment.title')}>
+              <PaymentMethodSelector value={state.paymentMethod} onChange={state.setPaymentMethod} acceptsCard={!!cart.store?.acceptsCardPayments} disabled={busy || state.redirecting} />
+            </CheckoutSection>
           </div>
 
           {/* Desktop: one sticky summary card holding the CTA. Mobile: `contents`, so the CTA bar sticks to the bottom of the whole cart. */}
@@ -127,10 +132,11 @@ export function CartPanel({ state }: { state: ReturnType<typeof useShopperCart> 
               {cart?.quote && !quote && <p role="status" className="mt-4 text-sm text-body">{t('cart.requoteForMode')}</p>}
               {cart?.quoteError && <p role="alert" className="notice notice-negative mt-4">{t('cart.quoteFailed')}</p>}
               {state.reviewed && <p role="status" className={`notice mt-4 ${ready ? 'notice-positive' : 'notice-warning'}`}>{t(ready ? 'cart.reviewed' : 'cart.needsReview')}</p>}
+              {state.redirecting && <p role="status" className="notice mt-4 bg-canvas-soft">{t('cart.redirecting')}</p>}
               {state.checkoutError && <p role="alert" className="notice notice-negative mt-4">{t('cart.checkoutFailed')} {errorMessage(state.checkoutError)}</p>}
             </section>
             <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-canvas-soft bg-canvas px-4 py-3 shadow-l2 sm:flex-row-reverse md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mt-6 lg:flex-col lg:border-0 lg:p-0 lg:shadow-none">
-              {state.reviewed && <button type="button" className="btn-primary btn-lg flex-1" disabled={!canCheckout} onClick={() => state.checkout(addressId)}>{t('cart.checkout')}</button>}
+              {state.reviewed && <button type="button" className="btn-primary btn-lg flex-1" disabled={!canCheckout} onClick={() => state.checkout(addressId)}>{t(state.paymentMethod === 'CARD' ? 'cart.checkoutCard' : 'cart.checkout')}</button>}
               <button type="button" className={`${state.reviewed ? 'btn-secondary' : 'btn-primary btn-lg'} flex-1`} disabled={busy} onClick={state.review}>{t('cart.review')}</button>
             </div>
           </div>
