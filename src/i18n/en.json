@@ -681,6 +681,7 @@
   },
   "applicationReview": {
     "kicker": "STORE ONBOARDING",
+    "interior": "unit {{number}}",
     "description": "Review store applications: check their data and documents, request changes, reject or approve.",
     "retry": "Retry",
     "back": "Back to the list",
@@ -775,7 +776,8 @@
       "issuedOn": "issued on {{date}}",
       "viewLabel": "View document: {{document}}",
       "view": "View",
-      "opening": "Opening…"
+      "opening": "Opening…",
+      "badUrl": "The document could not be opened: the link is not secure."
     },
     "checklist": {
       "title": "Review checklist",

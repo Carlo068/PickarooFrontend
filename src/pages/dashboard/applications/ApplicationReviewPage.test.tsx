@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { errorResponse, sessionHandler, storeSession } from '../../../test/auth'
 import { gateway } from '../../../test/fixtures'
@@ -307,4 +307,105 @@ it('offers to finish an approval that was left half done', async () => {
     status: 'APPROVED', approval: { __typename: 'StoreApplicationApproval', startedAt: '2026-12-02T10:00:00.000Z', completedAt: null, complete: false, storeIds: ['s1'], ownerUserId: null, ownerExistingAccount: false },
   }) } })))
   expect(await screen.findByRole('button', { name: 'Completar el alta' })).toBeInTheDocument()
+})
+
+it('blocks a direct visit to an application without the review permission', async () => {
+  server.use(sessionHandler('staff'))
+  renderApp('/app/admin/solicitudes/a1')
+  expect(await screen.findByText('No tienes permiso para ver esta página')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Abarrotes Ana' })).not.toBeInTheDocument()
+})
+
+it('keeps the stale-status message visible after the reload brings a status without actions', async () => {
+  const user = userEvent.setup()
+  let loads = 0
+  open('/app/admin/solicitudes/a1',
+    gateway.query('StoreApplicationReview', () => {
+      loads += 1
+      return HttpResponse.json({ data: { storeApplication: review(loads > 1 ? { status: 'REJECTED' } : { status: 'IN_REVIEW' }) } })
+    }),
+    gateway.mutation('RejectStoreApplication', () => errorResponse('APPLICATION_INVALID_TRANSITION', { from: 'REJECTED', to: 'REJECTED' })))
+
+  await user.click(await screen.findByRole('button', { name: 'Rechazar' }))
+  const dialog = await screen.findByRole('dialog')
+  await user.type(within(dialog).getByLabelText('Motivo del rechazo'), 'Duplicada')
+  await user.click(within(dialog).getByRole('button', { name: 'Rechazar solicitud' }))
+  expect(await screen.findByText('La solicitud cambió de estado mientras la veías. La actualizamos.')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument())
+  expect(screen.getByText('La solicitud cambió de estado mientras la veías. La actualizamos.')).toBeInTheDocument()
+})
+
+it('keeps the newest known status when the reload fails', async () => {
+  const user = userEvent.setup()
+  let loads = 0
+  open('/app/admin/solicitudes/a1',
+    gateway.query('StoreApplicationReview', () => {
+      loads += 1
+      return loads === 1 ? HttpResponse.json({ data: { storeApplication: review() } }) : errorResponse('SERVICE_UNAVAILABLE')
+    }),
+    gateway.mutation('StartStoreApplicationReview', () => HttpResponse.json({ data: { startStoreApplicationReview: inReview() } })),
+    gateway.mutation('RejectStoreApplication', () => errorResponse('APPLICATION_INVALID_TRANSITION', { from: 'APPROVED', to: 'REJECTED' })))
+
+  await user.click(await screen.findByRole('button', { name: 'Tomar en revisión' }))
+  await user.click(await screen.findByRole('button', { name: 'Rechazar' }))
+  const dialog = await screen.findByRole('dialog')
+  await user.type(within(dialog).getByLabelText('Motivo del rechazo'), 'Duplicada')
+  await user.click(within(dialog).getByRole('button', { name: 'Rechazar solicitud' }))
+  await waitFor(() => expect(loads).toBe(2))
+  expect(await screen.findByRole('button', { name: 'Aprobar' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Tomar en revisión' })).not.toBeInTheDocument()
+})
+
+it('disables the approve confirmation while the request is in flight', async () => {
+  const user = userEvent.setup()
+  open('/app/admin/solicitudes/a1',
+    gateway.query('StoreApplicationReview', () => HttpResponse.json({ data: { storeApplication: inReview() } })),
+    gateway.mutation('ApproveStoreApplication', async () => {
+      await delay(300)
+      return errorResponse('SERVICE_UNAVAILABLE')
+    }))
+  await user.click(await screen.findByRole('button', { name: 'Aprobar' }))
+  const dialog = await screen.findByRole('dialog')
+  await user.click(within(dialog).getByRole('button', { name: 'Aprobar y crear' }))
+  const sending = await within(dialog).findByRole('button', { name: 'Enviando…' })
+  expect(sending).toBeDisabled()
+  expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+  await user.keyboard('{Escape}')
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+})
+
+it('moves focus into the dialog, traps Tab, closes with Escape and returns focus to the trigger', async () => {
+  const user = userEvent.setup()
+  open('/app/admin/solicitudes/a1', gateway.query('StoreApplicationReview', () => HttpResponse.json({ data: { storeApplication: inReview() } })))
+  const trigger = await screen.findByRole('button', { name: 'Rechazar' })
+  await user.click(trigger)
+  const dialog = await screen.findByRole('dialog')
+  expect(dialog).toContainElement(document.activeElement as HTMLElement)
+  for (let i = 0; i < 5; i += 1) {
+    await user.tab()
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+  }
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(trigger).toHaveFocus()
+})
+
+it('opens the URL in a new window when the blank tab was blocked, and refuses a URL that is not https', async () => {
+  const user = userEvent.setup()
+  const openSpy = vi.spyOn(window, 'open').mockReturnValue(null)
+  let url = 'https://files.test/signed'
+  open('/app/admin/solicitudes/a1',
+    gateway.query('StoreApplicationReview', () => HttpResponse.json({ data: { storeApplication: review() } })),
+    gateway.query('StoreApplicationDocumentUrl', () => HttpResponse.json({ data: { storeApplicationDocumentUrl: { __typename: 'StoreApplicationDocumentUrl', url, expiresAt: '2026-12-08T12:05:00.000Z' } } })))
+  const view = await screen.findByRole('button', { name: 'Ver documento: Constancia de situación fiscal' })
+  await user.click(view)
+  await waitFor(() => expect(openSpy).toHaveBeenCalledWith('https://files.test/signed', '_blank', 'noopener,noreferrer'))
+
+  url = 'javascript:alert(1)'
+  openSpy.mockClear()
+  await user.click(view)
+  expect(await screen.findByText('No se pudo abrir el documento: el enlace no es seguro.')).toBeInTheDocument()
+  expect(openSpy).toHaveBeenCalledTimes(1)
+  openSpy.mockRestore()
 })

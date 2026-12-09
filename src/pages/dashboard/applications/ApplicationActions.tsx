@@ -1,6 +1,6 @@
 import { useMutation } from '@apollo/client/react'
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFragment as unmask } from '../../../gql'
 import { isStaleError, reviewErrorMessage } from '../../../applicationReview/helpers'
@@ -25,10 +25,48 @@ const REFRESH_COUNT = ['PendingStoreApplicationsCount']
 type Dialog = 'changes' | 'reject' | 'approve' | null
 interface ReasonDraft { id: number; section: StoreApplicationReviewSection; field: string; message: string }
 
-function Modal({ titleId, title, children }: { titleId: string; title: string; children: ReactNode }) {
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href]'
+
+/** Modal dialog: focus moves in on open and back to the trigger on close, Tab stays inside, Escape closes unless busy. */
+function Modal({ titleId, title, busy, onClose, children }: { titleId: string; title: string; busy: boolean; onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLElement>(null)
+  const latest = useRef({ busy, onClose })
+  useEffect(() => {
+    latest.current = { busy, onClose }
+  })
+
+  useEffect(() => {
+    const opener = document.activeElement
+    dialog.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !latest.current.busy) latest.current.onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [])
+
+  function trapTab(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Tab' || !dialog.current) return
+    const focusable = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+    if (focusable.length === 0) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    const active = document.activeElement
+    if (!dialog.current.contains(active) || (event.shiftKey && active === first)) {
+      event.preventDefault()
+      ;(event.shiftKey ? last : first).focus()
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="presentation">
-      <section className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-(--pickaroo-panel) p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <section ref={dialog} className="max-h-full w-full max-w-xl overflow-y-auto rounded-2xl bg-(--pickaroo-panel) p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trapTab}>
         <h2 id={titleId} className="text-xl font-bold">{title}</h2>
         {children}
       </section>
@@ -68,11 +106,12 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
   const canStart = application.status === 'SUBMITTED'
   const inReview = application.status === 'IN_REVIEW'
   const canComplete = application.status === 'APPROVED' && application.approval?.complete === false
-  if (!canStart && !inReview && !canComplete) return null
+  const hasActions = canStart || inReview || canComplete
 
-  function fail(reasonForError: unknown) {
+  /** Shows the error; reloads when the API says the application changed (or when `reload` forces it). */
+  function fail(reasonForError: unknown, reload = false) {
     setError(reviewErrorMessage(reasonForError, t))
-    if (isStaleError(reasonForError)) {
+    if (reload || isStaleError(reasonForError)) {
       setDialog(null)
       onStale()
     }
@@ -150,9 +189,7 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
       onApproved(summary)
     } catch (failure) {
       // A failed approval can leave the application half provisioned: always reload what the API now says.
-      fail(failure)
-      onStale()
-      setDialog(null)
+      fail(failure, true)
     }
   }
 
@@ -161,20 +198,22 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
   const hasWarning = (code: string) => application.warnings.some(warning => warning.code === code)
   const invitedEmployees = application.employees.length
 
+  if (!hasActions && !error) return null
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+      {hasActions && <div className="flex flex-wrap gap-2">
         {canStart && <button className={primary} type="button" disabled={busy} onClick={() => void takeReview()}>{starting.loading ? t('applicationReview.actions.starting') : t('applicationReview.actions.start')}</button>}
         {inReview && <>
           <button className={secondary} type="button" disabled={busy} onClick={() => openDialog('changes')}>{t('applicationReview.actions.requestChanges')}</button>
           <button className={`${secondary} border-red-300 text-red-800`} type="button" disabled={busy} onClick={() => openDialog('reject')}>{t('applicationReview.actions.reject')}</button>
         </>}
         {(inReview || canComplete) && <button className={primary} type="button" disabled={busy} onClick={() => openDialog('approve')}>{canComplete ? t('applicationReview.actions.completeApproval') : t('applicationReview.actions.approve')}</button>}
-      </div>
+      </div>}
       {error && !dialog && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
 
-      {dialog === 'changes' && (
-        <Modal titleId="changes-title" title={t('applicationReview.changes.title')}>
+      {hasActions && dialog === 'changes' && (
+        <Modal titleId="changes-title" title={t('applicationReview.changes.title')} busy={busy} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.changes.help')}</p>
           <div className="mt-4 flex flex-col gap-4">
             {reasons.map((item, index) => (
@@ -202,8 +241,8 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
         </Modal>
       )}
 
-      {dialog === 'reject' && (
-        <Modal titleId="reject-title" title={t('applicationReview.reject.title')}>
+      {hasActions && dialog === 'reject' && (
+        <Modal titleId="reject-title" title={t('applicationReview.reject.title')} busy={busy} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.reject.help')}</p>
           <label className="mt-4 block text-sm font-semibold" htmlFor="reject-reason">{t('applicationReview.reject.reason')}</label>
           <textarea id="reject-reason" className="mt-1 w-full rounded-lg border border-(--pickaroo-border) px-3 py-2" rows={4} maxLength={MAX_MESSAGE} value={reason} aria-invalid={invalid && !reason.trim()} onChange={event => setReason(event.target.value)} />
@@ -216,8 +255,8 @@ function ApplicationActions({ application, onUpdated, onApproved, onStale }: Pro
         </Modal>
       )}
 
-      {dialog === 'approve' && (
-        <Modal titleId="approve-title" title={t('applicationReview.approve.title')}>
+      {hasActions && dialog === 'approve' && (
+        <Modal titleId="approve-title" title={t('applicationReview.approve.title')} busy={busy} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-(--pickaroo-muted)">{t('applicationReview.approve.intro')}</p>
           <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>{t('applicationReview.approve.stores', { count: application.branches.length })}

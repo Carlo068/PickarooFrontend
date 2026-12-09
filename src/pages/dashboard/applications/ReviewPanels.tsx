@@ -1,7 +1,7 @@
 import { useApolloClient } from '@apollo/client/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDateTime, reviewErrorMessage } from '../../../applicationReview/helpers'
+import { formatDateTime, formatDay, reviewErrorMessage } from '../../../applicationReview/helpers'
 import { StoreApplicationDocumentUrlQuery } from '../../../applicationReview/operations'
 import type { ApplicationReviewDetailFragment, StoreApplicationDocumentKind } from '../../../gql/graphql'
 import StatusBadge from './StatusBadge'
@@ -9,6 +9,16 @@ import StatusBadge from './StatusBadge'
 type Review = ApplicationReviewDetailFragment
 
 const formatBytes = (bytes?: number | null) => (bytes == null ? '' : bytes < 1_048_576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1_048_576).toFixed(1)} MB`)
+
+/** Signed URLs are https; plain http is accepted only for a local development server. */
+function isSafeDocumentUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))
+  } catch {
+    return false
+  }
+}
 
 /**
  * Uploaded documents. "View" asks the API for a signed URL (it expires in 5 minutes and every request is audited),
@@ -29,7 +39,11 @@ export function DocumentList({ application }: { application: Review }) {
     try {
       const { data } = await client.query({ query: StoreApplicationDocumentUrlQuery, variables: { id: application.id, kind, branchIndex: branchIndex ?? null }, fetchPolicy: 'no-cache' })
       const url = data?.storeApplicationDocumentUrl.url
-      if (!url) throw new Error('no url')
+      if (!url || !isSafeDocumentUrl(url)) {
+        tab?.close()
+        setError(t('applicationReview.documents.badUrl'))
+        return
+      }
       if (tab) tab.location.href = url
       else window.open(url, '_blank', 'noopener,noreferrer')
     } catch (reason) {
@@ -65,7 +79,7 @@ export function DocumentList({ application }: { application: Review }) {
                     ? [formatBytes(doc.bytes), doc.contentType, formatDateTime(doc.uploadedAt, i18n.language)].filter(Boolean).join(' · ')
                     : t(`storeApplication.documentStatus.${doc.status}`)}
                   {!doc.required && ` · ${t('storeApplication.documents.optional')}`}
-                  {doc.issuedOn && ` · ${t('applicationReview.documents.issuedOn', { date: doc.issuedOn })}`}
+                  {doc.issuedOn && ` · ${t('applicationReview.documents.issuedOn', { date: formatDay(doc.issuedOn, i18n.language) })}`}
                 </p>
               </div>
               {doc.status === 'UPLOADED' && (

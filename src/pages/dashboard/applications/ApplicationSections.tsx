@@ -40,7 +40,7 @@ function ApplicationSections({ application }: { application: Review }) {
   const state = (code?: string | null) => (code ? t(`storeApplication.states.${code}`, { defaultValue: code }) : null)
   const address = (value: Address) => {
     if (!value) return null
-    const street = [value.street, value.exteriorNumber && `#${value.exteriorNumber}`, value.interiorNumber && `int. ${value.interiorNumber}`].filter(Boolean).join(' ')
+    const street = [value.street, value.exteriorNumber && `#${value.exteriorNumber}`, value.interiorNumber && t('applicationReview.interior', { number: value.interiorNumber })].filter(Boolean).join(' ')
     const text = [street, value.neighborhood, value.postalCode, value.municipality, state(value.state)].filter(Boolean).join(', ')
     return text || null
   }

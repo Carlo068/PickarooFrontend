@@ -56,8 +56,10 @@ function ApplicationDetail({ id }: { id: string }) {
   const application = updated ?? loaded
 
   async function reload() {
-    setUpdated(null)
-    await query.refetch().catch(() => undefined)
+    // `updated` is replaced only by a successful reload: a failed one keeps the newest state already known.
+    const result = await query.refetch().catch(() => null)
+    const fresh = unmask(ApplicationReviewDetail, result?.data?.storeApplication)
+    if (fresh) setUpdated(fresh)
   }
 
   const back = <Link className="text-sm font-semibold underline" to="/app/admin/solicitudes">{t('applicationReview.back')}</Link>

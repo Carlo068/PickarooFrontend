@@ -681,6 +681,7 @@
   },
   "applicationReview": {
     "kicker": "ALTA DE TIENDAS",
+    "interior": "int. {{number}}",
     "description": "Revisa las solicitudes de alta de tienda: verifica sus datos y documentos, pide cambios, rechaza o aprueba.",
     "retry": "Reintentar",
     "back": "Volver a la lista",
@@ -775,7 +776,8 @@
       "issuedOn": "emitida el {{date}}",
       "viewLabel": "Ver documento: {{document}}",
       "view": "Ver",
-      "opening": "Abriendo…"
+      "opening": "Abriendo…",
+      "badUrl": "No se pudo abrir el documento: el enlace no es seguro."
     },
     "checklist": {
       "title": "Lista de verificación",
